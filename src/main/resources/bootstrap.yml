@@ -1,0 +1,10 @@
+spring:
+ application:
+  name: ticket-mgmt
+ 
+ cloud:
+  config:
+   uri: http://10.18.0.74:9009/config-service
+   profile: development,global
+   label: 1
+   name: ticket-mgmt
