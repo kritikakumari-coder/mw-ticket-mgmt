@@ -1,10 +1,10 @@
 spring:
  application:
-  name: account-profile-mgmt
+  name: ticket-mgmt
  
  cloud:
   config:
-   uri: http://10.18.0.74:9009/config-service
-   profile: account-profile-mgmt
+   uri: http://20.21.216.80/config-service
+   profile: development,global
    label: 1
    name: ticket-mgmt
