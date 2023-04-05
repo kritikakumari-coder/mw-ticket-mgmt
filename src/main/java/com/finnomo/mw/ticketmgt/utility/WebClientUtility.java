@@ -24,7 +24,7 @@ public class WebClientUtility {
 	@Value("${core.ticket.url}")
 	private String ticketingSystemUrl;
 
-	public ResponseEntity<Object> updateTicket(String url, SearchUserTicketDTO data,Map<String, String> urlParams) {
+	public ResponseEntity<Object> searchTicket(String url, SearchUserTicketDTO data,Map<String, String> urlParams) {
 		try {
 			URI uri;
 			if (urlParams != null && !urlParams.isEmpty()) {
@@ -43,6 +43,22 @@ public class WebClientUtility {
 			ResponseEntity<Object> responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
 					.toEntity(Object.class).block();
 			return responseDTO;
+		} catch (Exception e) {
+			log.info("Exception cought in saveCore(), exception: {}", e.getMessage());
+			return null;
+		}
+	}
+	
+	public ResponseEntity<Object> viewTicket(String url,Long ticketId){
+		try {
+			URI uri = new DefaultUriBuilderFactory(ticketingSystemUrl).
+					builder().
+					path(url).
+					build(ticketId);
+			ResponseEntity<Object> responseDTO = webClientBuilder.build().get().uri(uri).retrieve()
+					.toEntity(Object.class).block();
+			return responseDTO;
+
 		} catch (Exception e) {
 			log.info("Exception cought in saveCore(), exception: {}", e.getMessage());
 			return null;

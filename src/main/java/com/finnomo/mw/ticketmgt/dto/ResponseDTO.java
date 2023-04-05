@@ -1,7 +1,5 @@
 package com.finnomo.mw.ticketmgt.dto;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -21,6 +19,5 @@ public class ResponseDTO {
 	private Integer statusCode;
 	private Object data;
 	private String message;
-//	private Object pageData;
 	Integer responseCode;
 }
