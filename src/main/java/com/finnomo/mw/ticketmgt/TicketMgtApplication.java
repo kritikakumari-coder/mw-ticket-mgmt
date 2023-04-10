@@ -2,9 +2,23 @@ package com.finnomo.mw.ticketmgt;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.beans.factory.annotation.Value;
+
 
 @SpringBootApplication
 public class TicketMgtApplication {
+
+	@Value("${auth.username}")
+	String username;
+
+	@Value("${auth.password}")
+	String password;
+
+	@Bean
+	public WebClient.Builder getWebClientBuilder() {
+		return WebClient.builder().defaultHeaders(header -> header.setBasicAuth(username, password));
+
+	}
 
 	public static void main(String[] args) {
 		SpringApplication.run(TicketMgtApplication.class, args);
