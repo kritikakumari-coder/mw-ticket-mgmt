@@ -6,23 +6,16 @@ import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.support.ReloadableResourceBundleMessageSource;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
 import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 
 @Configuration
 public class LocalizationConfig implements WebMvcConfigurer {
 
-	@Bean(name = "businessMessageSource")
-	public MessageSource businessMessageSource() {
-		ReloadableResourceBundleMessageSource messageSource = new ReloadableResourceBundleMessageSource();
-
-		messageSource.setBasename("classpath:/engagement/messages");
-		messageSource.setDefaultEncoding("UTF-8");
-		return messageSource;
-	}
-
-	@Bean(name = "apiMessageSource")
-	public MessageSource apiMessageSource() {
+	@Bean
+	public MessageSource messageSource() {
 		ReloadableResourceBundleMessageSource messageSource = new ReloadableResourceBundleMessageSource();
 
 		messageSource.setBasename("classpath:/api/messages");
@@ -37,14 +30,14 @@ public class LocalizationConfig implements WebMvcConfigurer {
 		return localeResolver;
 	}
 
-//	@Bean
-//	public LocaleChangeInterceptor localeChangeInterceptor() {
-//		return new LocaleChangeInterceptor();
-//	}
-//	
-//	@Override
-//	public void addInterceptors(InterceptorRegistry registry) {
-//		registry.addInterceptor(localeChangeInterceptor());
-//	}
+	@Bean
+	public LocaleChangeInterceptor localeChangeInterceptor() {
+		return new LocaleChangeInterceptor();
+	}
+
+	@Override
+	public void addInterceptors(InterceptorRegistry registry) {
+		registry.addInterceptor(localeChangeInterceptor());
+	}
 
 }
