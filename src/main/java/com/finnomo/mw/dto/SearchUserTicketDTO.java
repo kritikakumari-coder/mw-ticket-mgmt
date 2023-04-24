@@ -1,4 +1,4 @@
-package com.finnomo.mw.ticketmgt.dto;
+package com.finnomo.mw.dto;
 
 import java.util.Date;
 import java.util.List;

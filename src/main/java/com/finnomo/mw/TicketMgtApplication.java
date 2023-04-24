@@ -1,4 +1,4 @@
-package com.finnomo.mw.ticketmgt;
+package com.finnomo.mw;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;

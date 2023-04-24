@@ -1,23 +1,27 @@
-package com.finnomo.mw.ticketmgt.dto;
-
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+package com.finnomo.mw.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
 
 @JsonInclude(value = Include.NON_NULL)
-@Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
+@Getter
+@Setter
+@ToString
 public class ResponseDTO {
+
 	private String status;
+	@JsonProperty(value = "messageCode")
 	private Integer statusCode;
 	private Object data;
 	private String message;
-	Integer responseCode;
+	private Object pageData;
+
+	protected ResponseDTO() {
+	}
+
 }

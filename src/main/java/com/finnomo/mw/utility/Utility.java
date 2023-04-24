@@ -1,0 +1,53 @@
+package com.finnomo.mw.utility;
+
+import java.io.IOException;
+import java.util.Base64;
+import java.util.Optional;
+
+import javax.servlet.http.HttpServletRequest;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.enums.Channel;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+public class Utility {
+
+	private static ObjectMapper objectMapper = new ObjectMapper();
+
+	private Utility() {
+	}
+
+	public static String getAgentId(HttpServletRequest request) {
+		String agentId = null;
+		try {
+			agentId = (String) Optional.ofNullable(request.getAttribute(ApplicationConstants.AGENT_ID)).orElse(null);
+			if (agentId == null) {
+				agentId = request.getHeader(ApplicationConstants.AGENT_ID);
+			}
+		} catch (Exception e) {
+			log.error("Error while retreiving customerId from Request  attribute {}", e.getMessage());
+		}
+		return agentId;
+	}
+
+	public static Channel getChannel(HttpServletRequest request) {
+		try {
+			return Channel.getChannel(request.getHeader(ApplicationConstants.CHANNEL));
+		} catch (Exception e) {
+			return null;
+		}
+	}
+
+	public static <T> T getObjectFromTicketData(String data, Class<T> elementClass) {
+		try {
+			byte[] decordedData = Base64.getDecoder().decode(data);
+			return objectMapper.readValue(decordedData, elementClass);
+		} catch (IOException e) {
+			log.info("error while converting String to Object, reason: {}", e.getMessage());
+		}
+		return null;
+	}
+}
