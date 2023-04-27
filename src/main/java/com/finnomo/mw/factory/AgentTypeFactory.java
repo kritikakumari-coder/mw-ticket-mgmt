@@ -20,10 +20,10 @@ public class AgentTypeFactory {
 	public AgentType getInstance(String agentLevel) {
 		AgentType agentType = null;
 		switch (agentLevel) {
-		case ApplicationConstants.NO_MC:
+		case ApplicationConstants.CHECKER:
 			agentType = checkerAgentType;
 			break;
-		default:
+		case ApplicationConstants.MAKER:
 			agentType = makerAgentType;
 			break;
 		}

@@ -13,5 +13,8 @@ public class ApplicationConstants {
 	public static final String REJECTED_STATUS = "REJECTED";
 
 	public static final String NO_MC = "no_mc";
+	public static final String CHECKER = "checker";
+	public static final String MAKER = "maker";
+	
 
 }
