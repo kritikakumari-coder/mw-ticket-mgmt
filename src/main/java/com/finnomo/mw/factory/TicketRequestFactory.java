@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.core.model.AgentLevelData.BORequestType;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.service.impl.ClaimAccountServiceRequest;
 import com.finnomo.mw.service.impl.RegistrationTicketRequest;
 import com.finnomo.mw.service.impl.ResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.UpdateKycTicketRequest;
@@ -18,9 +19,11 @@ public class TicketRequestFactory {
 
 	@Autowired
 	private ResubmitKycTicketRequest resubmitKycTicketRequest;
-	
+
 	@Autowired
 	private RegistrationTicketRequest registrationTicketRequest;
+	@Autowired
+	private ClaimAccountServiceRequest claimAccountServiceRequest;
 
 	public TicketRequest getInstance(String ticketCategory) {
 		BORequestType requestType = EnumUtils.getEnum(BORequestType.class, ticketCategory);
@@ -34,7 +37,10 @@ public class TicketRequestFactory {
 			break;
 		case REGISTRATION:
 		case REGISTRATION_BO:
-			ticketRequest=registrationTicketRequest;
+			ticketRequest = registrationTicketRequest;
+			break;
+		case CLAIM_ACCOUNT:
+			ticketRequest = claimAccountServiceRequest;
 			break;
 		default:
 			break;
