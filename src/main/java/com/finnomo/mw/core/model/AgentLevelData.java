@@ -35,6 +35,8 @@ public class AgentLevelData {
 			case REGISTRATION:
 			case REGISTRATION_BO:
 				return "registration";
+			case RESUBMIT_ORG_KYC:
+				return "org_resubmit_kyc";
 			default:
 				return null;
 			}

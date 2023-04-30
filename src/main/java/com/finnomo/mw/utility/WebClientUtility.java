@@ -2,7 +2,9 @@ package com.finnomo.mw.utility;
 
 import java.lang.reflect.InvocationTargetException;
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -216,6 +218,26 @@ public class WebClientUtility {
 			log.info("Exception cought in updateCore(), exception: {}", e.getMessage());
 			throw new WebClientException(e.getMessage());
 		}
+	}
+
+	@SuppressWarnings("unchecked")
+	public <T> List<T> getInstances(ResponseDTO responseDTO, Class<T> elementClass) {
+		try {
+			if (responseDTO.getData() == null)
+				return Collections.emptyList();
+			if (responseDTO.getData() instanceof List) {
+				List<Map<String, Object>> list = (List<Map<String, Object>>) responseDTO.getData();
+				List<T> result = new ArrayList<>();
+				for (Map<String, Object> map : list)
+					result.add(getAnInstance(map, elementClass));
+				return result;
+			}
+		} catch (Exception e) {
+			log.info("Exception cought in getInstance(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+		log.info("CORE response is not in List");
+		throw new WebClientException("CORE response is not in List");
 	}
 
 }
