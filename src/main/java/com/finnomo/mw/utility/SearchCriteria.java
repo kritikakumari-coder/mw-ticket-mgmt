@@ -1,7 +1,5 @@
 package com.finnomo.mw.utility;
 
-import java.io.Serializable;
-
 import lombok.Getter;
 import lombok.Setter;
 
@@ -11,12 +9,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class SearchCriteria implements Serializable {
-
-	/**
-	 * 
-	 */
-	private static final long serialVersionUID = -5641394827240103641L;
+public class SearchCriteria {
 
 	public enum SearchOperation {
 		GREATER_THAN, LESS_THAN, GREATER_THAN_EQUAL, LESS_THAN_EQUAL, NOT_EQUAL, EQUAL, MATCH, MATCH_START, MATCH_END,

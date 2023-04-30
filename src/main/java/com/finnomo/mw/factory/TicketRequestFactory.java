@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.core.model.AgentLevelData.BORequestType;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.service.impl.DeregisterTicketRequest;
 import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.RegistrationTicketRequest;
 import com.finnomo.mw.service.impl.ResubmitKycTicketRequest;
@@ -26,6 +27,9 @@ public class TicketRequestFactory {
 	@Autowired
 	private OrgResubmitKycTicketRequest orgResubmitKycTicketRequest;
 
+	@Autowired
+	private DeregisterTicketRequest deregisterTicketRequest;
+
 	public TicketRequest getInstance(String ticketCategory) {
 		BORequestType requestType = EnumUtils.getEnum(BORequestType.class, ticketCategory);
 		TicketRequest ticketRequest = null;
@@ -42,6 +46,9 @@ public class TicketRequestFactory {
 			break;
 		case RESUBMIT_ORG_KYC:
 			ticketRequest = orgResubmitKycTicketRequest;
+			break;
+		case DEREGISTRATION:
+			ticketRequest = deregisterTicketRequest;
 			break;
 		default:
 			break;

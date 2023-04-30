@@ -62,11 +62,9 @@ public class WebClientUtility {
 			} else {
 				uri = new DefaultUriBuilderFactory(ticketingSystemUrl).builder().path(url).build();
 			}
-			ResponseEntity<Object> responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
-					.toEntity(Object.class).block();
-			return responseDTO;
+			return webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve().toEntity(Object.class).block();
 		} catch (Exception e) {
-			log.info("Exception cought in saveCore(), exception: {}", e.getMessage());
+			log.info("Exception cought in searchTicket(), exception: {}", e.getMessage());
 			return null;
 		}
 	}
@@ -74,12 +72,10 @@ public class WebClientUtility {
 	public ResponseEntity<Object> viewTicket(String url, Long ticketId) {
 		try {
 			URI uri = new DefaultUriBuilderFactory(ticketingSystemUrl).builder().path(url).build(ticketId);
-			ResponseEntity<Object> responseDTO = webClientBuilder.build().get().uri(uri).retrieve()
-					.toEntity(Object.class).block();
-			return responseDTO;
+			return webClientBuilder.build().get().uri(uri).retrieve().toEntity(Object.class).block();
 
 		} catch (Exception e) {
-			log.info("Exception cought in saveCore(), exception: {}", e.getMessage());
+			log.info("Exception cought in viewTicket(), exception: {}", e.getMessage());
 			return null;
 		}
 	}
@@ -96,7 +92,7 @@ public class WebClientUtility {
 			return getAnInstance(map, elementClass);
 
 		} catch (Exception e) {
-			log.info("Exception cought in saveCore(), exception: {}", e.getMessage());
+			log.info("Exception cought in getTicketDetails(), exception: {}", e.getMessage());
 			throw new WebClientException(e.getMessage());
 		}
 	}
@@ -216,6 +212,21 @@ public class WebClientUtility {
 
 		} catch (Exception e) {
 			log.info("Exception cought in updateCore(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+
+	public ResponseDTO deleteCore(String url) {
+		try {
+			URI uri = buildCoreUrl(coreProfileBaseUrl, url, null);
+			log.info("deteteCore(), uri: {}", uri);
+
+			ResponseDTO responseDTO = webClientBuilder.build().delete().uri(uri).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			checkCoreException(responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.info("Exception cought in saveCore(), exception: {}", e.getMessage());
 			throw new WebClientException(e.getMessage());
 		}
 	}
