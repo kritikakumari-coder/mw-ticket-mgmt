@@ -19,8 +19,9 @@ public class ResponseCodeConstants {
 	public static final int L1_L2_MISMATCH_CODE = 8003;
 	public static final int KYC_UPDATED_SUCCESSFULLY = 24567;
 	public static final int KYC_REJECTED_SUCCESSFULLY = 24568;
-	
+
 	public static final int DEREGISTERED_SUCCESSFULLY = 26538;
-	
+
+	public static final int BULK_TICKET_UPDATE_FAILURE = 2467;
 
 }

@@ -87,7 +87,8 @@ public class WebClientUtility {
 			ResponseDTO responseDTO = webClientBuilder.build().get().uri(uri).retrieve().bodyToMono(ResponseDTO.class)
 					.block();
 			checkCoreException(responseDTO);
-
+			if(responseDTO.getData()==null)
+				return null;
 			Map<String, Object> map = (Map<String, Object>) responseDTO.getData();
 			return getAnInstance(map, elementClass);
 
