@@ -2,6 +2,8 @@ package com.finnomo.mw.core.model;
 
 import java.util.Date;
 
+import com.finnomo.mw.dto.UserTicketRemarks;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -49,6 +51,7 @@ public class Ticket {
 	private String techUserRole;
 	private String orgCode;
 	private String orgType;
+	private UserTicketRemarks userTicketRemarks;
 
 	public Ticket(Long ticketId, String techUserId) {
 		this.ticketId = ticketId;

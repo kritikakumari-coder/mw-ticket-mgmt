@@ -9,6 +9,7 @@ import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.service.impl.RegistrationTicketRequest;
 import com.finnomo.mw.service.impl.ResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.UpdateKycTicketRequest;
+import com.finnomo.mw.service.impl.UpgradeAccountServiceRequest;
 
 @Service
 public class TicketRequestFactory {
@@ -21,6 +22,9 @@ public class TicketRequestFactory {
 	
 	@Autowired
 	private RegistrationTicketRequest registrationTicketRequest;
+	
+	@Autowired
+	private UpgradeAccountServiceRequest upgradeAccountServiceRequest;
 
 	public TicketRequest getInstance(String ticketCategory) {
 		BORequestType requestType = EnumUtils.getEnum(BORequestType.class, ticketCategory);
@@ -35,6 +39,9 @@ public class TicketRequestFactory {
 		case REGISTRATION:
 		case REGISTRATION_BO:
 			ticketRequest=registrationTicketRequest;
+			break;
+		case FRAUD_LOCK:
+			ticketRequest = upgradeAccountServiceRequest;
 			break;
 		default:
 			break;

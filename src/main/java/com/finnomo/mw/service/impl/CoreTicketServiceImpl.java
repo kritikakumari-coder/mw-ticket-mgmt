@@ -22,7 +22,7 @@ public class CoreTicketServiceImpl implements CoreTicketService {
 		ValidatorUtility.isNotNull(ticketId, ResponseCodeConstants.INVALID_REQUEST_CODE);
 		if (ticketId == 0)
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
-		return webClient.getTicketDetails(CoreConstants.TICKET + CoreConstants.TICKET_ID, ticketId, Ticket.class);
+		return webClient.getTicketDetails(CoreConstants.TICKET_ID, ticketId, Ticket.class);
 	}
 
 	@Override
