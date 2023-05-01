@@ -20,5 +20,7 @@ public class ResponseCodeConstants {
 	public static final int KYC_UPDATED_SUCCESSFULLY = 24567;
 	public static final int KYC_REJECTED_SUCCESSFULLY = 24568;
 	
+	public static final int DEREGISTERED_SUCCESSFULLY = 26538;
+	
 
 }

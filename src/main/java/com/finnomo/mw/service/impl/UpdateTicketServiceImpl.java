@@ -64,7 +64,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 		Ticket ticket = coreTicketService.getTicket(agentActionDto.getTicketId());
 		ValidatorUtility.isNotNull(ticket, ResponseCodeConstants.TICKET_NOT_FOUND);
 
-		if (ApplicationConstants.APPROVED_STATUS.equalsIgnoreCase(ticket.getTicketStatus())) {
+		if (!ApplicationConstants.PENDING_STATUS.equalsIgnoreCase(ticket.getTicketStatus())) {
 			log.info("ticket: {} is already completed", agentActionDto.getTicketId());
 			throw new ValidationException(ResponseCodeConstants.TICKET_ALREADY_CLOSED);
 		}
@@ -89,6 +89,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 
 //		Agent Check L1 or L2
 		AgentType agentType = agentTypeFactory.getInstance(agentAccessRights.getMakerChecker());
+		ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstants.INVALID_AGENT_ID);
 
 		AgentLevelData agentLevelData = agentType.getAgentLevelData(request, agentActionDto);
 		agentLevelData.setModule(requestType);
@@ -102,15 +103,13 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 		ResponseDTO responseDTO = null;
 		if (agentType.isRequestCompleted(request, agentActionDto)) {
 			log.info("request is completed, so updating the ticket and kyc, profile instances");
-			updateTicketRequest.setL1Status(agentActionDto.getApproveStatus().name());
-			updateTicketRequest.setL2Status(agentActionDto.getApproveStatus().name());
-			updateTicketRequest.setTicketStatus(agentActionDto.getApproveStatus().name());
 			responseDTO = ticketRequest.takeAction(request, agentActionDto);
 		} else {
-			updateTicketRequest.setL1Status(agentActionDto.getApproveStatus().name());
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
 		}
 
+		agentType.setUpdateTicketFields(request, agentActionDto, updateTicketRequest);
+		log.info("fields updated");
 		coreTicketService.updateTicket(updateTicketRequest);
 
 		return responseDTO;

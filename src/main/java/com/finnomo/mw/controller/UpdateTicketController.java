@@ -38,12 +38,5 @@ public class UpdateTicketController {
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}
 
-	@PostMapping("/xyz")
-	public ResponseEntity<ResponseDTO> xyz(HttpServletRequest request) {
-		log.info("updateTicket() started with request: {}");
-		ResponseDTO responseDTO = claimAccountServiceRequest.xyz();
-		log.info("updateTicket() completed with request: {}", responseDTO);
-		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
-	}
-
+	
 }
