@@ -6,6 +6,7 @@ import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
@@ -49,6 +50,12 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 				.findFirstByCustomerIdAndIsEnabledOrderByCreationDateTimeDesc(customerId, Boolean.TRUE);
 		ValidatorUtility.isNotNull(customerKyc, ResponseCodeConstants.INVALID_REQUEST_CODE);
 		log.info("Kyc validated");
+		if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())
+				&& CollectionUtils.isEmpty(agentActionDto.getFailedOrgSubTypes())) {
+			log.info("not mentioned the failed orgSubTypes for ticketId: {}, since rejected",
+					agentActionDto.getTicketId());
+			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
+		}
 
 		List<OrgSubKYC> orgSubKYCs = orgSubKycRepository.findAllByCustomerKycId(customerKyc.getKycDetailsId());
 		ValidatorUtility.isNotNull(orgSubKYCs, ResponseCodeConstants.INVALID_REQUEST_CODE);
@@ -64,8 +71,13 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 			customerKyc.setKycStatus(KycStatus.REJECTED);
 			customerKyc.setIsEnabled(Boolean.FALSE);
 			orgSubKYCs.forEach(sub -> {
-				sub.setSubKycStatus(KycStatus.REJECTED);
-				sub.setIsActive(Boolean.FALSE);
+				if (agentActionDto.getFailedOrgSubTypes().contains(sub.getSubKycType())) {
+					sub.setSubKycStatus(KycStatus.REJECTED);
+					sub.setIsActive(Boolean.FALSE);
+				} else {
+					sub.setSubKycStatus(KycStatus.SUCCESS);
+					sub.setIsActive(Boolean.TRUE);
+				}
 			});
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
 		} else {

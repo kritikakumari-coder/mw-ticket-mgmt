@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.dto.AgentActionDto;
+import com.finnomo.mw.dto.BulkAgentActionDto;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.service.UpdateTicketService;
 import com.finnomo.mw.service.impl.ClaimAccountServiceRequest;
@@ -38,5 +39,13 @@ public class UpdateTicketController {
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}
 
-	
+	@PostMapping(value = APIConstants.BULK)
+	public ResponseEntity<ResponseDTO> updateBulkTicket(HttpServletRequest request,
+			@RequestBody BulkAgentActionDto bulkAgentActionDto) {
+		log.info("updateBulkTicket() started with request: {}", bulkAgentActionDto);
+		ResponseDTO responseDTO = updateTicketService.updateBulkTicket(request, bulkAgentActionDto);
+		log.info("updateBulkTicket() completed with request: {}", responseDTO);
+		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+	}
+
 }

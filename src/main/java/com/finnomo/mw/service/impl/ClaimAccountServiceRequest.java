@@ -5,6 +5,7 @@ import java.util.Set;
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ResponseCodeConstants;
@@ -34,41 +35,52 @@ public class ClaimAccountServiceRequest implements TicketRequest {
 	private CoreTicketService coreTicketService;
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
+	@Value("${mw.registration.url}")
+	String registrationUrl;
+
+	@Value("${grpc.port.profile.service}")
+	String grpcPort;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		ClaimAccountDTO claimAccountDTO = null;
-		Ticket ticket = coreTicketService.getTicket(agentActionDto.getTicketId());
-		Set<TicketAttachment> ticketSet = ticket.getUserTicketRemarks().getRemarks().get(0).getTicketAttachments();
-		for (TicketAttachment element : ticketSet) {
-			if (element instanceof TicketAttachment) {
-				TicketAttachment ticketDataElement = element;
-				claimAccountDTO = Utility.getTicketData(ticketDataElement.getTicketData(), ClaimAccountDTO.class);
+		try {
+			Ticket ticket = coreTicketService.getTicket(agentActionDto.getTicketId());
+			Set<TicketAttachment> ticketSet = ticket.getUserTicketRemarks().getRemarks().get(0).getTicketAttachments();
+			for (TicketAttachment element : ticketSet) {
+				if (element instanceof TicketAttachment) {
+					TicketAttachment ticketDataElement = element;
+					claimAccountDTO = Utility.getTicketData(ticketDataElement.getTicketData(), ClaimAccountDTO.class);
+				}
 			}
+			if (claimAccountDTO == null) {
+				log.error("No existing L1 agent request found for ticketId : {}", agentActionDto.getTicketId());
+				return responseDTOBuilder.build(ResponseCodeConstants.NO_DATA_FOUND_CODE);
+			}
+			ManagedChannel channel = ManagedChannelBuilder.forAddress(registrationUrl, Integer.valueOf(grpcPort))
+					.usePlaintext().build();
+
+			ClaimAccountServiceBlockingStub stub = ClaimAccountServiceGrpc.newBlockingStub(channel);
+
+			MessageResponse grpcResponse = stub
+					.performGrpcAction(ClaimAccountRequest.newBuilder().setMobile(claimAccountDTO.getMobile())
+							.setAgentId(agentActionDto.getAgentId()).setApproveReason(agentActionDto.getApproveReason())
+							.setApproveStatus(agentActionDto.getApproveStatus().name())
+							.setApproveComment(agentActionDto.getApproveComment()).setRid(claimAccountDTO.getRid())
+							.setRidType(claimAccountDTO.getRidType().name()).setMobile(claimAccountDTO.getMobile())
+							.setUpdateMobileNo(claimAccountDTO.getUpdateMobileNo())
+							.setRequestType(claimAccountDTO.getRequestType().name())
+							.setUserType(claimAccountDTO.getUserType().name())
+
+							.setUserSubType(claimAccountDTO.getUserSubType().name()).build());
+			channel.shutdown();
+			MessageResponse response = MessageResponse.newBuilder().setMessageCode(grpcResponse.getMessageCode())
+					.setMessage(grpcResponse.getMessage()).setStatus(grpcResponse.getStatus()).build();
+			return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, response.getMessage());
+		} catch (Exception e) {
+			log.error("Exception occurred: {}", e);
+			return null;
 		}
-		if (claimAccountDTO == null) {
-			log.error("No existing L1 agent request found for ticketId : {}", agentActionDto.getTicketId());
-			return responseDTOBuilder.build(ResponseCodeConstants.NO_DATA_FOUND_CODE);
-		}
-		ManagedChannel channel = ManagedChannelBuilder.forAddress("localhost", 9090).usePlaintext().build();
 
-		ClaimAccountServiceBlockingStub stub = ClaimAccountServiceGrpc.newBlockingStub(channel);
-
-		MessageResponse grpcResponse = stub
-				.performGrpcAction(ClaimAccountRequest.newBuilder().setMobile(claimAccountDTO.getMobile())
-						.setAgentId(agentActionDto.getAgentId()).setApproveReason(agentActionDto.getApproveReason())
-						.setApproveStatus(agentActionDto.getApproveStatus().name())
-						.setApproveComment(agentActionDto.getApproveComment()).setRid(claimAccountDTO.getRid())
-						.setRidType(claimAccountDTO.getRidType().name()).setMobile(claimAccountDTO.getMobile())
-						.setUpdateMobileNo(claimAccountDTO.getUpdateMobileNo())
-						.setRequestType(claimAccountDTO.getRequestType().name())
-						.setUserType(claimAccountDTO.getUserType().name())
-
-						.setUserSubType(claimAccountDTO.getUserSubType().name()).build());
-		channel.shutdown();
-		MessageResponse response = MessageResponse.newBuilder().setMessageCode(grpcResponse.getMessageCode())
-				.setMessage(grpcResponse.getMessage()).setStatus(grpcResponse.getStatus()).build();
-		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, response.getMessage());
 	}
-
 }
