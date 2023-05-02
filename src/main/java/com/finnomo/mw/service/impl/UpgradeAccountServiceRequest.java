@@ -5,6 +5,7 @@ import java.util.Set;
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ResponseCodeConstants;
@@ -35,6 +36,12 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
+	
+	@Value("${mw.registration.url}")
+	String registrationUrl;
+	
+	@Value("${grpc.port.registration.service}")
+	String grpcPort;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -43,7 +50,7 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 		Set<TicketAttachment> ticketSet = ticket.getUserTicketRemarks().getRemarks().get(0).getTicketAttachments();
 		for (TicketAttachment element : ticketSet) {
 			if (element instanceof TicketAttachment) {
-				TicketAttachment ticketDataElement = (TicketAttachment) element;
+				TicketAttachment ticketDataElement = element;
 				updateAccountDTO = Utility.getTicketData(ticketDataElement.getTicketData(),
 						UpdateAccountStatusDTO.class);
 			}
@@ -52,7 +59,7 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 			log.error("No existing L1 agent request found for ticketId : {}", agentActionDto.getTicketId());
 			return responseDTOBuilder.build(ResponseCodeConstants.NO_DATA_FOUND_CODE);
 		}
-		ManagedChannel channel = ManagedChannelBuilder.forAddress("localhost", 9090).usePlaintext().build();
+		ManagedChannel channel = ManagedChannelBuilder.forAddress(registrationUrl, Integer.valueOf(grpcPort)).usePlaintext().build();
 
 		UserAccountServiceBlockingStub stub = UserAccountServiceGrpc.newBlockingStub(channel);
 

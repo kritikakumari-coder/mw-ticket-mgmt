@@ -14,4 +14,6 @@ public class CoreConstants {
 	public static final String CUSTOMER_KYC = "/customer/kyc/";
 	public static final String CUSTOMER_PROFILE = "/customer/profile/";
 
+	public static final String AGENT_ACCESS = "/agent-access/";
+
 }
