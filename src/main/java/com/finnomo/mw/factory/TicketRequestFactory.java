@@ -11,6 +11,9 @@ import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.RegistrationTicketRequest;
 import com.finnomo.mw.service.impl.ResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.UpdateKycTicketRequest;
+import com.finnomo.mw.service.impl.UpdateOrgBankTicketRequest;
+import com.finnomo.mw.service.impl.UpdateOrgDetailTicketRequest;
+import com.finnomo.mw.service.impl.UpdateOrgFunctionalityTicketRequest;
 
 @Service
 public class TicketRequestFactory {
@@ -29,6 +32,15 @@ public class TicketRequestFactory {
 
 	@Autowired
 	private DeregisterTicketRequest deregisterTicketRequest;
+
+	@Autowired
+	private UpdateOrgDetailTicketRequest updateOrgDetailTicketRequest;
+
+	@Autowired
+	private UpdateOrgBankTicketRequest updateOrgBankTicketRequest;
+
+	@Autowired
+	private UpdateOrgFunctionalityTicketRequest updateOrgFunctionalityTicketRequest;
 
 	public TicketRequest getInstance(String ticketCategory) {
 		BORequestType requestType = EnumUtils.getEnum(BORequestType.class, ticketCategory);
@@ -49,6 +61,15 @@ public class TicketRequestFactory {
 			break;
 		case DEREGISTRATION:
 			ticketRequest = deregisterTicketRequest;
+			break;
+		case UPDATE_ORG_DETAIL:
+			ticketRequest = updateOrgDetailTicketRequest;
+			break;
+		case UPDATE_ORG_BANK_ACCOUNT:
+			ticketRequest = updateOrgBankTicketRequest;
+			break;
+		case MERCHANT_FUNCTIONALITY:
+			ticketRequest = updateOrgFunctionalityTicketRequest;
 			break;
 		default:
 			break;

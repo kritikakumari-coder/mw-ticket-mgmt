@@ -107,6 +107,8 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 		agentLevelData.setCustomerId(ticketRequest.getCustomerId(agentActionDto));
 		agentLevelData = agentLevelDataRepository.save(agentLevelData);
 
+		agentActionDto.setAgentLevelData(agentLevelData);
+
 		Ticket updateTicketRequest = new Ticket(ticket.getTicketId(), ticket.getTechUserId());
 		updateTicketRequest.setAgentLevelDataId(String.valueOf(agentLevelData.getAgentLevelId()));
 
@@ -115,7 +117,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			log.info("request is completed, so updating the ticket and kyc, profile instances");
 			responseDTO = ticketRequest.takeAction(request, agentActionDto);
 		} else {
-			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
+			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, agentLevelData);
 		}
 
 		agentType.setUpdateTicketFields(request, agentActionDto, updateTicketRequest);
