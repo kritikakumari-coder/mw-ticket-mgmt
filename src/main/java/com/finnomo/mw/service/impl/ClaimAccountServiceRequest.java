@@ -38,7 +38,7 @@ public class ClaimAccountServiceRequest implements TicketRequest {
 	@Value("${mw.registration.url}")
 	String registrationUrl;
 
-	@Value("${grpc.port.profile.service}")
+	@Value("${profile.grpc.port}")
 	String grpcPort;
 
 	@Override

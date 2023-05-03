@@ -39,6 +39,10 @@ public class AgentLevelData {
 				return "org_resubmit_kyc";
 			case DEREGISTRATION:
 				return "deregistration_reason_management";
+			case CLAIM_ACCOUNT:
+				return "claim_account";
+			case QUESTION_ANSWER:
+				return "delink_account";
 			default:
 				return null;
 			}
