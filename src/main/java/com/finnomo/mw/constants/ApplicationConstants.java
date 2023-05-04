@@ -8,7 +8,7 @@ public class ApplicationConstants {
 	public static final String CHANNEL = "channel";
 	public static final String AGENT_ID = "agentId";
 
-	public static final String APPROVED_STATUS = "APPROVED";
+	public static final String APPROVED_STATUS = "SUCCESS";
 	public static final String PENDING_STATUS = "PENDING";
 	public static final String REJECTED_STATUS = "REJECTED";
 
