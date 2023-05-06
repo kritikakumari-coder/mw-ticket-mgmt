@@ -4,7 +4,7 @@ spring:
  
  cloud:
   config:
-   uri: http://20.21.216.80/config-service
+   uri: http://10.20.7.61:9009/mcs/config-service
    profile: development,global
    label: 1
    name: ticket-mgmt
