@@ -35,7 +35,7 @@ public class ClaimAccountServiceRequest implements TicketRequest {
 	private CoreTicketService coreTicketService;
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
-	@Value("${mw.registration.url}")
+	@Value("${mw.profile.url}")
 	String registrationUrl;
 
 	@Value("${profile.grpc.port}")
