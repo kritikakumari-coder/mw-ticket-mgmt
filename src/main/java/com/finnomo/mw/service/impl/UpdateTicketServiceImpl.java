@@ -25,8 +25,8 @@ import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.factory.AgentTypeFactory;
 import com.finnomo.mw.factory.TicketRequestFactory;
-import com.finnomo.mw.mw.model.MWAgentAccessRights;
-import com.finnomo.mw.mw.repo.MWAgentAccessRightsRepository;
+import com.finnomo.mw.mw.model.AgentAccessRights;
+import com.finnomo.mw.mw.repo.AgentAccessRightsRepository;
 import com.finnomo.mw.service.AgentType;
 import com.finnomo.mw.service.CoreTicketService;
 import com.finnomo.mw.service.TicketRequest;
@@ -57,7 +57,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 	private ResponseDTOBuilder responseDTOBuilder;
 
 	@Autowired
-	private MWAgentAccessRightsRepository agentAccessRightsRepository;
+	private AgentAccessRightsRepository agentAccessRightsRepository;
 
 	@Autowired
 	private CoreUtil coreUtil;
@@ -91,7 +91,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 
 		BORequestType requestType = EnumUtils.getEnum(BORequestType.class, ticket.getTicketCategory());
 
-		MWAgentAccessRights agentAccessRights = agentAccessRightsRepository
+		AgentAccessRights agentAccessRights = agentAccessRightsRepository
 				.findFirstByModuleIgnoreCaseAndUserId(requestType.getAgentModule(), agentId);
 		ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstants.INVALID_AGENT_ID);
 
@@ -107,6 +107,8 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 		agentLevelData.setCustomerId(ticketRequest.getCustomerId(agentActionDto));
 		agentLevelData = agentLevelDataRepository.save(agentLevelData);
 
+		agentActionDto.setAgentLevelData(agentLevelData);
+
 		Ticket updateTicketRequest = new Ticket(ticket.getTicketId(), ticket.getTechUserId());
 		updateTicketRequest.setAgentLevelDataId(String.valueOf(agentLevelData.getAgentLevelId()));
 
@@ -115,7 +117,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			log.info("request is completed, so updating the ticket and kyc, profile instances");
 			responseDTO = ticketRequest.takeAction(request, agentActionDto);
 		} else {
-			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
+			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, agentLevelData);
 		}
 
 		agentType.setUpdateTicketFields(request, agentActionDto, updateTicketRequest);

@@ -1,11 +1,12 @@
 package com.finnomo.mw.service;
 
 import com.finnomo.mw.core.model.Ticket;
+import com.finnomo.mw.dto.SaveTicketResponse;
 
 public interface CoreTicketService {
 
 	Ticket getTicket(Long ticketId);
 	
-	Ticket updateTicket(Ticket ticket);
+	SaveTicketResponse updateTicket(Ticket ticket);
 
 }

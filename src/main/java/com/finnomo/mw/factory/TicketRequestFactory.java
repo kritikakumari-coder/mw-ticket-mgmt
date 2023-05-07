@@ -13,6 +13,10 @@ import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.RegistrationTicketRequest;
 import com.finnomo.mw.service.impl.ResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.UpdateKycTicketRequest;
+import com.finnomo.mw.service.impl.UpdateOrgBankTicketRequest;
+import com.finnomo.mw.service.impl.UpdateOrgDetailTicketRequest;
+import com.finnomo.mw.service.impl.UpdateOrgFunctionalityTicketRequest;
+import com.finnomo.mw.service.impl.UpgradeAccountServiceRequest;
 
 @Service
 public class TicketRequestFactory {
@@ -31,6 +35,18 @@ public class TicketRequestFactory {
 
 	@Autowired
 	private DeregisterTicketRequest deregisterTicketRequest;
+
+	@Autowired
+	private UpdateOrgDetailTicketRequest updateOrgDetailTicketRequest;
+
+	@Autowired
+	private UpdateOrgBankTicketRequest updateOrgBankTicketRequest;
+
+	@Autowired
+	private UpdateOrgFunctionalityTicketRequest updateOrgFunctionalityTicketRequest;
+	
+	@Autowired
+	private UpgradeAccountServiceRequest upgradeAccountServiceRequest;
 	@Autowired
 	private ClaimAccountServiceRequest claimAccountServiceRequest;
 	@Autowired
@@ -55,6 +71,18 @@ public class TicketRequestFactory {
 			break;
 		case DEREGISTRATION:
 			ticketRequest = deregisterTicketRequest;
+			break;
+		case UPDATE_ORG_DETAIL:
+			ticketRequest = updateOrgDetailTicketRequest;
+			break;
+		case UPDATE_ORG_BANK_ACCOUNT:
+			ticketRequest = updateOrgBankTicketRequest;
+			break;
+		case MERCHANT_FUNCTIONALITY:
+			ticketRequest = updateOrgFunctionalityTicketRequest;
+			break;
+		case FRAUD_LOCK:
+			ticketRequest = upgradeAccountServiceRequest;
 			break;
 		case CLAIM_ACCOUNT:
 			ticketRequest = claimAccountServiceRequest;
