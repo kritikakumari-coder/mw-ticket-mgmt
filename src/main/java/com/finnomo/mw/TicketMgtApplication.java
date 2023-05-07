@@ -18,7 +18,7 @@ public class TicketMgtApplication {
 	String password;
 
 	@Bean
-	@LoadBalanced
+//	@LoadBalanced
 	public WebClient.Builder getWebClientBuilder() {
 		return WebClient.builder().defaultHeaders(header -> header.setBasicAuth(username, password));
 
