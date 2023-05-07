@@ -8,6 +8,7 @@ import com.finnomo.mw.core.model.CustomerKyc;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.OrgSubKYC;
 import com.finnomo.mw.core.model.OrganizationDetails;
+import com.finnomo.mw.core.model.UserDetail;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -27,7 +28,8 @@ public class MerchantCoreMasterData {
 	private List<OrgSubKYC> orgSubKycList;
 	private List<Address> orgAddress;
 	private OrganizationDetails organizationDetails;
-	
+	private UserDetail userDetail;
+
 	public void addOrgAddress(Address address) {
 		if (this.orgAddress == null)
 			orgAddress = new ArrayList<>();

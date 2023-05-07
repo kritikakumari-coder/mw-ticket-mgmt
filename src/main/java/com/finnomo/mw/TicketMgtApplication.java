@@ -4,11 +4,13 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 
 
 @SpringBootApplication
+@EnableAsync
 public class TicketMgtApplication {
 
 	@Value("${auth.username}")
@@ -18,7 +20,7 @@ public class TicketMgtApplication {
 	String password;
 
 	@Bean
-	@LoadBalanced
+//	@LoadBalanced
 	public WebClient.Builder getWebClientBuilder() {
 		return WebClient.builder().defaultHeaders(header -> header.setBasicAuth(username, password));
 

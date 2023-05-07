@@ -24,6 +24,7 @@ public class ResponseCodeConstants {
 
 	public static final int BULK_TICKET_UPDATE_FAILURE = 2467;
 	public static final int NO_ACTIVE_CUSTOMER_FOUND_CODE = 903;
-	public static final int REQUEST_REJECTED_SUCCESSFULLY= 27894;
+	public static final int REQUEST_REJECTED_SUCCESSFULLY = 27894;
+	public static final int PROFILE_DOES_NOT_EXISTS = 4102;
 
 }

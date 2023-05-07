@@ -64,4 +64,9 @@ public class RegistrationTicketRequest implements TicketRequest {
 		return responseDTO;
 	}
 
+	@Override
+	public String getAgentModule() {
+		return "registration";
+	}
+
 }

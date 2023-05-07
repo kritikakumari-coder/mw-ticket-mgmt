@@ -99,20 +99,39 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 			}
 		}
 
-		if (updateDetails != null) {
-			if (StringUtils.isNotBlank(updateDetails.getOrgName())) {
-				customerProfile.setFirstName(updateDetails.getOrgName());
-				masterData.setCustomerProfile(customerProfile);
-			}
-			if (StringUtils.isNotBlank(updateDetails.getAgentCode())) {
-				customerProfile.setAgentCode(updateDetails.getAgentCode());
-				masterData.setCustomerProfile(customerProfile);
-			}
-		}
+		updateCustomerProfile(orgUpdateDetailDto, customerProfile, masterData);
 
 		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
 
 		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
+	}
+
+	private void updateCustomerProfile(OrgUpdateDetailDto orgUpdateDetailDto, CustomerProfile profile,
+			MerchantCoreMasterData masterData) {
+
+		OrgUpdateRequestDto updateDetails = orgUpdateDetailDto.getUpdateDetails();
+		if (updateDetails != null) {
+			if (StringUtils.isNotBlank(updateDetails.getOrgName()))
+				profile.setFirstName(updateDetails.getOrgName());
+			if (StringUtils.isNotBlank(updateDetails.getAgentCode()))
+				profile.setAgentCode(updateDetails.getAgentCode());
+			if (StringUtils.isNotBlank(updateDetails.getLongitude()))
+				profile.setLongitude(updateDetails.getLongitude());
+			if (StringUtils.isNotBlank(updateDetails.getLatitude()))
+				profile.setLatitude(updateDetails.getLatitude());
+			if (StringUtils.isNotBlank(updateDetails.getAppLanguage()))
+				profile.setAppLanguage(updateDetails.getAppLanguage());
+			if (updateDetails.getIsTxnEmailNotificationEnabled() != null)
+				profile.setIsTxnEmailNotificationEnabled(updateDetails.getIsTxnEmailNotificationEnabled());
+			if (updateDetails.getIsNotificationEnabled() != null)
+				profile.setIsNotificationEnabled(updateDetails.getIsNotificationEnabled());
+			masterData.setCustomerProfile(profile);
+		}
+	}
+
+	@Override
+	public String getAgentModule() {
+		return "org_update_profile";
 	}
 
 }

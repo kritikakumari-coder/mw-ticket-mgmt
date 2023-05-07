@@ -59,4 +59,9 @@ public class UpdateOrgFunctionalityTicketRequest implements TicketRequest {
 		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
 	}
 
+	@Override
+	public String getAgentModule() {
+		return "org_update_profile";
+	}
+
 }

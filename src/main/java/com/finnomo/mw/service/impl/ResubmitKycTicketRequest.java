@@ -64,4 +64,9 @@ public class ResubmitKycTicketRequest implements TicketRequest {
 		return responseDTO;
 	}
 
+	@Override
+	public String getAgentModule() {
+		return "re_submit_kyc";
+	}
+
 }

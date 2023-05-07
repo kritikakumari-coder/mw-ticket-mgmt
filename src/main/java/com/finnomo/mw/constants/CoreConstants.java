@@ -24,5 +24,7 @@ public class CoreConstants {
 	public static final String CUSTOMER_ADDRESS = "/customer/address/";
 	public static final String ORGANIZATION_BANK = "/organization-bank/";
 	public static final String ROLE_ACCESS_MAPPING = "/role-access-mapping/";
+	public static final String USER_DETAIL = "/user-detail/";
+	public static final String MERCHANT_UPGRADE = "/organization/upgrade";
 
 }
