@@ -40,7 +40,7 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 	@Value("${mw.registration.url}")
 	String registrationUrl;
 	
-	@Value("${grpc.port.registration.service}")
+	@Value("${registration.grpc.port}")
 	String grpcPort;
 
 	@Override
