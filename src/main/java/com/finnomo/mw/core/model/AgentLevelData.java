@@ -45,6 +45,10 @@ public class AgentLevelData {
 				return "org_update_profile";
 			case FRAUD_LOCK:
 				return "change_account_status";
+			case CLAIM_ACCOUNT:
+				return "claim_account";
+			case QUESTION_ANSWER:
+				return "delink_account";
 			default:
 				return null;
 			}
