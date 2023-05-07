@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: mw-ticket-mgmt
-        image: acripaydev.azurecr.io/mw-ticket-mgmt:latest
+        image: acripaydev.azurecr.io/mw-ticket-mgmt:ft
         
         ports:
         - containerPort: 9013
