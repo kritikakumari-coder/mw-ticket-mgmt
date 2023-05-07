@@ -5,6 +5,7 @@ import javax.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.core.model.AgentLevelData;
+import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.service.AgentType;
@@ -24,7 +25,17 @@ public class MakerAgentType extends AgentType {
 
 	@Override
 	public boolean isRequestCompleted(HttpServletRequest request, AgentActionDto agentActionDto) {
-		return agentActionDto.getApproveStatus().equals(ApprovalStatus.REJECTED);
+		return ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus());
+	}
+
+	@Override
+	public void setUpdateTicketFields(HttpServletRequest request, AgentActionDto agentActionDto,
+			Ticket updateTicketRequest) {
+		updateTicketRequest.setL1Status(agentActionDto.getApproveStatus().name());
+		if (isRequestCompleted(request, agentActionDto)) {
+			updateTicketRequest.setL2Status(agentActionDto.getApproveStatus().name());
+			updateTicketRequest.setTicketStatus(agentActionDto.getApproveStatus().name());
+		}
 	}
 
 }

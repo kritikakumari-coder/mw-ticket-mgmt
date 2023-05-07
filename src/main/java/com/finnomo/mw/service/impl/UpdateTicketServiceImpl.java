@@ -1,10 +1,14 @@
 package com.finnomo.mw.service.impl;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.EnumUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
@@ -13,8 +17,10 @@ import com.finnomo.mw.core.model.AgentLevelData.BORequestType;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.core.repo.AgentLevelDataRepository;
 import com.finnomo.mw.dto.AgentActionDto;
+import com.finnomo.mw.dto.BulkAgentActionDto;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
+import com.finnomo.mw.dto.TicketResponseDto;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.factory.AgentTypeFactory;
@@ -25,6 +31,7 @@ import com.finnomo.mw.service.AgentType;
 import com.finnomo.mw.service.CoreTicketService;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.service.UpdateTicketService;
+import com.finnomo.mw.utility.CoreUtil;
 import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.ValidatorUtility;
 
@@ -52,6 +59,9 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 	@Autowired
 	private AgentAccessRightsRepository agentAccessRightsRepository;
 
+	@Autowired
+	private CoreUtil coreUtil;
+
 	@Override
 	public ResponseDTO updateTicket(HttpServletRequest request, AgentActionDto agentActionDto) {
 		log.info("ticket id: {}", agentActionDto.getTicketId());
@@ -64,7 +74,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 		Ticket ticket = coreTicketService.getTicket(agentActionDto.getTicketId());
 		ValidatorUtility.isNotNull(ticket, ResponseCodeConstants.TICKET_NOT_FOUND);
 
-		if (ApplicationConstants.APPROVED_STATUS.equalsIgnoreCase(ticket.getTicketStatus())) {
+		if (!ApplicationConstants.PENDING_STATUS.equalsIgnoreCase(ticket.getTicketStatus())) {
 			log.info("ticket: {} is already completed", agentActionDto.getTicketId());
 			throw new ValidationException(ResponseCodeConstants.TICKET_ALREADY_CLOSED);
 		}
@@ -72,7 +82,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 		log.info("ticket is valid");
 		agentActionDto.setTicket(ticket);
 
-		log.info("Ticket Category");
+		log.info("ticketId: {}, Ticket Category: {} ", agentActionDto.getTicketId(), ticket.getTicketCategory());
 		TicketRequest ticketRequest = ticketRequestFactory.getInstance(ticket.getTicketCategory());
 		ValidatorUtility.isNotNull(ticketRequest, ResponseCodeConstants.INVALID_TICKET_CATEGORY);
 
@@ -89,6 +99,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 
 //		Agent Check L1 or L2
 		AgentType agentType = agentTypeFactory.getInstance(agentAccessRights.getMakerChecker());
+		ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstants.INVALID_AGENT_ID);
 
 		AgentLevelData agentLevelData = agentType.getAgentLevelData(request, agentActionDto);
 		agentLevelData.setModule(requestType);
@@ -96,24 +107,61 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 		agentLevelData.setCustomerId(ticketRequest.getCustomerId(agentActionDto));
 		agentLevelData = agentLevelDataRepository.save(agentLevelData);
 
+		agentActionDto.setAgentLevelData(agentLevelData);
+
 		Ticket updateTicketRequest = new Ticket(ticket.getTicketId(), ticket.getTechUserId());
 		updateTicketRequest.setAgentLevelDataId(String.valueOf(agentLevelData.getAgentLevelId()));
 
 		ResponseDTO responseDTO = null;
 		if (agentType.isRequestCompleted(request, agentActionDto)) {
 			log.info("request is completed, so updating the ticket and kyc, profile instances");
-			updateTicketRequest.setL1Status(agentActionDto.getApproveStatus().name());
-			updateTicketRequest.setL2Status(agentActionDto.getApproveStatus().name());
-			updateTicketRequest.setTicketStatus(agentActionDto.getApproveStatus().name());
 			responseDTO = ticketRequest.takeAction(request, agentActionDto);
 		} else {
-			updateTicketRequest.setL1Status(agentActionDto.getApproveStatus().name());
-			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
+			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, agentLevelData);
 		}
 
+		agentType.setUpdateTicketFields(request, agentActionDto, updateTicketRequest);
+		log.info("fields updated");
 		coreTicketService.updateTicket(updateTicketRequest);
 
 		return responseDTO;
+	}
+
+	@Override
+	public ResponseDTO updateBulkTicket(HttpServletRequest request, BulkAgentActionDto bulkAgentActionDto) {
+		String agentId = Utility.getAgentId(request);
+		ValidatorUtility.isNotNull(agentId, ResponseCodeConstants.INVALID_AGENT_ID);
+		if (CollectionUtils.isEmpty(bulkAgentActionDto.getTicketIds()))
+			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
+
+		List<TicketResponseDto> failedTickets = new ArrayList<>();
+		for (Long ticketId : bulkAgentActionDto.getTicketIds()) {
+			AgentActionDto agentActionDto = bulkAgentActionDto.getAgentActionDto();
+			agentActionDto.setTicketId(ticketId);
+			log.info("working on ticketId: {}", ticketId);
+			try {
+				ResponseDTO responseDTO = updateTicket(request, agentActionDto);
+				TicketResponseDto ticketResponseDto = new TicketResponseDto(ticketId, responseDTO.getMessage());
+				if (responseDTO.getStatusCode() < ResponseCodeConstants.SUCCESS_CODE) {
+					log.info("ticketId is failed in updating : {}", ticketResponseDto.getMessage());
+					failedTickets.add(ticketResponseDto);
+				}
+
+			} catch (ValidationException e) {
+				log.info("any validation fails : {}", e.getCode());
+				failedTickets
+						.add(new TicketResponseDto(ticketId, coreUtil.getResponseMessage(e.getCode(), e.getArgs())));
+			} catch (Exception e) {
+				log.info("error while upating ticketId: {}", ticketId);
+				failedTickets.add(new TicketResponseDto(ticketId, e.getMessage()));
+			}
+		}
+
+		if (CollectionUtils.isEmpty(failedTickets)) {
+			log.info("all tickets updated successfully");
+			return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
+		}
+		return responseDTOBuilder.build(ResponseCodeConstants.BULK_TICKET_UPDATE_FAILURE, failedTickets);
 	}
 
 }

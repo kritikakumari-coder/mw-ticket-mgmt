@@ -6,9 +6,14 @@ import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.core.model.AgentLevelData.BORequestType;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.service.impl.DeregisterTicketRequest;
+import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.RegistrationTicketRequest;
 import com.finnomo.mw.service.impl.ResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.UpdateKycTicketRequest;
+import com.finnomo.mw.service.impl.UpdateOrgBankTicketRequest;
+import com.finnomo.mw.service.impl.UpdateOrgDetailTicketRequest;
+import com.finnomo.mw.service.impl.UpdateOrgFunctionalityTicketRequest;
 import com.finnomo.mw.service.impl.UpgradeAccountServiceRequest;
 
 @Service
@@ -19,9 +24,24 @@ public class TicketRequestFactory {
 
 	@Autowired
 	private ResubmitKycTicketRequest resubmitKycTicketRequest;
-	
+
 	@Autowired
 	private RegistrationTicketRequest registrationTicketRequest;
+
+	@Autowired
+	private OrgResubmitKycTicketRequest orgResubmitKycTicketRequest;
+
+	@Autowired
+	private DeregisterTicketRequest deregisterTicketRequest;
+
+	@Autowired
+	private UpdateOrgDetailTicketRequest updateOrgDetailTicketRequest;
+
+	@Autowired
+	private UpdateOrgBankTicketRequest updateOrgBankTicketRequest;
+
+	@Autowired
+	private UpdateOrgFunctionalityTicketRequest updateOrgFunctionalityTicketRequest;
 	
 	@Autowired
 	private UpgradeAccountServiceRequest upgradeAccountServiceRequest;
@@ -38,7 +58,22 @@ public class TicketRequestFactory {
 			break;
 		case REGISTRATION:
 		case REGISTRATION_BO:
-			ticketRequest=registrationTicketRequest;
+			ticketRequest = registrationTicketRequest;
+			break;
+		case RESUBMIT_ORG_KYC:
+			ticketRequest = orgResubmitKycTicketRequest;
+			break;
+		case DEREGISTRATION:
+			ticketRequest = deregisterTicketRequest;
+			break;
+		case UPDATE_ORG_DETAIL:
+			ticketRequest = updateOrgDetailTicketRequest;
+			break;
+		case UPDATE_ORG_BANK_ACCOUNT:
+			ticketRequest = updateOrgBankTicketRequest;
+			break;
+		case MERCHANT_FUNCTIONALITY:
+			ticketRequest = updateOrgFunctionalityTicketRequest;
 			break;
 		case FRAUD_LOCK:
 			ticketRequest = upgradeAccountServiceRequest;

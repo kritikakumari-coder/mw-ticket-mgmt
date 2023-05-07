@@ -8,6 +8,7 @@ import com.finnomo.mw.exception.WebClientException;
 
 public interface TicketRequest {
 
+//	handle both success and rejected case 
 	ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto);
 
 	default Long getCustomerId(AgentActionDto agentActionDto) {

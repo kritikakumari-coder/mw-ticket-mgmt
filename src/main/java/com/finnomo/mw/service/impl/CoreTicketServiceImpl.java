@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.Ticket;
+import com.finnomo.mw.dto.SaveTicketResponse;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.service.CoreTicketService;
 import com.finnomo.mw.utility.ValidatorUtility;
@@ -26,8 +27,8 @@ public class CoreTicketServiceImpl implements CoreTicketService {
 	}
 
 	@Override
-	public Ticket updateTicket(Ticket ticket) {
-		return webClient.updateTicketDetails(CoreConstants.UPDATE, ticket, Ticket.class);
+	public SaveTicketResponse updateTicket(Ticket ticket) {
+		return webClient.updateTicketDetails(CoreConstants.UPDATE, ticket, SaveTicketResponse.class);
 	}
 
 }

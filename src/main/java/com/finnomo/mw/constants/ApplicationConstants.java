@@ -8,13 +8,15 @@ public class ApplicationConstants {
 	public static final String CHANNEL = "channel";
 	public static final String AGENT_ID = "agentId";
 
-	public static final String APPROVED_STATUS = "APPROVED";
+	public static final String APPROVED_STATUS = "SUCCESS";
 	public static final String PENDING_STATUS = "PENDING";
 	public static final String REJECTED_STATUS = "REJECTED";
 
 	public static final String NO_MC = "no_mc";
 	public static final String CHECKER = "checker";
 	public static final String MAKER = "maker";
-	
+	public static final String MAKER_CHECKER = "maker_checker";
+
+	public static final String IS_MAKER = "is_maker";
 
 }
