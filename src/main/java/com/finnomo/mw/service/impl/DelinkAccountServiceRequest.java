@@ -8,6 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility;
+import com.fasterxml.jackson.annotation.PropertyAccessor;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.Ticket;
@@ -47,6 +49,7 @@ public class DelinkAccountServiceRequest implements TicketRequest {
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		DelinkRequestDTO delinkAccountDTO = null;
 		ObjectMapper mapper = new ObjectMapper();
+		mapper.setVisibility(PropertyAccessor.FIELD, Visibility.ANY);
 		try {
 			log.info("Fetching ticket attachment for ticket id : {}", agentActionDto.getTicketId());
 			Ticket ticket = coreTicketService.getTicket(agentActionDto.getTicketId());
@@ -83,6 +86,7 @@ public class DelinkAccountServiceRequest implements TicketRequest {
 			log.info("Response from profile grpc service : {}", grpcResponse.getMessage());
 			MessageResponse response = MessageResponse.newBuilder().setMessageCode(grpcResponse.getMessageCode())
 					.setMessage(grpcResponse.getMessage()).setStatus(grpcResponse.getStatus()).build();
+			
 			return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, response.getMessage());
 		} catch (Exception e) {
 			log.error("Gaurav Exception occurred: {}", e.getMessage());
