@@ -29,6 +29,7 @@ public class CustomerProfileRepository {
 	public static final String VISA_NUMBER = "qatarVisaNumber";
 	public static final String VISA_EXPIRY = "qatarVisaExpiryDate";
 	public static final String PASSPORT_EXPIRY_DATE = "passPortExpiryDate";
+	public static final String PASSPORT_NUM = "passPortNum";
 
 	public CustomerProfile findByCustomerId(Long customerId) {
 
