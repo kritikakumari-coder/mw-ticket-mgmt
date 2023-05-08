@@ -43,10 +43,16 @@ public final class DelinkAccountServiceOuterClass {
         getMobileBytes();
 
     /**
-     * <code>uint64 agentLevelDataId = 3;</code>
+     * <code>string agentLevelDataId = 3;</code>
      * @return The agentLevelDataId.
      */
-    long getAgentLevelDataId();
+    java.lang.String getAgentLevelDataId();
+    /**
+     * <code>string agentLevelDataId = 3;</code>
+     * @return The bytes for agentLevelDataId.
+     */
+    com.google.protobuf.ByteString
+        getAgentLevelDataIdBytes();
 
     /**
      * <code>string approveReason = 4;</code>
@@ -123,6 +129,7 @@ public final class DelinkAccountServiceOuterClass {
     private DelinkRequest() {
       residentId_ = "";
       mobile_ = "";
+      agentLevelDataId_ = "";
       approveReason_ = "";
       approveStatus_ = "";
       approveComment_ = "";
@@ -232,14 +239,41 @@ public final class DelinkAccountServiceOuterClass {
     }
 
     public static final int AGENTLEVELDATAID_FIELD_NUMBER = 3;
-    private long agentLevelDataId_;
+    private volatile java.lang.Object agentLevelDataId_;
     /**
-     * <code>uint64 agentLevelDataId = 3;</code>
+     * <code>string agentLevelDataId = 3;</code>
      * @return The agentLevelDataId.
      */
     @java.lang.Override
-    public long getAgentLevelDataId() {
-      return agentLevelDataId_;
+    public java.lang.String getAgentLevelDataId() {
+      java.lang.Object ref = agentLevelDataId_;
+      if (ref instanceof java.lang.String) {
+        return (java.lang.String) ref;
+      } else {
+        com.google.protobuf.ByteString bs = 
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        agentLevelDataId_ = s;
+        return s;
+      }
+    }
+    /**
+     * <code>string agentLevelDataId = 3;</code>
+     * @return The bytes for agentLevelDataId.
+     */
+    @java.lang.Override
+    public com.google.protobuf.ByteString
+        getAgentLevelDataIdBytes() {
+      java.lang.Object ref = agentLevelDataId_;
+      if (ref instanceof java.lang.String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        agentLevelDataId_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
     }
 
     public static final int APPROVEREASON_FIELD_NUMBER = 4;
@@ -452,8 +486,8 @@ public final class DelinkAccountServiceOuterClass {
       if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(mobile_)) {
         com.google.protobuf.GeneratedMessageV3.writeString(output, 2, mobile_);
       }
-      if (agentLevelDataId_ != 0L) {
-        output.writeUInt64(3, agentLevelDataId_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(agentLevelDataId_)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 3, agentLevelDataId_);
       }
       if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveReason_)) {
         com.google.protobuf.GeneratedMessageV3.writeString(output, 4, approveReason_);
@@ -485,9 +519,8 @@ public final class DelinkAccountServiceOuterClass {
       if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(mobile_)) {
         size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, mobile_);
       }
-      if (agentLevelDataId_ != 0L) {
-        size += com.google.protobuf.CodedOutputStream
-          .computeUInt64Size(3, agentLevelDataId_);
+      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(agentLevelDataId_)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(3, agentLevelDataId_);
       }
       if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveReason_)) {
         size += com.google.protobuf.GeneratedMessageV3.computeStringSize(4, approveReason_);
@@ -523,8 +556,8 @@ public final class DelinkAccountServiceOuterClass {
           .equals(other.getResidentId())) return false;
       if (!getMobile()
           .equals(other.getMobile())) return false;
-      if (getAgentLevelDataId()
-          != other.getAgentLevelDataId()) return false;
+      if (!getAgentLevelDataId()
+          .equals(other.getAgentLevelDataId())) return false;
       if (!getApproveReason()
           .equals(other.getApproveReason())) return false;
       if (!getApproveStatus()
@@ -551,8 +584,7 @@ public final class DelinkAccountServiceOuterClass {
       hash = (37 * hash) + MOBILE_FIELD_NUMBER;
       hash = (53 * hash) + getMobile().hashCode();
       hash = (37 * hash) + AGENTLEVELDATAID_FIELD_NUMBER;
-      hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
-          getAgentLevelDataId());
+      hash = (53 * hash) + getAgentLevelDataId().hashCode();
       hash = (37 * hash) + APPROVEREASON_FIELD_NUMBER;
       hash = (53 * hash) + getApproveReason().hashCode();
       hash = (37 * hash) + APPROVESTATUS_FIELD_NUMBER;
@@ -695,7 +727,7 @@ public final class DelinkAccountServiceOuterClass {
 
         mobile_ = "";
 
-        agentLevelDataId_ = 0L;
+        agentLevelDataId_ = "";
 
         approveReason_ = "";
 
@@ -797,8 +829,9 @@ public final class DelinkAccountServiceOuterClass {
           mobile_ = other.mobile_;
           onChanged();
         }
-        if (other.getAgentLevelDataId() != 0L) {
-          setAgentLevelDataId(other.getAgentLevelDataId());
+        if (!other.getAgentLevelDataId().isEmpty()) {
+          agentLevelDataId_ = other.agentLevelDataId_;
+          onChanged();
         }
         if (!other.getApproveReason().isEmpty()) {
           approveReason_ = other.approveReason_;
@@ -856,11 +889,11 @@ public final class DelinkAccountServiceOuterClass {
 
                 break;
               } // case 18
-              case 24: {
-                agentLevelDataId_ = input.readUInt64();
+              case 26: {
+                agentLevelDataId_ = input.readStringRequireUtf8();
 
                 break;
-              } // case 24
+              } // case 26
               case 34: {
                 approveReason_ = input.readStringRequireUtf8();
 
@@ -1054,33 +1087,78 @@ public final class DelinkAccountServiceOuterClass {
         return this;
       }
 
-      private long agentLevelDataId_ ;
+      private java.lang.Object agentLevelDataId_ = "";
       /**
-       * <code>uint64 agentLevelDataId = 3;</code>
+       * <code>string agentLevelDataId = 3;</code>
        * @return The agentLevelDataId.
        */
-      @java.lang.Override
-      public long getAgentLevelDataId() {
-        return agentLevelDataId_;
+      public java.lang.String getAgentLevelDataId() {
+        java.lang.Object ref = agentLevelDataId_;
+        if (!(ref instanceof java.lang.String)) {
+          com.google.protobuf.ByteString bs =
+              (com.google.protobuf.ByteString) ref;
+          java.lang.String s = bs.toStringUtf8();
+          agentLevelDataId_ = s;
+          return s;
+        } else {
+          return (java.lang.String) ref;
+        }
       }
       /**
-       * <code>uint64 agentLevelDataId = 3;</code>
+       * <code>string agentLevelDataId = 3;</code>
+       * @return The bytes for agentLevelDataId.
+       */
+      public com.google.protobuf.ByteString
+          getAgentLevelDataIdBytes() {
+        java.lang.Object ref = agentLevelDataId_;
+        if (ref instanceof String) {
+          com.google.protobuf.ByteString b = 
+              com.google.protobuf.ByteString.copyFromUtf8(
+                  (java.lang.String) ref);
+          agentLevelDataId_ = b;
+          return b;
+        } else {
+          return (com.google.protobuf.ByteString) ref;
+        }
+      }
+      /**
+       * <code>string agentLevelDataId = 3;</code>
        * @param value The agentLevelDataId to set.
        * @return This builder for chaining.
        */
-      public Builder setAgentLevelDataId(long value) {
-        
+      public Builder setAgentLevelDataId(
+          java.lang.String value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  
         agentLevelDataId_ = value;
         onChanged();
         return this;
       }
       /**
-       * <code>uint64 agentLevelDataId = 3;</code>
+       * <code>string agentLevelDataId = 3;</code>
        * @return This builder for chaining.
        */
       public Builder clearAgentLevelDataId() {
         
-        agentLevelDataId_ = 0L;
+        agentLevelDataId_ = getDefaultInstance().getAgentLevelDataId();
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>string agentLevelDataId = 3;</code>
+       * @param value The bytes for agentLevelDataId to set.
+       * @return This builder for chaining.
+       */
+      public Builder setAgentLevelDataIdBytes(
+          com.google.protobuf.ByteString value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  checkByteStringIsUtf8(value);
+        
+        agentLevelDataId_ = value;
         onChanged();
         return this;
       }
@@ -2099,7 +2177,7 @@ public final class DelinkAccountServiceOuterClass {
       "\n\032DelinkAccountService.proto\022\023com.finnom" +
       "o.mw.grpc\"\271\001\n\rDelinkRequest\022\022\n\nresidentI" +
       "d\030\001 \001(\t\022\016\n\006mobile\030\002 \001(\t\022\030\n\020agentLevelDat" +
-      "aId\030\003 \001(\004\022\025\n\rapproveReason\030\004 \001(\t\022\025\n\rappr" +
+      "aId\030\003 \001(\t\022\025\n\rapproveReason\030\004 \001(\t\022\025\n\rappr" +
       "oveStatus\030\005 \001(\t\022\026\n\016approveComment\030\006 \001(\t\022" +
       "\023\n\013requestType\030\007 \001(\t\022\017\n\007channel\030\010 \001(\t\"\"\n" +
       "\017MessageResponse\022\017\n\007message\030\001 \001(\t2q\n\024Del" +

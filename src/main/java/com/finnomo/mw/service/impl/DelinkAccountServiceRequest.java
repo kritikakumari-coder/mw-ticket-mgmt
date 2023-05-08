@@ -72,10 +72,11 @@ public class DelinkAccountServiceRequest implements TicketRequest {
 					.usePlaintext().build();
 			log.info("Gaurav creating grpc channel name : {}", channel);
 			log.info("gaurav channel printed successfully");
+			
 			DelinkAccountServiceBlockingStub stub = DelinkAccountServiceGrpc.newBlockingStub(channel);
 			MessageResponse grpcResponse = stub.performAction(DelinkRequest.newBuilder()
 					.setMobile(delinkAccountDTO.getMobile()).setResidentId(delinkAccountDTO.getResidentId())
-					.setAgentLevelDataId(Long.valueOf(ticket.getAgentLevelDataId()))
+					.setAgentLevelDataId(ticket.getAgentLevelDataId())
 					.setApproveReason(agentActionDto.getApproveReason())
 					.setApproveStatus(agentActionDto.getApproveStatus().name())
 					.setApproveComment(agentActionDto.getApproveComment()).setChannel(Channel.WEB.name()).build());
