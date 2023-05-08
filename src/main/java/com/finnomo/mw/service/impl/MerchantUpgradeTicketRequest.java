@@ -12,28 +12,16 @@ import org.springframework.stereotype.Service;
 import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
-import com.finnomo.mw.core.model.Address;
-import com.finnomo.mw.core.model.Address.AddressTypeEnum;
 import com.finnomo.mw.core.model.CustomerProfile;
-import com.finnomo.mw.core.model.CustomerProfile.MerchantType;
-import com.finnomo.mw.core.model.CustomerProfile.UserSubType;
-import com.finnomo.mw.core.model.OrganizationDetails;
-import com.finnomo.mw.core.model.OrganizationDetails.OrganizationType;
-import com.finnomo.mw.core.model.UserDetail;
-import com.finnomo.mw.core.repo.AddressRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
-import com.finnomo.mw.core.repo.OrganizationDetailsRepository;
-import com.finnomo.mw.core.repo.UserDetailRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
-import com.finnomo.mw.dto.MerchantCoreMasterData;
 import com.finnomo.mw.dto.MerchantUpgradeDto;
 import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.service.TicketRequest;
-import com.finnomo.mw.utility.NonNullBeanUtil;
 import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.ValidatorUtility;
 import com.finnomo.mw.utility.WebClientUtility;
@@ -49,15 +37,6 @@ public class MerchantUpgradeTicketRequest implements TicketRequest {
 
 	@Autowired
 	private CustomerProfileRepository customerProfileRepository;
-
-	@Autowired
-	private OrganizationDetailsRepository organizationDetailsRepository;
-
-	@Autowired
-	private UserDetailRepository userDetailRepository;
-
-	@Autowired
-	private AddressRepository addressRepository;
 
 	@Autowired
 	private WebClientUtility webClient;
@@ -100,7 +79,7 @@ public class MerchantUpgradeTicketRequest implements TicketRequest {
 			MerchantUpgradeDto merchantUpgradeDto = Utility
 					.getObjectFromTicketData(agentActionDto.getTicket().getTicketData(), MerchantUpgradeDto.class);
 			merchantUpgradeDto.setCustomerId(customerId);
-			
+
 			log.info("saving details after changing subType");
 			webClient.saveCore(CoreConstants.MERCHANT_UPGRADE, merchantUpgradeDto);
 			log.info("saved details after changing subType");

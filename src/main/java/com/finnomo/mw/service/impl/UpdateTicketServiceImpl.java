@@ -25,8 +25,8 @@ import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.factory.AgentTypeFactory;
 import com.finnomo.mw.factory.TicketRequestFactory;
-import com.finnomo.mw.mw.model.MWAgentAccessRights;
-import com.finnomo.mw.mw.repo.MWAgentAccessRightsRepository;
+import com.finnomo.mw.mw.model.AgentAccessRights;
+import com.finnomo.mw.mw.repo.AgentAccessRightsRepository;
 import com.finnomo.mw.service.AgentType;
 import com.finnomo.mw.service.CoreTicketService;
 import com.finnomo.mw.service.TicketRequest;
@@ -57,7 +57,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 	private ResponseDTOBuilder responseDTOBuilder;
 
 	@Autowired
-	private MWAgentAccessRightsRepository agentAccessRightsRepository;
+	private AgentAccessRightsRepository agentAccessRightsRepository;
 
 	@Autowired
 	private CoreUtil coreUtil;
@@ -90,8 +90,8 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 		String agentId = Utility.getAgentId(request);
 		ValidatorUtility.isNotNull(agentId, ResponseCodeConstants.INVALID_AGENT_ID);
 
-		MWAgentAccessRights agentAccessRights = agentAccessRightsRepository
-				.findFirstByModuleIgnoreCaseAndUserId(ticketRequest.getAgentModule(), agentId);
+		AgentAccessRights agentAccessRights = agentAccessRightsRepository
+				.findFirstByModuleIgnoreCaseAndUserId(requestType.getAgentModule(), agentId);
 		ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstants.INVALID_AGENT_ID);
 
 		agentActionDto.setAgentId(agentId);

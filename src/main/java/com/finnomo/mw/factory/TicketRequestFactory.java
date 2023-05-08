@@ -5,6 +5,8 @@ import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.core.model.AgentLevelData.BORequestType;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.service.impl.ClaimAccountServiceRequest;
+import com.finnomo.mw.service.impl.DelinkAccountServiceRequest;
 import com.finnomo.mw.service.impl.DeregisterTicketRequest;
 import com.finnomo.mw.service.impl.MerchantUpgradeTicketRequest;
 import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
@@ -14,6 +16,7 @@ import com.finnomo.mw.service.impl.UpdateKycTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgBankTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgDetailTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgFunctionalityTicketRequest;
+import com.finnomo.mw.service.impl.UpgradeAccountServiceRequest;
 
 @Service
 public class TicketRequestFactory {
@@ -41,6 +44,13 @@ public class TicketRequestFactory {
 
 	@Autowired
 	private UpdateOrgFunctionalityTicketRequest updateOrgFunctionalityTicketRequest;
+
+	@Autowired
+	private UpgradeAccountServiceRequest upgradeAccountServiceRequest;
+	@Autowired
+	private ClaimAccountServiceRequest claimAccountServiceRequest;
+	@Autowired
+	private DelinkAccountServiceRequest delinkAccountServiceRequest;
 
 	@Autowired
 	private MerchantUpgradeTicketRequest merchantUpgradeTicketRequest;
@@ -75,6 +85,15 @@ public class TicketRequestFactory {
 			break;
 		case MERCHANT_UPGRADE:
 			ticketRequest = merchantUpgradeTicketRequest;
+			break;
+		case FRAUD_LOCK:
+			ticketRequest = upgradeAccountServiceRequest;
+			break;
+		case CLAIM_ACCOUNT:
+			ticketRequest = claimAccountServiceRequest;
+			break;
+		case QUESTION_ANSWER:
+			ticketRequest = delinkAccountServiceRequest;
 			break;
 		default:
 			break;

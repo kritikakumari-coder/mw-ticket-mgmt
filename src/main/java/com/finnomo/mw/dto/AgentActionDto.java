@@ -27,7 +27,7 @@ public class AgentActionDto {
 
 	public enum ApprovalStatus {
 
-		PENDING, SUCCESS, REJECTED, RFI
+		PENDING, SUCCESS, REJECTED, RFI, APPROVED
 	}
 
 	@NotBlank
