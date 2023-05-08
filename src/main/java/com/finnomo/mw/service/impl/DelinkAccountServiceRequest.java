@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.AgentActionDto;
@@ -45,7 +46,9 @@ public class DelinkAccountServiceRequest implements TicketRequest {
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		DelinkRequestDTO delinkAccountDTO = null;
+		ObjectMapper mapper = new ObjectMapper();
 		try {
+			log.info("Fetching ticket attachment for ticket id : {}",agentActionDto.getTicketId());
 			Ticket ticket = coreTicketService.getTicket(agentActionDto.getTicketId());
 			Set<TicketAttachment> ticketSet = ticket.getUserTicketRemarks().getRemarks().get(0).getTicketAttachments();
 			for (TicketAttachment element : ticketSet) {
@@ -68,7 +71,9 @@ public class DelinkAccountServiceRequest implements TicketRequest {
 					.setApproveReason(agentActionDto.getApproveReason())
 					.setApproveStatus(agentActionDto.getApproveStatus().name())
 					.setApproveComment(agentActionDto.getApproveComment()).setChannel(Channel.WEB.name()).build());
+			log.info("Sending grpc call with data : {}",mapper.writeValueAsString(grpcResponse));
 			channel.shutdown();
+			log.info("Response from profile grpc service : {}", grpcResponse.getMessage());
 			MessageResponse response = MessageResponse.newBuilder().setMessageCode(grpcResponse.getMessageCode())
 					.setMessage(grpcResponse.getMessage()).setStatus(grpcResponse.getStatus()).build();
 			return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, response.getMessage());
