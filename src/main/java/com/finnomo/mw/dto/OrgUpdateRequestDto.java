@@ -1,6 +1,5 @@
 package com.finnomo.mw.dto;
 
-import com.finnomo.mw.core.model.CustomerProfile.AccountType;
 import com.finnomo.mw.core.model.OrganizationDetails.SettlementOption;
 
 import lombok.AllArgsConstructor;
@@ -35,8 +34,6 @@ public class OrgUpdateRequestDto {
 	private String orgName;
 	private String agentCode;
 
-	private AccountType accountType;
-	
 	private String crNo;
 	private String crExpiry;
 	private String ccEstablishmentNumber;

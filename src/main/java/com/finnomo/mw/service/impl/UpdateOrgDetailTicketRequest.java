@@ -108,10 +108,6 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 				customerProfile.setAgentCode(updateDetails.getAgentCode());
 				masterData.setCustomerProfile(customerProfile);
 			}
-			if(updateDetails.getAccountType() != null) {
-				customerProfile.setAccountType(updateDetails.getAccountType());
-				masterData.setCustomerProfile(customerProfile);
-			}
 		}
 
 		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
