@@ -1611,15 +1611,26 @@ public final class DelinkAccountServiceOuterClass {
       com.google.protobuf.MessageOrBuilder {
 
     /**
-     * <code>string message = 1;</code>
+     * <code>optional string message = 1 [deprecated = true];</code>
+     * @deprecated com.finnomo.mw.grpc.MessageResponse.message is deprecated.
+     *     See DelinkAccountService.proto;l=17
+     * @return Whether the message field is set.
+     */
+    @java.lang.Deprecated boolean hasMessage();
+    /**
+     * <code>optional string message = 1 [deprecated = true];</code>
+     * @deprecated com.finnomo.mw.grpc.MessageResponse.message is deprecated.
+     *     See DelinkAccountService.proto;l=17
      * @return The message.
      */
-    java.lang.String getMessage();
+    @java.lang.Deprecated java.lang.String getMessage();
     /**
-     * <code>string message = 1;</code>
+     * <code>optional string message = 1 [deprecated = true];</code>
+     * @deprecated com.finnomo.mw.grpc.MessageResponse.message is deprecated.
+     *     See DelinkAccountService.proto;l=17
      * @return The bytes for message.
      */
-    com.google.protobuf.ByteString
+    @java.lang.Deprecated com.google.protobuf.ByteString
         getMessageBytes();
   }
   /**
@@ -1663,14 +1674,27 @@ public final class DelinkAccountServiceOuterClass {
               com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse.class, com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse.Builder.class);
     }
 
+    private int bitField0_;
     public static final int MESSAGE_FIELD_NUMBER = 1;
     private volatile java.lang.Object message_;
     /**
-     * <code>string message = 1;</code>
+     * <code>optional string message = 1 [deprecated = true];</code>
+     * @deprecated com.finnomo.mw.grpc.MessageResponse.message is deprecated.
+     *     See DelinkAccountService.proto;l=17
+     * @return Whether the message field is set.
+     */
+    @java.lang.Override
+    @java.lang.Deprecated public boolean hasMessage() {
+      return ((bitField0_ & 0x00000001) != 0);
+    }
+    /**
+     * <code>optional string message = 1 [deprecated = true];</code>
+     * @deprecated com.finnomo.mw.grpc.MessageResponse.message is deprecated.
+     *     See DelinkAccountService.proto;l=17
      * @return The message.
      */
     @java.lang.Override
-    public java.lang.String getMessage() {
+    @java.lang.Deprecated public java.lang.String getMessage() {
       java.lang.Object ref = message_;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
@@ -1683,11 +1707,13 @@ public final class DelinkAccountServiceOuterClass {
       }
     }
     /**
-     * <code>string message = 1;</code>
+     * <code>optional string message = 1 [deprecated = true];</code>
+     * @deprecated com.finnomo.mw.grpc.MessageResponse.message is deprecated.
+     *     See DelinkAccountService.proto;l=17
      * @return The bytes for message.
      */
     @java.lang.Override
-    public com.google.protobuf.ByteString
+    @java.lang.Deprecated public com.google.protobuf.ByteString
         getMessageBytes() {
       java.lang.Object ref = message_;
       if (ref instanceof java.lang.String) {
@@ -1715,7 +1741,7 @@ public final class DelinkAccountServiceOuterClass {
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(message_)) {
+      if (((bitField0_ & 0x00000001) != 0)) {
         com.google.protobuf.GeneratedMessageV3.writeString(output, 1, message_);
       }
       getUnknownFields().writeTo(output);
@@ -1727,7 +1753,7 @@ public final class DelinkAccountServiceOuterClass {
       if (size != -1) return size;
 
       size = 0;
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(message_)) {
+      if (((bitField0_ & 0x00000001) != 0)) {
         size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, message_);
       }
       size += getUnknownFields().getSerializedSize();
@@ -1745,8 +1771,11 @@ public final class DelinkAccountServiceOuterClass {
       }
       com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse other = (com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse) obj;
 
-      if (!getMessage()
-          .equals(other.getMessage())) return false;
+      if (hasMessage() != other.hasMessage()) return false;
+      if (hasMessage()) {
+        if (!getMessage()
+            .equals(other.getMessage())) return false;
+      }
       if (!getUnknownFields().equals(other.getUnknownFields())) return false;
       return true;
     }
@@ -1758,8 +1787,10 @@ public final class DelinkAccountServiceOuterClass {
       }
       int hash = 41;
       hash = (19 * hash) + getDescriptor().hashCode();
-      hash = (37 * hash) + MESSAGE_FIELD_NUMBER;
-      hash = (53 * hash) + getMessage().hashCode();
+      if (hasMessage()) {
+        hash = (37 * hash) + MESSAGE_FIELD_NUMBER;
+        hash = (53 * hash) + getMessage().hashCode();
+      }
       hash = (29 * hash) + getUnknownFields().hashCode();
       memoizedHashCode = hash;
       return hash;
@@ -1889,7 +1920,7 @@ public final class DelinkAccountServiceOuterClass {
       public Builder clear() {
         super.clear();
         message_ = "";
-
+        bitField0_ = (bitField0_ & ~0x00000001);
         return this;
       }
 
@@ -1916,7 +1947,13 @@ public final class DelinkAccountServiceOuterClass {
       @java.lang.Override
       public com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse buildPartial() {
         com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse result = new com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse(this);
+        int from_bitField0_ = bitField0_;
+        int to_bitField0_ = 0;
+        if (((from_bitField0_ & 0x00000001) != 0)) {
+          to_bitField0_ |= 0x00000001;
+        }
         result.message_ = message_;
+        result.bitField0_ = to_bitField0_;
         onBuilt();
         return result;
       }
@@ -1965,7 +2002,8 @@ public final class DelinkAccountServiceOuterClass {
 
       public Builder mergeFrom(com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse other) {
         if (other == com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse.getDefaultInstance()) return this;
-        if (!other.getMessage().isEmpty()) {
+        if (other.hasMessage()) {
+          bitField0_ |= 0x00000001;
           message_ = other.message_;
           onChanged();
         }
@@ -1997,7 +2035,7 @@ public final class DelinkAccountServiceOuterClass {
                 break;
               case 10: {
                 message_ = input.readStringRequireUtf8();
-
+                bitField0_ |= 0x00000001;
                 break;
               } // case 10
               default: {
@@ -2015,13 +2053,25 @@ public final class DelinkAccountServiceOuterClass {
         } // finally
         return this;
       }
+      private int bitField0_;
 
       private java.lang.Object message_ = "";
       /**
-       * <code>string message = 1;</code>
+       * <code>optional string message = 1 [deprecated = true];</code>
+       * @deprecated com.finnomo.mw.grpc.MessageResponse.message is deprecated.
+       *     See DelinkAccountService.proto;l=17
+       * @return Whether the message field is set.
+       */
+      @java.lang.Deprecated public boolean hasMessage() {
+        return ((bitField0_ & 0x00000001) != 0);
+      }
+      /**
+       * <code>optional string message = 1 [deprecated = true];</code>
+       * @deprecated com.finnomo.mw.grpc.MessageResponse.message is deprecated.
+       *     See DelinkAccountService.proto;l=17
        * @return The message.
        */
-      public java.lang.String getMessage() {
+      @java.lang.Deprecated public java.lang.String getMessage() {
         java.lang.Object ref = message_;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
@@ -2034,10 +2084,12 @@ public final class DelinkAccountServiceOuterClass {
         }
       }
       /**
-       * <code>string message = 1;</code>
+       * <code>optional string message = 1 [deprecated = true];</code>
+       * @deprecated com.finnomo.mw.grpc.MessageResponse.message is deprecated.
+       *     See DelinkAccountService.proto;l=17
        * @return The bytes for message.
        */
-      public com.google.protobuf.ByteString
+      @java.lang.Deprecated public com.google.protobuf.ByteString
           getMessageBytes() {
         java.lang.Object ref = message_;
         if (ref instanceof String) {
@@ -2051,42 +2103,48 @@ public final class DelinkAccountServiceOuterClass {
         }
       }
       /**
-       * <code>string message = 1;</code>
+       * <code>optional string message = 1 [deprecated = true];</code>
+       * @deprecated com.finnomo.mw.grpc.MessageResponse.message is deprecated.
+       *     See DelinkAccountService.proto;l=17
        * @param value The message to set.
        * @return This builder for chaining.
        */
-      public Builder setMessage(
+      @java.lang.Deprecated public Builder setMessage(
           java.lang.String value) {
         if (value == null) {
     throw new NullPointerException();
   }
-  
+  bitField0_ |= 0x00000001;
         message_ = value;
         onChanged();
         return this;
       }
       /**
-       * <code>string message = 1;</code>
+       * <code>optional string message = 1 [deprecated = true];</code>
+       * @deprecated com.finnomo.mw.grpc.MessageResponse.message is deprecated.
+       *     See DelinkAccountService.proto;l=17
        * @return This builder for chaining.
        */
-      public Builder clearMessage() {
-        
+      @java.lang.Deprecated public Builder clearMessage() {
+        bitField0_ = (bitField0_ & ~0x00000001);
         message_ = getDefaultInstance().getMessage();
         onChanged();
         return this;
       }
       /**
-       * <code>string message = 1;</code>
+       * <code>optional string message = 1 [deprecated = true];</code>
+       * @deprecated com.finnomo.mw.grpc.MessageResponse.message is deprecated.
+       *     See DelinkAccountService.proto;l=17
        * @param value The bytes for message to set.
        * @return This builder for chaining.
        */
-      public Builder setMessageBytes(
+      @java.lang.Deprecated public Builder setMessageBytes(
           com.google.protobuf.ByteString value) {
         if (value == null) {
     throw new NullPointerException();
   }
   checkByteStringIsUtf8(value);
-        
+        bitField0_ |= 0x00000001;
         message_ = value;
         onChanged();
         return this;
@@ -2179,11 +2237,12 @@ public final class DelinkAccountServiceOuterClass {
       "d\030\001 \001(\t\022\016\n\006mobile\030\002 \001(\t\022\030\n\020agentLevelDat" +
       "aId\030\003 \001(\t\022\025\n\rapproveReason\030\004 \001(\t\022\025\n\rappr" +
       "oveStatus\030\005 \001(\t\022\026\n\016approveComment\030\006 \001(\t\022" +
-      "\023\n\013requestType\030\007 \001(\t\022\017\n\007channel\030\010 \001(\t\"\"\n" +
-      "\017MessageResponse\022\017\n\007message\030\001 \001(\t2q\n\024Del" +
-      "inkAccountService\022Y\n\rperformAction\022\".com" +
-      ".finnomo.mw.grpc.DelinkRequest\032$.com.fin" +
-      "nomo.mw.grpc.MessageResponseb\006proto3"
+      "\023\n\013requestType\030\007 \001(\t\022\017\n\007channel\030\010 \001(\t\"7\n" +
+      "\017MessageResponse\022\030\n\007message\030\001 \001(\tB\002\030\001H\000\210" +
+      "\001\001B\n\n\010_message2q\n\024DelinkAccountService\022Y" +
+      "\n\rperformAction\022\".com.finnomo.mw.grpc.De" +
+      "linkRequest\032$.com.finnomo.mw.grpc.Messag" +
+      "eResponseb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -2200,7 +2259,7 @@ public final class DelinkAccountServiceOuterClass {
     internal_static_com_finnomo_mw_grpc_MessageResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_com_finnomo_mw_grpc_MessageResponse_descriptor,
-        new java.lang.String[] { "Message", });
+        new java.lang.String[] { "Message", "Message", });
   }
 
   // @@protoc_insertion_point(outer_class_scope)
