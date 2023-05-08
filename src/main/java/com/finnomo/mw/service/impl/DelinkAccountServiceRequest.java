@@ -82,8 +82,7 @@ public class DelinkAccountServiceRequest implements TicketRequest {
 			log.info("Sending grpc call with data : {}", mapper.writeValueAsString(grpcResponse));
 			channel.shutdown();
 			log.info("Response from profile grpc service : {}", grpcResponse.getMessage());
-			MessageResponse response = MessageResponse.newBuilder().setMessageCode(grpcResponse.getMessageCode())
-					.setMessage(grpcResponse.getMessage()).setStatus(grpcResponse.getStatus()).build();
+			MessageResponse response = MessageResponse.newBuilder().build();
 			
 			return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, response.getMessage());
 		} catch (Exception e) {
