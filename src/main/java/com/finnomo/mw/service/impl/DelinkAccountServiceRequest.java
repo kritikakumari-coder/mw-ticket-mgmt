@@ -64,10 +64,14 @@ public class DelinkAccountServiceRequest implements TicketRequest {
 				log.error("No existing L1 agent request found for ticketId : {}", agentActionDto.getTicketId());
 				return responseDTOBuilder.build(ResponseCodeConstants.NO_DATA_FOUND_CODE);
 			}
+			log.info("Gaurav creating grpc channel delink dto : {}", mapper.writeValueAsString(delinkAccountDTO));
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(registrationUrl, Integer.valueOf(grpcPort))
 					.usePlaintext().build();
-
+			log.info("Gaurav creating grpc channel name : {}", channel);
+			log.info("Gaurav creating grpc to string : {}", mapper.writeValueAsString(channel));
+			log.info("gaurav channel printed successfully");
 			DelinkAccountServiceBlockingStub stub = DelinkAccountServiceGrpc.newBlockingStub(channel);
+			log.info("gaurav stub printed successfully : {}", mapper.writeValueAsString(stub));
 			MessageResponse grpcResponse = stub.performAction(DelinkRequest.newBuilder()
 					.setMobile(delinkAccountDTO.getMobile()).setResidentId(delinkAccountDTO.getResidentId())
 					.setAgentLevelDataId(Long.valueOf(ticket.getAgentLevelDataId()))
@@ -81,7 +85,7 @@ public class DelinkAccountServiceRequest implements TicketRequest {
 					.setMessage(grpcResponse.getMessage()).setStatus(grpcResponse.getStatus()).build();
 			return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, response.getMessage());
 		} catch (Exception e) {
-			log.error("Exception occurred: {}", e);
+			log.error("Gaurav Exception occurred: {}", e.getMessage());
 			return null;
 		}
 
