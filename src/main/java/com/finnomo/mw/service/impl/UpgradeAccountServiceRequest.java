@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.AgentActionDto;
@@ -45,7 +46,9 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
+		try {
 		UpdateAccountStatusDTO updateAccountDTO = null;
+		ObjectMapper mapper = new ObjectMapper();
 		Ticket ticket = coreTicketService.getTicket(agentActionDto.getTicketId());
 		Set<TicketAttachment> ticketSet = ticket.getUserTicketRemarks().getRemarks().get(0).getTicketAttachments();
 		for (TicketAttachment element : ticketSet) {
@@ -76,10 +79,17 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 				.setUserSubType(updateAccountDTO.getUserSubType().name())
 				.setLockType(updateAccountDTO.getLockType().name())
 				.setTicketId(String.valueOf(agentActionDto.getTicketId())).build());
+		log.info("Sending grpc call with data : {}",mapper.writeValueAsString(grpcResponse));
 		channel.shutdown();
+		log.info("Response from registration grpc service : {}", grpcResponse.getMessage());
 		MessageResponse response = MessageResponse.newBuilder().setMessageCode(grpcResponse.getMessageCode())
 				.setMessage(grpcResponse.getMessage()).setStatus(grpcResponse.getStatus()).build();
 		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, response.getMessage());
+		}
+		catch (Exception e) {
+			log.error("Error while performing take action for update account status : {}", e.getMessage());
+			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
+		}
 	}
 
 }
