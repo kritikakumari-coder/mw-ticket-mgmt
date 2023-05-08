@@ -87,7 +87,7 @@ public class WebClientUtility {
 			ResponseDTO responseDTO = webClientBuilder.build().get().uri(uri).retrieve().bodyToMono(ResponseDTO.class)
 					.block();
 			checkCoreException(responseDTO);
-			if(responseDTO.getData()==null)
+			if (responseDTO.getData() == null)
 				return null;
 			Map<String, Object> map = (Map<String, Object>) responseDTO.getData();
 			return getAnInstance(map, elementClass);
@@ -175,6 +175,21 @@ public class WebClientUtility {
 			return getAnInstance(map, elementClass);
 		} catch (Exception e) {
 			log.info("Exception cought in getInstance(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+
+	public ResponseDTO saveCore(String url, Object data) {
+		try {
+			URI uri = buildCoreUrl(coreOnboardBaseUrl, url, null);
+			log.info("saveCore(), uri: {}", uri);
+
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			checkCoreException(responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.info("Exception caught in saveCore(), exception: {}", e.getMessage());
 			throw new WebClientException(e.getMessage());
 		}
 	}

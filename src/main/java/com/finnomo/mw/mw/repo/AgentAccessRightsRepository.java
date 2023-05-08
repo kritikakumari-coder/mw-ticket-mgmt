@@ -27,7 +27,7 @@ public class AgentAccessRightsRepository {
 	public AgentAccessRights findFirstByModuleIgnoreCaseAndUserId(String module, String userId) {
 		List<SearchCriteria> criterias = Arrays.asList(
 				new SearchCriteria(USER_ID, userId, SearchOperation.EQUAL),
-				new SearchCriteria(MODULE, module, SearchOperation.EQUAL));
+				new SearchCriteria(MODULE, module, SearchOperation.EQUAL_IGNORE_CASE));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(URL, criterias, null);
 

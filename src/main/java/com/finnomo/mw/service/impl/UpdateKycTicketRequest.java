@@ -95,4 +95,9 @@ public class UpdateKycTicketRequest implements TicketRequest {
 		return responseDTO;
 	}
 
+	@Override
+	public String getAgentModule() {
+		return "update_kyc";
+	}
+
 }

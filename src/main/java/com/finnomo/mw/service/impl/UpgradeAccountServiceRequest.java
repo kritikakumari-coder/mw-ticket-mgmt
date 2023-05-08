@@ -82,4 +82,9 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, response.getMessage());
 	}
 
+	@Override
+	public String getAgentModule() {
+		return "change_account_status";
+	}
+
 }

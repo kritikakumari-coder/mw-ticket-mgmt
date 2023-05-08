@@ -83,4 +83,9 @@ public class ClaimAccountServiceRequest implements TicketRequest {
 		}
 
 	}
+
+	@Override
+	public String getAgentModule() {
+		return "claim_account";
+	}
 }

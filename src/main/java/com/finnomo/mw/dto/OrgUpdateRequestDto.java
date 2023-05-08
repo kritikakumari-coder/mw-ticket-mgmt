@@ -30,12 +30,18 @@ public class OrgUpdateRequestDto {
 	private String tradeName;
 	private String autoStoreClearance;
 	private Double cutoffBalance;
-
+	
 	private String orgName;
 	private String agentCode;
+	private String longitude;
+    private String latitude;
+    private String appLanguage;
+    private Boolean isTxnEmailNotificationEnabled;
+    private Boolean isNotificationEnabled;
 
 	private String crNo;
 	private String crExpiry;
+    private String ccExpiry;
 	private String ccEstablishmentNumber;
 
 }

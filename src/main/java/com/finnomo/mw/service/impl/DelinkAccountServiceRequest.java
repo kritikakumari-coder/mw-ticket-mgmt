@@ -78,4 +78,9 @@ public class DelinkAccountServiceRequest implements TicketRequest {
 		}
 
 	}
+
+	@Override
+	public String getAgentModule() {
+		return "delink_account";
+	}
 }
