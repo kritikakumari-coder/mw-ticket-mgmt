@@ -16,28 +16,28 @@ public final class DelinkAccountServiceGrpc {
 
   // Static method descriptors that strictly reflect the proto.
   private static volatile io.grpc.MethodDescriptor<com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkRequest,
-      com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse> getPerformActionMethod;
+      com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse> getPerformActionMethod;
 
   @io.grpc.stub.annotations.RpcMethod(
       fullMethodName = SERVICE_NAME + '/' + "performAction",
       requestType = com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkRequest.class,
-      responseType = com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse.class,
+      responseType = com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse.class,
       methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
   public static io.grpc.MethodDescriptor<com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkRequest,
-      com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse> getPerformActionMethod() {
-    io.grpc.MethodDescriptor<com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkRequest, com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse> getPerformActionMethod;
+      com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse> getPerformActionMethod() {
+    io.grpc.MethodDescriptor<com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkRequest, com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse> getPerformActionMethod;
     if ((getPerformActionMethod = DelinkAccountServiceGrpc.getPerformActionMethod) == null) {
       synchronized (DelinkAccountServiceGrpc.class) {
         if ((getPerformActionMethod = DelinkAccountServiceGrpc.getPerformActionMethod) == null) {
           DelinkAccountServiceGrpc.getPerformActionMethod = getPerformActionMethod =
-              io.grpc.MethodDescriptor.<com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkRequest, com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse>newBuilder()
+              io.grpc.MethodDescriptor.<com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkRequest, com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse>newBuilder()
               .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
               .setFullMethodName(generateFullMethodName(SERVICE_NAME, "performAction"))
               .setSampledToLocalTracing(true)
               .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
                   com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkRequest.getDefaultInstance()))
               .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
-                  com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse.getDefaultInstance()))
+                  com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse.getDefaultInstance()))
               .setSchemaDescriptor(new DelinkAccountServiceMethodDescriptorSupplier("performAction"))
               .build();
         }
@@ -97,7 +97,7 @@ public final class DelinkAccountServiceGrpc {
     /**
      */
     default void performAction(com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkRequest request,
-        io.grpc.stub.StreamObserver<com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse> responseObserver) {
+        io.grpc.stub.StreamObserver<com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse> responseObserver) {
       io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getPerformActionMethod(), responseObserver);
     }
   }
@@ -132,7 +132,7 @@ public final class DelinkAccountServiceGrpc {
     /**
      */
     public void performAction(com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkRequest request,
-        io.grpc.stub.StreamObserver<com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse> responseObserver) {
+        io.grpc.stub.StreamObserver<com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse> responseObserver) {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getPerformActionMethod(), getCallOptions()), request, responseObserver);
     }
@@ -156,7 +156,7 @@ public final class DelinkAccountServiceGrpc {
 
     /**
      */
-    public com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse performAction(com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkRequest request) {
+    public com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse performAction(com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getPerformActionMethod(), getCallOptions(), request);
     }
@@ -180,7 +180,7 @@ public final class DelinkAccountServiceGrpc {
 
     /**
      */
-    public com.google.common.util.concurrent.ListenableFuture<com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse> performAction(
+    public com.google.common.util.concurrent.ListenableFuture<com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse> performAction(
         com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkRequest request) {
       return io.grpc.stub.ClientCalls.futureUnaryCall(
           getChannel().newCall(getPerformActionMethod(), getCallOptions()), request);
@@ -208,7 +208,7 @@ public final class DelinkAccountServiceGrpc {
       switch (methodId) {
         case METHODID_PERFORM_ACTION:
           serviceImpl.performAction((com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkRequest) request,
-              (io.grpc.stub.StreamObserver<com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse>) responseObserver);
+              (io.grpc.stub.StreamObserver<com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse>) responseObserver);
           break;
         default:
           throw new AssertionError();
@@ -233,7 +233,7 @@ public final class DelinkAccountServiceGrpc {
           io.grpc.stub.ServerCalls.asyncUnaryCall(
             new MethodHandlers<
               com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkRequest,
-              com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse>(
+              com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse>(
                 service, METHODID_PERFORM_ACTION)))
         .build();
   }
