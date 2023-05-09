@@ -103,18 +103,6 @@ public final class ClaimAccountServiceOuterClass {
         getApproveCommentBytes();
 
     /**
-     * <code>string agentName = 8;</code>
-     * @return The agentName.
-     */
-    java.lang.String getAgentName();
-    /**
-     * <code>string agentName = 8;</code>
-     * @return The bytes for agentName.
-     */
-    com.google.protobuf.ByteString
-        getAgentNameBytes();
-
-    /**
      * <code>string requestType = 9;</code>
      * @return The requestType.
      */
@@ -182,7 +170,6 @@ public final class ClaimAccountServiceOuterClass {
       approveReason_ = "";
       approveStatus_ = "";
       approveComment_ = "";
-      agentName_ = "";
       requestType_ = "";
       userType_ = "";
       userSubType_ = "";
@@ -480,44 +467,6 @@ public final class ClaimAccountServiceOuterClass {
       }
     }
 
-    public static final int AGENTNAME_FIELD_NUMBER = 8;
-    private volatile java.lang.Object agentName_;
-    /**
-     * <code>string agentName = 8;</code>
-     * @return The agentName.
-     */
-    @java.lang.Override
-    public java.lang.String getAgentName() {
-      java.lang.Object ref = agentName_;
-      if (ref instanceof java.lang.String) {
-        return (java.lang.String) ref;
-      } else {
-        com.google.protobuf.ByteString bs = 
-            (com.google.protobuf.ByteString) ref;
-        java.lang.String s = bs.toStringUtf8();
-        agentName_ = s;
-        return s;
-      }
-    }
-    /**
-     * <code>string agentName = 8;</code>
-     * @return The bytes for agentName.
-     */
-    @java.lang.Override
-    public com.google.protobuf.ByteString
-        getAgentNameBytes() {
-      java.lang.Object ref = agentName_;
-      if (ref instanceof java.lang.String) {
-        com.google.protobuf.ByteString b = 
-            com.google.protobuf.ByteString.copyFromUtf8(
-                (java.lang.String) ref);
-        agentName_ = b;
-        return b;
-      } else {
-        return (com.google.protobuf.ByteString) ref;
-      }
-    }
-
     public static final int REQUESTTYPE_FIELD_NUMBER = 9;
     private volatile java.lang.Object requestType_;
     /**
@@ -705,9 +654,6 @@ public final class ClaimAccountServiceOuterClass {
       if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveComment_)) {
         com.google.protobuf.GeneratedMessageV3.writeString(output, 7, approveComment_);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(agentName_)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 8, agentName_);
-      }
       if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(requestType_)) {
         com.google.protobuf.GeneratedMessageV3.writeString(output, 9, requestType_);
       }
@@ -750,9 +696,6 @@ public final class ClaimAccountServiceOuterClass {
       if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(approveComment_)) {
         size += com.google.protobuf.GeneratedMessageV3.computeStringSize(7, approveComment_);
       }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(agentName_)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(8, agentName_);
-      }
       if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(requestType_)) {
         size += com.google.protobuf.GeneratedMessageV3.computeStringSize(9, requestType_);
       }
@@ -794,8 +737,6 @@ public final class ClaimAccountServiceOuterClass {
           .equals(other.getApproveStatus())) return false;
       if (!getApproveComment()
           .equals(other.getApproveComment())) return false;
-      if (!getAgentName()
-          .equals(other.getAgentName())) return false;
       if (!getRequestType()
           .equals(other.getRequestType())) return false;
       if (!getUserType()
@@ -829,8 +770,6 @@ public final class ClaimAccountServiceOuterClass {
       hash = (53 * hash) + getApproveStatus().hashCode();
       hash = (37 * hash) + APPROVECOMMENT_FIELD_NUMBER;
       hash = (53 * hash) + getApproveComment().hashCode();
-      hash = (37 * hash) + AGENTNAME_FIELD_NUMBER;
-      hash = (53 * hash) + getAgentName().hashCode();
       hash = (37 * hash) + REQUESTTYPE_FIELD_NUMBER;
       hash = (53 * hash) + getRequestType().hashCode();
       hash = (37 * hash) + USERTYPE_FIELD_NUMBER;
@@ -981,8 +920,6 @@ public final class ClaimAccountServiceOuterClass {
 
         approveComment_ = "";
 
-        agentName_ = "";
-
         requestType_ = "";
 
         userType_ = "";
@@ -1024,7 +961,6 @@ public final class ClaimAccountServiceOuterClass {
         result.approveReason_ = approveReason_;
         result.approveStatus_ = approveStatus_;
         result.approveComment_ = approveComment_;
-        result.agentName_ = agentName_;
         result.requestType_ = requestType_;
         result.userType_ = userType_;
         result.userSubType_ = userSubType_;
@@ -1105,10 +1041,6 @@ public final class ClaimAccountServiceOuterClass {
           approveComment_ = other.approveComment_;
           onChanged();
         }
-        if (!other.getAgentName().isEmpty()) {
-          agentName_ = other.agentName_;
-          onChanged();
-        }
         if (!other.getRequestType().isEmpty()) {
           requestType_ = other.requestType_;
           onChanged();
@@ -1186,11 +1118,6 @@ public final class ClaimAccountServiceOuterClass {
 
                 break;
               } // case 58
-              case 66: {
-                agentName_ = input.readStringRequireUtf8();
-
-                break;
-              } // case 66
               case 74: {
                 requestType_ = input.readStringRequireUtf8();
 
@@ -1759,82 +1686,6 @@ public final class ClaimAccountServiceOuterClass {
         return this;
       }
 
-      private java.lang.Object agentName_ = "";
-      /**
-       * <code>string agentName = 8;</code>
-       * @return The agentName.
-       */
-      public java.lang.String getAgentName() {
-        java.lang.Object ref = agentName_;
-        if (!(ref instanceof java.lang.String)) {
-          com.google.protobuf.ByteString bs =
-              (com.google.protobuf.ByteString) ref;
-          java.lang.String s = bs.toStringUtf8();
-          agentName_ = s;
-          return s;
-        } else {
-          return (java.lang.String) ref;
-        }
-      }
-      /**
-       * <code>string agentName = 8;</code>
-       * @return The bytes for agentName.
-       */
-      public com.google.protobuf.ByteString
-          getAgentNameBytes() {
-        java.lang.Object ref = agentName_;
-        if (ref instanceof String) {
-          com.google.protobuf.ByteString b = 
-              com.google.protobuf.ByteString.copyFromUtf8(
-                  (java.lang.String) ref);
-          agentName_ = b;
-          return b;
-        } else {
-          return (com.google.protobuf.ByteString) ref;
-        }
-      }
-      /**
-       * <code>string agentName = 8;</code>
-       * @param value The agentName to set.
-       * @return This builder for chaining.
-       */
-      public Builder setAgentName(
-          java.lang.String value) {
-        if (value == null) {
-    throw new NullPointerException();
-  }
-  
-        agentName_ = value;
-        onChanged();
-        return this;
-      }
-      /**
-       * <code>string agentName = 8;</code>
-       * @return This builder for chaining.
-       */
-      public Builder clearAgentName() {
-        
-        agentName_ = getDefaultInstance().getAgentName();
-        onChanged();
-        return this;
-      }
-      /**
-       * <code>string agentName = 8;</code>
-       * @param value The bytes for agentName to set.
-       * @return This builder for chaining.
-       */
-      public Builder setAgentNameBytes(
-          com.google.protobuf.ByteString value) {
-        if (value == null) {
-    throw new NullPointerException();
-  }
-  checkByteStringIsUtf8(value);
-        
-        agentName_ = value;
-        onChanged();
-        return this;
-      }
-
       private java.lang.Object requestType_ = "";
       /**
        * <code>string requestType = 9;</code>
@@ -2202,62 +2053,36 @@ public final class ClaimAccountServiceOuterClass {
 
   }
 
-  public interface MessageResponseOrBuilder extends
-      // @@protoc_insertion_point(interface_extends:com.finnomo.mw.grpc.MessageResponse)
+  public interface ClaimAccountMessageResponseOrBuilder extends
+      // @@protoc_insertion_point(interface_extends:com.finnomo.mw.grpc.ClaimAccountMessageResponse)
       com.google.protobuf.MessageOrBuilder {
-
-    /**
-     * <code>string message = 1;</code>
-     * @return The message.
-     */
-    java.lang.String getMessage();
-    /**
-     * <code>string message = 1;</code>
-     * @return The bytes for message.
-     */
-    com.google.protobuf.ByteString
-        getMessageBytes();
 
     /**
      * <code>int32 messageCode = 2;</code>
      * @return The messageCode.
      */
     int getMessageCode();
-
-    /**
-     * <code>string status = 3;</code>
-     * @return The status.
-     */
-    java.lang.String getStatus();
-    /**
-     * <code>string status = 3;</code>
-     * @return The bytes for status.
-     */
-    com.google.protobuf.ByteString
-        getStatusBytes();
   }
   /**
-   * Protobuf type {@code com.finnomo.mw.grpc.MessageResponse}
+   * Protobuf type {@code com.finnomo.mw.grpc.ClaimAccountMessageResponse}
    */
-  public static final class MessageResponse extends
+  public static final class ClaimAccountMessageResponse extends
       com.google.protobuf.GeneratedMessageV3 implements
-      // @@protoc_insertion_point(message_implements:com.finnomo.mw.grpc.MessageResponse)
-      MessageResponseOrBuilder {
+      // @@protoc_insertion_point(message_implements:com.finnomo.mw.grpc.ClaimAccountMessageResponse)
+      ClaimAccountMessageResponseOrBuilder {
   private static final long serialVersionUID = 0L;
-    // Use MessageResponse.newBuilder() to construct.
-    private MessageResponse(com.google.protobuf.GeneratedMessageV3.Builder<?> builder) {
+    // Use ClaimAccountMessageResponse.newBuilder() to construct.
+    private ClaimAccountMessageResponse(com.google.protobuf.GeneratedMessageV3.Builder<?> builder) {
       super(builder);
     }
-    private MessageResponse() {
-      message_ = "";
-      status_ = "";
+    private ClaimAccountMessageResponse() {
     }
 
     @java.lang.Override
     @SuppressWarnings({"unused"})
     protected java.lang.Object newInstance(
         UnusedPrivateParameter unused) {
-      return new MessageResponse();
+      return new ClaimAccountMessageResponse();
     }
 
     @java.lang.Override
@@ -2267,53 +2092,15 @@ public final class ClaimAccountServiceOuterClass {
     }
     public static final com.google.protobuf.Descriptors.Descriptor
         getDescriptor() {
-      return com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.internal_static_com_finnomo_mw_grpc_MessageResponse_descriptor;
+      return com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.internal_static_com_finnomo_mw_grpc_ClaimAccountMessageResponse_descriptor;
     }
 
     @java.lang.Override
     protected com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
         internalGetFieldAccessorTable() {
-      return com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.internal_static_com_finnomo_mw_grpc_MessageResponse_fieldAccessorTable
+      return com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.internal_static_com_finnomo_mw_grpc_ClaimAccountMessageResponse_fieldAccessorTable
           .ensureFieldAccessorsInitialized(
-              com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse.class, com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse.Builder.class);
-    }
-
-    public static final int MESSAGE_FIELD_NUMBER = 1;
-    private volatile java.lang.Object message_;
-    /**
-     * <code>string message = 1;</code>
-     * @return The message.
-     */
-    @java.lang.Override
-    public java.lang.String getMessage() {
-      java.lang.Object ref = message_;
-      if (ref instanceof java.lang.String) {
-        return (java.lang.String) ref;
-      } else {
-        com.google.protobuf.ByteString bs = 
-            (com.google.protobuf.ByteString) ref;
-        java.lang.String s = bs.toStringUtf8();
-        message_ = s;
-        return s;
-      }
-    }
-    /**
-     * <code>string message = 1;</code>
-     * @return The bytes for message.
-     */
-    @java.lang.Override
-    public com.google.protobuf.ByteString
-        getMessageBytes() {
-      java.lang.Object ref = message_;
-      if (ref instanceof java.lang.String) {
-        com.google.protobuf.ByteString b = 
-            com.google.protobuf.ByteString.copyFromUtf8(
-                (java.lang.String) ref);
-        message_ = b;
-        return b;
-      } else {
-        return (com.google.protobuf.ByteString) ref;
-      }
+              com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse.class, com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse.Builder.class);
     }
 
     public static final int MESSAGECODE_FIELD_NUMBER = 2;
@@ -2325,44 +2112,6 @@ public final class ClaimAccountServiceOuterClass {
     @java.lang.Override
     public int getMessageCode() {
       return messageCode_;
-    }
-
-    public static final int STATUS_FIELD_NUMBER = 3;
-    private volatile java.lang.Object status_;
-    /**
-     * <code>string status = 3;</code>
-     * @return The status.
-     */
-    @java.lang.Override
-    public java.lang.String getStatus() {
-      java.lang.Object ref = status_;
-      if (ref instanceof java.lang.String) {
-        return (java.lang.String) ref;
-      } else {
-        com.google.protobuf.ByteString bs = 
-            (com.google.protobuf.ByteString) ref;
-        java.lang.String s = bs.toStringUtf8();
-        status_ = s;
-        return s;
-      }
-    }
-    /**
-     * <code>string status = 3;</code>
-     * @return The bytes for status.
-     */
-    @java.lang.Override
-    public com.google.protobuf.ByteString
-        getStatusBytes() {
-      java.lang.Object ref = status_;
-      if (ref instanceof java.lang.String) {
-        com.google.protobuf.ByteString b = 
-            com.google.protobuf.ByteString.copyFromUtf8(
-                (java.lang.String) ref);
-        status_ = b;
-        return b;
-      } else {
-        return (com.google.protobuf.ByteString) ref;
-      }
     }
 
     private byte memoizedIsInitialized = -1;
@@ -2379,14 +2128,8 @@ public final class ClaimAccountServiceOuterClass {
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(message_)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 1, message_);
-      }
       if (messageCode_ != 0) {
         output.writeInt32(2, messageCode_);
-      }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(status_)) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 3, status_);
       }
       getUnknownFields().writeTo(output);
     }
@@ -2397,15 +2140,9 @@ public final class ClaimAccountServiceOuterClass {
       if (size != -1) return size;
 
       size = 0;
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(message_)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, message_);
-      }
       if (messageCode_ != 0) {
         size += com.google.protobuf.CodedOutputStream
           .computeInt32Size(2, messageCode_);
-      }
-      if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(status_)) {
-        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(3, status_);
       }
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
@@ -2417,17 +2154,13 @@ public final class ClaimAccountServiceOuterClass {
       if (obj == this) {
        return true;
       }
-      if (!(obj instanceof com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse)) {
+      if (!(obj instanceof com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse)) {
         return super.equals(obj);
       }
-      com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse other = (com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse) obj;
+      com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse other = (com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse) obj;
 
-      if (!getMessage()
-          .equals(other.getMessage())) return false;
       if (getMessageCode()
           != other.getMessageCode()) return false;
-      if (!getStatus()
-          .equals(other.getStatus())) return false;
       if (!getUnknownFields().equals(other.getUnknownFields())) return false;
       return true;
     }
@@ -2439,80 +2172,76 @@ public final class ClaimAccountServiceOuterClass {
       }
       int hash = 41;
       hash = (19 * hash) + getDescriptor().hashCode();
-      hash = (37 * hash) + MESSAGE_FIELD_NUMBER;
-      hash = (53 * hash) + getMessage().hashCode();
       hash = (37 * hash) + MESSAGECODE_FIELD_NUMBER;
       hash = (53 * hash) + getMessageCode();
-      hash = (37 * hash) + STATUS_FIELD_NUMBER;
-      hash = (53 * hash) + getStatus().hashCode();
       hash = (29 * hash) + getUnknownFields().hashCode();
       memoizedHashCode = hash;
       return hash;
     }
 
-    public static com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse parseFrom(
+    public static com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse parseFrom(
         java.nio.ByteBuffer data)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data);
     }
-    public static com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse parseFrom(
+    public static com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse parseFrom(
         java.nio.ByteBuffer data,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data, extensionRegistry);
     }
-    public static com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse parseFrom(
+    public static com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse parseFrom(
         com.google.protobuf.ByteString data)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data);
     }
-    public static com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse parseFrom(
+    public static com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse parseFrom(
         com.google.protobuf.ByteString data,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data, extensionRegistry);
     }
-    public static com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse parseFrom(byte[] data)
+    public static com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse parseFrom(byte[] data)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data);
     }
-    public static com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse parseFrom(
+    public static com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse parseFrom(
         byte[] data,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data, extensionRegistry);
     }
-    public static com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse parseFrom(java.io.InputStream input)
+    public static com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse parseFrom(java.io.InputStream input)
         throws java.io.IOException {
       return com.google.protobuf.GeneratedMessageV3
           .parseWithIOException(PARSER, input);
     }
-    public static com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse parseFrom(
+    public static com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse parseFrom(
         java.io.InputStream input,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws java.io.IOException {
       return com.google.protobuf.GeneratedMessageV3
           .parseWithIOException(PARSER, input, extensionRegistry);
     }
-    public static com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse parseDelimitedFrom(java.io.InputStream input)
+    public static com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse parseDelimitedFrom(java.io.InputStream input)
         throws java.io.IOException {
       return com.google.protobuf.GeneratedMessageV3
           .parseDelimitedWithIOException(PARSER, input);
     }
-    public static com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse parseDelimitedFrom(
+    public static com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse parseDelimitedFrom(
         java.io.InputStream input,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws java.io.IOException {
       return com.google.protobuf.GeneratedMessageV3
           .parseDelimitedWithIOException(PARSER, input, extensionRegistry);
     }
-    public static com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse parseFrom(
+    public static com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse parseFrom(
         com.google.protobuf.CodedInputStream input)
         throws java.io.IOException {
       return com.google.protobuf.GeneratedMessageV3
           .parseWithIOException(PARSER, input);
     }
-    public static com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse parseFrom(
+    public static com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse parseFrom(
         com.google.protobuf.CodedInputStream input,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws java.io.IOException {
@@ -2525,7 +2254,7 @@ public final class ClaimAccountServiceOuterClass {
     public static Builder newBuilder() {
       return DEFAULT_INSTANCE.toBuilder();
     }
-    public static Builder newBuilder(com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse prototype) {
+    public static Builder newBuilder(com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse prototype) {
       return DEFAULT_INSTANCE.toBuilder().mergeFrom(prototype);
     }
     @java.lang.Override
@@ -2541,26 +2270,26 @@ public final class ClaimAccountServiceOuterClass {
       return builder;
     }
     /**
-     * Protobuf type {@code com.finnomo.mw.grpc.MessageResponse}
+     * Protobuf type {@code com.finnomo.mw.grpc.ClaimAccountMessageResponse}
      */
     public static final class Builder extends
         com.google.protobuf.GeneratedMessageV3.Builder<Builder> implements
-        // @@protoc_insertion_point(builder_implements:com.finnomo.mw.grpc.MessageResponse)
-        com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponseOrBuilder {
+        // @@protoc_insertion_point(builder_implements:com.finnomo.mw.grpc.ClaimAccountMessageResponse)
+        com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponseOrBuilder {
       public static final com.google.protobuf.Descriptors.Descriptor
           getDescriptor() {
-        return com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.internal_static_com_finnomo_mw_grpc_MessageResponse_descriptor;
+        return com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.internal_static_com_finnomo_mw_grpc_ClaimAccountMessageResponse_descriptor;
       }
 
       @java.lang.Override
       protected com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
           internalGetFieldAccessorTable() {
-        return com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.internal_static_com_finnomo_mw_grpc_MessageResponse_fieldAccessorTable
+        return com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.internal_static_com_finnomo_mw_grpc_ClaimAccountMessageResponse_fieldAccessorTable
             .ensureFieldAccessorsInitialized(
-                com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse.class, com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse.Builder.class);
+                com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse.class, com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse.Builder.class);
       }
 
-      // Construct using com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse.newBuilder()
+      // Construct using com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse.newBuilder()
       private Builder() {
 
       }
@@ -2573,11 +2302,7 @@ public final class ClaimAccountServiceOuterClass {
       @java.lang.Override
       public Builder clear() {
         super.clear();
-        message_ = "";
-
         messageCode_ = 0;
-
-        status_ = "";
 
         return this;
       }
@@ -2585,17 +2310,17 @@ public final class ClaimAccountServiceOuterClass {
       @java.lang.Override
       public com.google.protobuf.Descriptors.Descriptor
           getDescriptorForType() {
-        return com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.internal_static_com_finnomo_mw_grpc_MessageResponse_descriptor;
+        return com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.internal_static_com_finnomo_mw_grpc_ClaimAccountMessageResponse_descriptor;
       }
 
       @java.lang.Override
-      public com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse getDefaultInstanceForType() {
-        return com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse.getDefaultInstance();
+      public com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse getDefaultInstanceForType() {
+        return com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse.getDefaultInstance();
       }
 
       @java.lang.Override
-      public com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse build() {
-        com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse result = buildPartial();
+      public com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse build() {
+        com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse result = buildPartial();
         if (!result.isInitialized()) {
           throw newUninitializedMessageException(result);
         }
@@ -2603,11 +2328,9 @@ public final class ClaimAccountServiceOuterClass {
       }
 
       @java.lang.Override
-      public com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse buildPartial() {
-        com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse result = new com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse(this);
-        result.message_ = message_;
+      public com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse buildPartial() {
+        com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse result = new com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse(this);
         result.messageCode_ = messageCode_;
-        result.status_ = status_;
         onBuilt();
         return result;
       }
@@ -2646,26 +2369,18 @@ public final class ClaimAccountServiceOuterClass {
       }
       @java.lang.Override
       public Builder mergeFrom(com.google.protobuf.Message other) {
-        if (other instanceof com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse) {
-          return mergeFrom((com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse)other);
+        if (other instanceof com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse) {
+          return mergeFrom((com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse)other);
         } else {
           super.mergeFrom(other);
           return this;
         }
       }
 
-      public Builder mergeFrom(com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse other) {
-        if (other == com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse.getDefaultInstance()) return this;
-        if (!other.getMessage().isEmpty()) {
-          message_ = other.message_;
-          onChanged();
-        }
+      public Builder mergeFrom(com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse other) {
+        if (other == com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse.getDefaultInstance()) return this;
         if (other.getMessageCode() != 0) {
           setMessageCode(other.getMessageCode());
-        }
-        if (!other.getStatus().isEmpty()) {
-          status_ = other.status_;
-          onChanged();
         }
         this.mergeUnknownFields(other.getUnknownFields());
         onChanged();
@@ -2693,21 +2408,11 @@ public final class ClaimAccountServiceOuterClass {
               case 0:
                 done = true;
                 break;
-              case 10: {
-                message_ = input.readStringRequireUtf8();
-
-                break;
-              } // case 10
               case 16: {
                 messageCode_ = input.readInt32();
 
                 break;
               } // case 16
-              case 26: {
-                status_ = input.readStringRequireUtf8();
-
-                break;
-              } // case 26
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                   done = true; // was an endgroup tag
@@ -2721,82 +2426,6 @@ public final class ClaimAccountServiceOuterClass {
         } finally {
           onChanged();
         } // finally
-        return this;
-      }
-
-      private java.lang.Object message_ = "";
-      /**
-       * <code>string message = 1;</code>
-       * @return The message.
-       */
-      public java.lang.String getMessage() {
-        java.lang.Object ref = message_;
-        if (!(ref instanceof java.lang.String)) {
-          com.google.protobuf.ByteString bs =
-              (com.google.protobuf.ByteString) ref;
-          java.lang.String s = bs.toStringUtf8();
-          message_ = s;
-          return s;
-        } else {
-          return (java.lang.String) ref;
-        }
-      }
-      /**
-       * <code>string message = 1;</code>
-       * @return The bytes for message.
-       */
-      public com.google.protobuf.ByteString
-          getMessageBytes() {
-        java.lang.Object ref = message_;
-        if (ref instanceof String) {
-          com.google.protobuf.ByteString b = 
-              com.google.protobuf.ByteString.copyFromUtf8(
-                  (java.lang.String) ref);
-          message_ = b;
-          return b;
-        } else {
-          return (com.google.protobuf.ByteString) ref;
-        }
-      }
-      /**
-       * <code>string message = 1;</code>
-       * @param value The message to set.
-       * @return This builder for chaining.
-       */
-      public Builder setMessage(
-          java.lang.String value) {
-        if (value == null) {
-    throw new NullPointerException();
-  }
-  
-        message_ = value;
-        onChanged();
-        return this;
-      }
-      /**
-       * <code>string message = 1;</code>
-       * @return This builder for chaining.
-       */
-      public Builder clearMessage() {
-        
-        message_ = getDefaultInstance().getMessage();
-        onChanged();
-        return this;
-      }
-      /**
-       * <code>string message = 1;</code>
-       * @param value The bytes for message to set.
-       * @return This builder for chaining.
-       */
-      public Builder setMessageBytes(
-          com.google.protobuf.ByteString value) {
-        if (value == null) {
-    throw new NullPointerException();
-  }
-  checkByteStringIsUtf8(value);
-        
-        message_ = value;
-        onChanged();
         return this;
       }
 
@@ -2830,82 +2459,6 @@ public final class ClaimAccountServiceOuterClass {
         onChanged();
         return this;
       }
-
-      private java.lang.Object status_ = "";
-      /**
-       * <code>string status = 3;</code>
-       * @return The status.
-       */
-      public java.lang.String getStatus() {
-        java.lang.Object ref = status_;
-        if (!(ref instanceof java.lang.String)) {
-          com.google.protobuf.ByteString bs =
-              (com.google.protobuf.ByteString) ref;
-          java.lang.String s = bs.toStringUtf8();
-          status_ = s;
-          return s;
-        } else {
-          return (java.lang.String) ref;
-        }
-      }
-      /**
-       * <code>string status = 3;</code>
-       * @return The bytes for status.
-       */
-      public com.google.protobuf.ByteString
-          getStatusBytes() {
-        java.lang.Object ref = status_;
-        if (ref instanceof String) {
-          com.google.protobuf.ByteString b = 
-              com.google.protobuf.ByteString.copyFromUtf8(
-                  (java.lang.String) ref);
-          status_ = b;
-          return b;
-        } else {
-          return (com.google.protobuf.ByteString) ref;
-        }
-      }
-      /**
-       * <code>string status = 3;</code>
-       * @param value The status to set.
-       * @return This builder for chaining.
-       */
-      public Builder setStatus(
-          java.lang.String value) {
-        if (value == null) {
-    throw new NullPointerException();
-  }
-  
-        status_ = value;
-        onChanged();
-        return this;
-      }
-      /**
-       * <code>string status = 3;</code>
-       * @return This builder for chaining.
-       */
-      public Builder clearStatus() {
-        
-        status_ = getDefaultInstance().getStatus();
-        onChanged();
-        return this;
-      }
-      /**
-       * <code>string status = 3;</code>
-       * @param value The bytes for status to set.
-       * @return This builder for chaining.
-       */
-      public Builder setStatusBytes(
-          com.google.protobuf.ByteString value) {
-        if (value == null) {
-    throw new NullPointerException();
-  }
-  checkByteStringIsUtf8(value);
-        
-        status_ = value;
-        onChanged();
-        return this;
-      }
       @java.lang.Override
       public final Builder setUnknownFields(
           final com.google.protobuf.UnknownFieldSet unknownFields) {
@@ -2919,23 +2472,23 @@ public final class ClaimAccountServiceOuterClass {
       }
 
 
-      // @@protoc_insertion_point(builder_scope:com.finnomo.mw.grpc.MessageResponse)
+      // @@protoc_insertion_point(builder_scope:com.finnomo.mw.grpc.ClaimAccountMessageResponse)
     }
 
-    // @@protoc_insertion_point(class_scope:com.finnomo.mw.grpc.MessageResponse)
-    private static final com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse DEFAULT_INSTANCE;
+    // @@protoc_insertion_point(class_scope:com.finnomo.mw.grpc.ClaimAccountMessageResponse)
+    private static final com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse DEFAULT_INSTANCE;
     static {
-      DEFAULT_INSTANCE = new com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse();
+      DEFAULT_INSTANCE = new com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse();
     }
 
-    public static com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse getDefaultInstance() {
+    public static com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse getDefaultInstance() {
       return DEFAULT_INSTANCE;
     }
 
-    private static final com.google.protobuf.Parser<MessageResponse>
-        PARSER = new com.google.protobuf.AbstractParser<MessageResponse>() {
+    private static final com.google.protobuf.Parser<ClaimAccountMessageResponse>
+        PARSER = new com.google.protobuf.AbstractParser<ClaimAccountMessageResponse>() {
       @java.lang.Override
-      public MessageResponse parsePartialFrom(
+      public ClaimAccountMessageResponse parsePartialFrom(
           com.google.protobuf.CodedInputStream input,
           com.google.protobuf.ExtensionRegistryLite extensionRegistry)
           throws com.google.protobuf.InvalidProtocolBufferException {
@@ -2954,17 +2507,17 @@ public final class ClaimAccountServiceOuterClass {
       }
     };
 
-    public static com.google.protobuf.Parser<MessageResponse> parser() {
+    public static com.google.protobuf.Parser<ClaimAccountMessageResponse> parser() {
       return PARSER;
     }
 
     @java.lang.Override
-    public com.google.protobuf.Parser<MessageResponse> getParserForType() {
+    public com.google.protobuf.Parser<ClaimAccountMessageResponse> getParserForType() {
       return PARSER;
     }
 
     @java.lang.Override
-    public com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse getDefaultInstanceForType() {
+    public com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse getDefaultInstanceForType() {
       return DEFAULT_INSTANCE;
     }
 
@@ -2976,10 +2529,10 @@ public final class ClaimAccountServiceOuterClass {
     com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
       internal_static_com_finnomo_mw_grpc_ClaimAccountRequest_fieldAccessorTable;
   private static final com.google.protobuf.Descriptors.Descriptor
-    internal_static_com_finnomo_mw_grpc_MessageResponse_descriptor;
+    internal_static_com_finnomo_mw_grpc_ClaimAccountMessageResponse_descriptor;
   private static final 
     com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
-      internal_static_com_finnomo_mw_grpc_MessageResponse_fieldAccessorTable;
+      internal_static_com_finnomo_mw_grpc_ClaimAccountMessageResponse_fieldAccessorTable;
 
   public static com.google.protobuf.Descriptors.FileDescriptor
       getDescriptor() {
@@ -2990,18 +2543,18 @@ public final class ClaimAccountServiceOuterClass {
   static {
     java.lang.String[] descriptorData = {
       "\n\031ClaimAccountService.proto\022\023com.finnomo" +
-      ".mw.grpc\"\201\002\n\023ClaimAccountRequest\022\017\n\007ridT" +
+      ".mw.grpc\"\356\001\n\023ClaimAccountRequest\022\017\n\007ridT" +
       "ype\030\001 \001(\t\022\013\n\003rid\030\002 \001(\t\022\026\n\016updateMobileNo" +
       "\030\003 \001(\t\022\016\n\006mobile\030\004 \001(\t\022\025\n\rapproveReason\030" +
       "\005 \001(\t\022\025\n\rapproveStatus\030\006 \001(\t\022\026\n\016approveC" +
-      "omment\030\007 \001(\t\022\021\n\tagentName\030\010 \001(\t\022\023\n\013reque" +
-      "stType\030\t \001(\t\022\020\n\010userType\030\n \001(\t\022\023\n\013userSu" +
-      "bType\030\013 \001(\t\022\017\n\007agentId\030\014 \001(\t\"G\n\017MessageR" +
-      "esponse\022\017\n\007message\030\001 \001(\t\022\023\n\013messageCode\030" +
-      "\002 \001(\005\022\016\n\006status\030\003 \001(\t2z\n\023ClaimAccountSer" +
-      "vice\022c\n\021performGrpcAction\022(.com.finnomo." +
-      "mw.grpc.ClaimAccountRequest\032$.com.finnom" +
-      "o.mw.grpc.MessageResponseb\006proto3"
+      "omment\030\007 \001(\t\022\023\n\013requestType\030\t \001(\t\022\020\n\010use" +
+      "rType\030\n \001(\t\022\023\n\013userSubType\030\013 \001(\t\022\017\n\007agen" +
+      "tId\030\014 \001(\t\"2\n\033ClaimAccountMessageResponse" +
+      "\022\023\n\013messageCode\030\002 \001(\0052\206\001\n\023ClaimAccountSe" +
+      "rvice\022o\n\021performGrpcAction\022(.com.finnomo" +
+      ".mw.grpc.ClaimAccountRequest\0320.com.finno" +
+      "mo.mw.grpc.ClaimAccountMessageResponseb\006" +
+      "proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -3012,13 +2565,13 @@ public final class ClaimAccountServiceOuterClass {
     internal_static_com_finnomo_mw_grpc_ClaimAccountRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_com_finnomo_mw_grpc_ClaimAccountRequest_descriptor,
-        new java.lang.String[] { "RidType", "Rid", "UpdateMobileNo", "Mobile", "ApproveReason", "ApproveStatus", "ApproveComment", "AgentName", "RequestType", "UserType", "UserSubType", "AgentId", });
-    internal_static_com_finnomo_mw_grpc_MessageResponse_descriptor =
+        new java.lang.String[] { "RidType", "Rid", "UpdateMobileNo", "Mobile", "ApproveReason", "ApproveStatus", "ApproveComment", "RequestType", "UserType", "UserSubType", "AgentId", });
+    internal_static_com_finnomo_mw_grpc_ClaimAccountMessageResponse_descriptor =
       getDescriptor().getMessageTypes().get(1);
-    internal_static_com_finnomo_mw_grpc_MessageResponse_fieldAccessorTable = new
+    internal_static_com_finnomo_mw_grpc_ClaimAccountMessageResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
-        internal_static_com_finnomo_mw_grpc_MessageResponse_descriptor,
-        new java.lang.String[] { "Message", "MessageCode", "Status", });
+        internal_static_com_finnomo_mw_grpc_ClaimAccountMessageResponse_descriptor,
+        new java.lang.String[] { "MessageCode", });
   }
 
   // @@protoc_insertion_point(outer_class_scope)

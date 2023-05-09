@@ -18,8 +18,9 @@ import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.TicketAttachment;
 import com.finnomo.mw.grpc.ClaimAccountServiceGrpc;
 import com.finnomo.mw.grpc.ClaimAccountServiceGrpc.ClaimAccountServiceBlockingStub;
+import com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse;
 import com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountRequest;
-import com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.MessageResponse;
+import com.finnomo.mw.grpc.UpdateAccountService.MessageResponse;
 import com.finnomo.mw.service.CoreTicketService;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.Utility;
@@ -66,7 +67,7 @@ public class ClaimAccountServiceRequest implements TicketRequest {
 
 			ClaimAccountServiceBlockingStub stub = ClaimAccountServiceGrpc.newBlockingStub(channel);
 
-			MessageResponse grpcResponse = stub
+			ClaimAccountMessageResponse grpcResponse = stub
 					.performGrpcAction(ClaimAccountRequest.newBuilder().setMobile(claimAccountDTO.getMobile())
 							.setAgentId(agentActionDto.getAgentId()).setApproveReason(agentActionDto.getApproveReason())
 							.setApproveStatus(agentActionDto.getApproveStatus().name())
@@ -77,11 +78,10 @@ public class ClaimAccountServiceRequest implements TicketRequest {
 							.setUserType(claimAccountDTO.getUserType().name())
 
 							.setUserSubType(claimAccountDTO.getUserSubType().name()).build());
-			log.info("Sending grpc call with data : {}",mapper.writeValueAsString(grpcResponse));
 			channel.shutdown();
-			log.info("Response from profile grpc service : {}", grpcResponse.getMessage());
+			log.info("Response from profile grpc service : {}", grpcResponse.getMessageCode());
 			MessageResponse response = MessageResponse.newBuilder().setMessageCode(grpcResponse.getMessageCode())
-					.setMessage(grpcResponse.getMessage()).setStatus(grpcResponse.getStatus()).build();
+					.build();
 			return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, response.getMessage());
 		} catch (Exception e) {
 			log.error("Exception occurred: {}", e);
