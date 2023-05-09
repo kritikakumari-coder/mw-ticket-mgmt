@@ -1528,8 +1528,8 @@ public final class DelinkAccountServiceOuterClass {
 
   }
 
-  public interface MessageResponseOrBuilder extends
-      // @@protoc_insertion_point(interface_extends:com.finnomo.mw.grpc.MessageResponse)
+  public interface DelinkMessageResponseOrBuilder extends
+      // @@protoc_insertion_point(interface_extends:com.finnomo.mw.grpc.DelinkMessageResponse)
       com.google.protobuf.MessageOrBuilder {
 
     /**
@@ -1563,18 +1563,18 @@ public final class DelinkAccountServiceOuterClass {
         getStatusBytes();
   }
   /**
-   * Protobuf type {@code com.finnomo.mw.grpc.MessageResponse}
+   * Protobuf type {@code com.finnomo.mw.grpc.DelinkMessageResponse}
    */
-  public static final class MessageResponse extends
+  public static final class DelinkMessageResponse extends
       com.google.protobuf.GeneratedMessageV3 implements
-      // @@protoc_insertion_point(message_implements:com.finnomo.mw.grpc.MessageResponse)
-      MessageResponseOrBuilder {
+      // @@protoc_insertion_point(message_implements:com.finnomo.mw.grpc.DelinkMessageResponse)
+      DelinkMessageResponseOrBuilder {
   private static final long serialVersionUID = 0L;
-    // Use MessageResponse.newBuilder() to construct.
-    private MessageResponse(com.google.protobuf.GeneratedMessageV3.Builder<?> builder) {
+    // Use DelinkMessageResponse.newBuilder() to construct.
+    private DelinkMessageResponse(com.google.protobuf.GeneratedMessageV3.Builder<?> builder) {
       super(builder);
     }
-    private MessageResponse() {
+    private DelinkMessageResponse() {
       message_ = "";
       status_ = "";
     }
@@ -1583,7 +1583,7 @@ public final class DelinkAccountServiceOuterClass {
     @SuppressWarnings({"unused"})
     protected java.lang.Object newInstance(
         UnusedPrivateParameter unused) {
-      return new MessageResponse();
+      return new DelinkMessageResponse();
     }
 
     @java.lang.Override
@@ -1593,15 +1593,15 @@ public final class DelinkAccountServiceOuterClass {
     }
     public static final com.google.protobuf.Descriptors.Descriptor
         getDescriptor() {
-      return com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.internal_static_com_finnomo_mw_grpc_MessageResponse_descriptor;
+      return com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.internal_static_com_finnomo_mw_grpc_DelinkMessageResponse_descriptor;
     }
 
     @java.lang.Override
     protected com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
         internalGetFieldAccessorTable() {
-      return com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.internal_static_com_finnomo_mw_grpc_MessageResponse_fieldAccessorTable
+      return com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.internal_static_com_finnomo_mw_grpc_DelinkMessageResponse_fieldAccessorTable
           .ensureFieldAccessorsInitialized(
-              com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse.class, com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse.Builder.class);
+              com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse.class, com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse.Builder.class);
     }
 
     public static final int MESSAGE_FIELD_NUMBER = 1;
@@ -1743,10 +1743,10 @@ public final class DelinkAccountServiceOuterClass {
       if (obj == this) {
        return true;
       }
-      if (!(obj instanceof com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse)) {
+      if (!(obj instanceof com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse)) {
         return super.equals(obj);
       }
-      com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse other = (com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse) obj;
+      com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse other = (com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse) obj;
 
       if (!getMessage()
           .equals(other.getMessage())) return false;
@@ -1776,69 +1776,69 @@ public final class DelinkAccountServiceOuterClass {
       return hash;
     }
 
-    public static com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse parseFrom(
+    public static com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse parseFrom(
         java.nio.ByteBuffer data)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data);
     }
-    public static com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse parseFrom(
+    public static com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse parseFrom(
         java.nio.ByteBuffer data,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data, extensionRegistry);
     }
-    public static com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse parseFrom(
+    public static com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse parseFrom(
         com.google.protobuf.ByteString data)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data);
     }
-    public static com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse parseFrom(
+    public static com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse parseFrom(
         com.google.protobuf.ByteString data,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data, extensionRegistry);
     }
-    public static com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse parseFrom(byte[] data)
+    public static com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse parseFrom(byte[] data)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data);
     }
-    public static com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse parseFrom(
+    public static com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse parseFrom(
         byte[] data,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data, extensionRegistry);
     }
-    public static com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse parseFrom(java.io.InputStream input)
+    public static com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse parseFrom(java.io.InputStream input)
         throws java.io.IOException {
       return com.google.protobuf.GeneratedMessageV3
           .parseWithIOException(PARSER, input);
     }
-    public static com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse parseFrom(
+    public static com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse parseFrom(
         java.io.InputStream input,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws java.io.IOException {
       return com.google.protobuf.GeneratedMessageV3
           .parseWithIOException(PARSER, input, extensionRegistry);
     }
-    public static com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse parseDelimitedFrom(java.io.InputStream input)
+    public static com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse parseDelimitedFrom(java.io.InputStream input)
         throws java.io.IOException {
       return com.google.protobuf.GeneratedMessageV3
           .parseDelimitedWithIOException(PARSER, input);
     }
-    public static com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse parseDelimitedFrom(
+    public static com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse parseDelimitedFrom(
         java.io.InputStream input,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws java.io.IOException {
       return com.google.protobuf.GeneratedMessageV3
           .parseDelimitedWithIOException(PARSER, input, extensionRegistry);
     }
-    public static com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse parseFrom(
+    public static com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse parseFrom(
         com.google.protobuf.CodedInputStream input)
         throws java.io.IOException {
       return com.google.protobuf.GeneratedMessageV3
           .parseWithIOException(PARSER, input);
     }
-    public static com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse parseFrom(
+    public static com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse parseFrom(
         com.google.protobuf.CodedInputStream input,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws java.io.IOException {
@@ -1851,7 +1851,7 @@ public final class DelinkAccountServiceOuterClass {
     public static Builder newBuilder() {
       return DEFAULT_INSTANCE.toBuilder();
     }
-    public static Builder newBuilder(com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse prototype) {
+    public static Builder newBuilder(com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse prototype) {
       return DEFAULT_INSTANCE.toBuilder().mergeFrom(prototype);
     }
     @java.lang.Override
@@ -1867,26 +1867,26 @@ public final class DelinkAccountServiceOuterClass {
       return builder;
     }
     /**
-     * Protobuf type {@code com.finnomo.mw.grpc.MessageResponse}
+     * Protobuf type {@code com.finnomo.mw.grpc.DelinkMessageResponse}
      */
     public static final class Builder extends
         com.google.protobuf.GeneratedMessageV3.Builder<Builder> implements
-        // @@protoc_insertion_point(builder_implements:com.finnomo.mw.grpc.MessageResponse)
-        com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponseOrBuilder {
+        // @@protoc_insertion_point(builder_implements:com.finnomo.mw.grpc.DelinkMessageResponse)
+        com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponseOrBuilder {
       public static final com.google.protobuf.Descriptors.Descriptor
           getDescriptor() {
-        return com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.internal_static_com_finnomo_mw_grpc_MessageResponse_descriptor;
+        return com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.internal_static_com_finnomo_mw_grpc_DelinkMessageResponse_descriptor;
       }
 
       @java.lang.Override
       protected com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
           internalGetFieldAccessorTable() {
-        return com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.internal_static_com_finnomo_mw_grpc_MessageResponse_fieldAccessorTable
+        return com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.internal_static_com_finnomo_mw_grpc_DelinkMessageResponse_fieldAccessorTable
             .ensureFieldAccessorsInitialized(
-                com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse.class, com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse.Builder.class);
+                com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse.class, com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse.Builder.class);
       }
 
-      // Construct using com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse.newBuilder()
+      // Construct using com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse.newBuilder()
       private Builder() {
 
       }
@@ -1911,17 +1911,17 @@ public final class DelinkAccountServiceOuterClass {
       @java.lang.Override
       public com.google.protobuf.Descriptors.Descriptor
           getDescriptorForType() {
-        return com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.internal_static_com_finnomo_mw_grpc_MessageResponse_descriptor;
+        return com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.internal_static_com_finnomo_mw_grpc_DelinkMessageResponse_descriptor;
       }
 
       @java.lang.Override
-      public com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse getDefaultInstanceForType() {
-        return com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse.getDefaultInstance();
+      public com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse getDefaultInstanceForType() {
+        return com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse.getDefaultInstance();
       }
 
       @java.lang.Override
-      public com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse build() {
-        com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse result = buildPartial();
+      public com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse build() {
+        com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse result = buildPartial();
         if (!result.isInitialized()) {
           throw newUninitializedMessageException(result);
         }
@@ -1929,8 +1929,8 @@ public final class DelinkAccountServiceOuterClass {
       }
 
       @java.lang.Override
-      public com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse buildPartial() {
-        com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse result = new com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse(this);
+      public com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse buildPartial() {
+        com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse result = new com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse(this);
         result.message_ = message_;
         result.messageCode_ = messageCode_;
         result.status_ = status_;
@@ -1972,16 +1972,16 @@ public final class DelinkAccountServiceOuterClass {
       }
       @java.lang.Override
       public Builder mergeFrom(com.google.protobuf.Message other) {
-        if (other instanceof com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse) {
-          return mergeFrom((com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse)other);
+        if (other instanceof com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse) {
+          return mergeFrom((com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse)other);
         } else {
           super.mergeFrom(other);
           return this;
         }
       }
 
-      public Builder mergeFrom(com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse other) {
-        if (other == com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse.getDefaultInstance()) return this;
+      public Builder mergeFrom(com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse other) {
+        if (other == com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse.getDefaultInstance()) return this;
         if (!other.getMessage().isEmpty()) {
           message_ = other.message_;
           onChanged();
@@ -2245,23 +2245,23 @@ public final class DelinkAccountServiceOuterClass {
       }
 
 
-      // @@protoc_insertion_point(builder_scope:com.finnomo.mw.grpc.MessageResponse)
+      // @@protoc_insertion_point(builder_scope:com.finnomo.mw.grpc.DelinkMessageResponse)
     }
 
-    // @@protoc_insertion_point(class_scope:com.finnomo.mw.grpc.MessageResponse)
-    private static final com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse DEFAULT_INSTANCE;
+    // @@protoc_insertion_point(class_scope:com.finnomo.mw.grpc.DelinkMessageResponse)
+    private static final com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse DEFAULT_INSTANCE;
     static {
-      DEFAULT_INSTANCE = new com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse();
+      DEFAULT_INSTANCE = new com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse();
     }
 
-    public static com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse getDefaultInstance() {
+    public static com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse getDefaultInstance() {
       return DEFAULT_INSTANCE;
     }
 
-    private static final com.google.protobuf.Parser<MessageResponse>
-        PARSER = new com.google.protobuf.AbstractParser<MessageResponse>() {
+    private static final com.google.protobuf.Parser<DelinkMessageResponse>
+        PARSER = new com.google.protobuf.AbstractParser<DelinkMessageResponse>() {
       @java.lang.Override
-      public MessageResponse parsePartialFrom(
+      public DelinkMessageResponse parsePartialFrom(
           com.google.protobuf.CodedInputStream input,
           com.google.protobuf.ExtensionRegistryLite extensionRegistry)
           throws com.google.protobuf.InvalidProtocolBufferException {
@@ -2280,17 +2280,17 @@ public final class DelinkAccountServiceOuterClass {
       }
     };
 
-    public static com.google.protobuf.Parser<MessageResponse> parser() {
+    public static com.google.protobuf.Parser<DelinkMessageResponse> parser() {
       return PARSER;
     }
 
     @java.lang.Override
-    public com.google.protobuf.Parser<MessageResponse> getParserForType() {
+    public com.google.protobuf.Parser<DelinkMessageResponse> getParserForType() {
       return PARSER;
     }
 
     @java.lang.Override
-    public com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.MessageResponse getDefaultInstanceForType() {
+    public com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse getDefaultInstanceForType() {
       return DEFAULT_INSTANCE;
     }
 
@@ -2302,10 +2302,10 @@ public final class DelinkAccountServiceOuterClass {
     com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
       internal_static_com_finnomo_mw_grpc_DelinkRequest_fieldAccessorTable;
   private static final com.google.protobuf.Descriptors.Descriptor
-    internal_static_com_finnomo_mw_grpc_MessageResponse_descriptor;
+    internal_static_com_finnomo_mw_grpc_DelinkMessageResponse_descriptor;
   private static final 
     com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
-      internal_static_com_finnomo_mw_grpc_MessageResponse_fieldAccessorTable;
+      internal_static_com_finnomo_mw_grpc_DelinkMessageResponse_fieldAccessorTable;
 
   public static com.google.protobuf.Descriptors.FileDescriptor
       getDescriptor() {
@@ -2320,12 +2320,13 @@ public final class DelinkAccountServiceOuterClass {
       "d\030\001 \001(\t\022\016\n\006mobile\030\002 \001(\t\022\030\n\020agentLevelDat" +
       "aId\030\003 \001(\004\022\025\n\rapproveReason\030\004 \001(\t\022\025\n\rappr" +
       "oveStatus\030\005 \001(\t\022\026\n\016approveComment\030\006 \001(\t\022" +
-      "\023\n\013requestType\030\007 \001(\t\022\017\n\007channel\030\010 \001(\t\"G\n" +
-      "\017MessageResponse\022\017\n\007message\030\001 \001(\t\022\023\n\013mes" +
-      "sageCode\030\002 \001(\005\022\016\n\006status\030\003 \001(\t2q\n\024Delink" +
-      "AccountService\022Y\n\rperformAction\022\".com.fi" +
-      "nnomo.mw.grpc.DelinkRequest\032$.com.finnom" +
-      "o.mw.grpc.MessageResponseb\006proto3"
+      "\023\n\013requestType\030\007 \001(\t\022\017\n\007channel\030\010 \001(\t\"M\n" +
+      "\025DelinkMessageResponse\022\017\n\007message\030\001 \001(\t\022" +
+      "\023\n\013messageCode\030\002 \001(\005\022\016\n\006status\030\003 \001(\t2w\n\024" +
+      "DelinkAccountService\022_\n\rperformAction\022\"." +
+      "com.finnomo.mw.grpc.DelinkRequest\032*.com." +
+      "finnomo.mw.grpc.DelinkMessageResponseb\006p" +
+      "roto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -2337,11 +2338,11 @@ public final class DelinkAccountServiceOuterClass {
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_com_finnomo_mw_grpc_DelinkRequest_descriptor,
         new java.lang.String[] { "ResidentId", "Mobile", "AgentLevelDataId", "ApproveReason", "ApproveStatus", "ApproveComment", "RequestType", "Channel", });
-    internal_static_com_finnomo_mw_grpc_MessageResponse_descriptor =
+    internal_static_com_finnomo_mw_grpc_DelinkMessageResponse_descriptor =
       getDescriptor().getMessageTypes().get(1);
-    internal_static_com_finnomo_mw_grpc_MessageResponse_fieldAccessorTable = new
+    internal_static_com_finnomo_mw_grpc_DelinkMessageResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
-        internal_static_com_finnomo_mw_grpc_MessageResponse_descriptor,
+        internal_static_com_finnomo_mw_grpc_DelinkMessageResponse_descriptor,
         new java.lang.String[] { "Message", "MessageCode", "Status", });
   }
 
