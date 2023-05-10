@@ -63,22 +63,17 @@ public class UpdateKycTicketRequest implements TicketRequest {
 		if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 			log.info("approvedStatus is Success");
 			kycUpdates.put(CustomerKycRepository.IS_ENABLED, true);
-			
+
 			IdDetail idDetail = resubmitKycDto.getIdDetail();
-			profileUpdates.put(CustomerProfileRepository.RESIDENT_ID, resubmitKycDto.getIdDetail().getIdNumber());
-			profileUpdates.put(CustomerProfileRepository.RESIDENT_ID_TYPE, resubmitKycDto.getIdDetail().getIdType());
-			if (ResidentIdType.PASSPORT.equals(resubmitKycDto.getIdDetail().getIdType())) {
-				profileUpdates.put(CustomerProfileRepository.PASSPORT_NUM, idDetail.getIdNumber());
-				profileUpdates.put(CustomerProfileRepository.PASSPORT_EXPIRY_DATE, new Date(idDetail.getIdExpiry()));
-				if (idDetail.getVisaNumber() != null)
-					addVisaDetails(idDetail, profileUpdates);
-			} else if (ResidentIdType.VISA.equals(resubmitKycDto.getIdDetail().getIdType())) {
-				addVisaDetails(idDetail, profileUpdates);
-			}
-
+			profileUpdates(profileUpdates, idDetail);
+			
+			log.info("updating customerProfile");
 			customerProfile = customerProfileRepository.update(customerProfile, profileUpdates);
-
-			Date expiry = new Date(idDetail.getIdExpiry());
+			log.info("updated customerProfile");
+			
+			Date expiry = null;
+			if (idDetail.getIdExpiry() != null)
+				expiry = new Date(idDetail.getIdExpiry());
 			if (idDetail.getIdType().equals(ResidentIdType.PASSPORT)
 					|| idDetail.getIdType().equals(ResidentIdType.VISA)) {
 				Date passportExpiry = customerProfile.getPassPortExpiryDate();
@@ -116,6 +111,28 @@ public class UpdateKycTicketRequest implements TicketRequest {
 	private void addVisaDetails(IdDetail idDetail, Map<String, Object> profileUpdates) {
 		profileUpdates.put(CustomerProfileRepository.VISA_NUMBER, idDetail.getVisaNumber());
 		profileUpdates.put(CustomerProfileRepository.VISA_EXPIRY, new Date(idDetail.getVisaExpiry()));
+	}
+
+	private void addResidentDetails(IdDetail idDetail, Map<String, Object> profileUpdates) {
+		profileUpdates.put(CustomerProfileRepository.RESIDENT_ID, idDetail.getIdNumber());
+		profileUpdates.put(CustomerProfileRepository.RESIDENT_ID_TYPE, idDetail.getIdType());
+	}
+
+	private void profileUpdates(Map<String, Object> profileUpdates, IdDetail idDetail) {
+
+		if (ResidentIdType.QID.equals(idDetail.getIdType())) {
+			addResidentDetails(idDetail, profileUpdates);
+		} else if (ResidentIdType.GCCID.equals(idDetail.getIdType())) {
+			addResidentDetails(idDetail, profileUpdates);
+		} else if (ResidentIdType.PASSPORT.equals(idDetail.getIdType())) {
+			addResidentDetails(idDetail, profileUpdates);
+			profileUpdates.put(CustomerProfileRepository.PASSPORT_NUM, idDetail.getIdNumber());
+			profileUpdates.put(CustomerProfileRepository.PASSPORT_EXPIRY_DATE, new Date(idDetail.getIdExpiry()));
+			if (idDetail.getVisaNumber() != null)
+				addVisaDetails(idDetail, profileUpdates);
+		} else if (ResidentIdType.VISA.equals(idDetail.getIdType())) {
+			addVisaDetails(idDetail, profileUpdates);
+		}
 	}
 
 	@Override
