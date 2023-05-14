@@ -1,0 +1,17 @@
+package com.finnomo.mw.constants;
+
+public class APIConstants {
+
+	private APIConstants() {
+	}
+
+	public static final String API_VERSIONING = "/v1";
+	public static final String SERVICE = "/ticketingService";
+	public static final String TICKET = "/ticket";
+	public static final String SEARCH_TICKET = "/searchTicket";
+	public static final String VIEW = "/view/{ticketId}";
+
+	public static final String UPDATE = "/update";
+	public static final String BULK = "/bulk";
+	
+}

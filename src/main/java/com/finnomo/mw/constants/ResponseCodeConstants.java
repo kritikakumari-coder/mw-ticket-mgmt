@@ -1,0 +1,30 @@
+package com.finnomo.mw.constants;
+
+public class ResponseCodeConstants {
+
+	private ResponseCodeConstants() {
+	}
+
+	public static final String SUCCESS_STATUS = "SUCCESS";
+	public static final String FAILURE_STATUS = "FAILURE";
+
+	public static final int SUCCESS_CODE = 20000;
+	public static final int NO_DATA_FOUND_CODE = 4001;
+	public static final int EXCEPTION_CODE = 5000;
+	public static final int INVALID_REQUEST_CODE = 4000;
+	public static final int INVALID_TICKET_CATEGORY = 6539;
+	public static final int INVALID_AGENT_ID = 6420;
+	public static final int TICKET_NOT_FOUND = 8753;
+	public static final int TICKET_ALREADY_CLOSED = 7191;
+	public static final int L1_L2_MISMATCH_CODE = 8003;
+	public static final int KYC_UPDATED_SUCCESSFULLY = 24567;
+	public static final int KYC_REJECTED_SUCCESSFULLY = 24568;
+
+	public static final int DEREGISTERED_SUCCESSFULLY = 26538;
+
+	public static final int BULK_TICKET_UPDATE_FAILURE = 2467;
+	public static final int NO_ACTIVE_CUSTOMER_FOUND_CODE = 903;
+	public static final int REQUEST_REJECTED_SUCCESSFULLY = 27894;
+	public static final int PROFILE_DOES_NOT_EXISTS = 4102;
+
+}

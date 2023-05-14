@@ -1,0 +1,270 @@
+package com.finnomo.mw.utility;
+
+import java.lang.reflect.InvocationTargetException;
+import java.net.URI;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
+import org.springframework.web.reactive.function.client.WebClient.Builder;
+import org.springframework.web.util.DefaultUriBuilderFactory;
+import org.springframework.web.util.UriBuilder;
+
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finnomo.mw.constants.ResponseCodeConstants;
+import com.finnomo.mw.core.model.Ticket;
+import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.SearchUserTicketDTO;
+import com.finnomo.mw.exception.WebClientException;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Service
+@Slf4j
+public class WebClientUtility {
+
+	@Autowired
+	private ObjectMapper objectMapper;
+	@Autowired
+	private Builder webClientBuilder;
+
+	@Value("${core.ticket.url}")
+	private String ticketingSystemUrl;
+
+	@Value("${core.profile.url}")
+	private String coreProfileBaseUrl;
+
+	@Value("${core.onboard.url}")
+	private String coreOnboardBaseUrl;
+
+	public static final String PAGE = "page";
+	public static final String SIZE = "size";
+	public static final String SORT = "sort";
+	public static final String ASC = "asc";
+	public static final String DESC = "desc";
+
+	public ResponseEntity<Object> searchTicket(String url, SearchUserTicketDTO data, Map<String, String> urlParams) {
+		try {
+			URI uri;
+			if (urlParams != null && !urlParams.isEmpty()) {
+				uri = new DefaultUriBuilderFactory(ticketingSystemUrl).builder().path(url)
+						.queryParam("pageNo", urlParams.get("pageNo")).queryParam("pageSize", urlParams.get("pageSize"))
+						.build();
+			} else {
+				uri = new DefaultUriBuilderFactory(ticketingSystemUrl).builder().path(url).build();
+			}
+			return webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve().toEntity(Object.class).block();
+		} catch (Exception e) {
+			log.info("Exception cought in searchTicket(), exception: {}", e.getMessage());
+			return null;
+		}
+	}
+
+	public ResponseEntity<Object> viewTicket(String url, Long ticketId) {
+		try {
+			URI uri = new DefaultUriBuilderFactory(ticketingSystemUrl).builder().path(url).build(ticketId);
+			return webClientBuilder.build().get().uri(uri).retrieve().toEntity(Object.class).block();
+
+		} catch (Exception e) {
+			log.info("Exception cought in viewTicket(), exception: {}", e.getMessage());
+			return null;
+		}
+	}
+
+	@SuppressWarnings("unchecked")
+	public <T> T getTicketDetails(String url, Long ticketId, Class<T> elementClass) {
+		try {
+			URI uri = new DefaultUriBuilderFactory(ticketingSystemUrl).builder().path(url).build(ticketId);
+			ResponseDTO responseDTO = webClientBuilder.build().get().uri(uri).retrieve().bodyToMono(ResponseDTO.class)
+					.block();
+			checkCoreException(responseDTO);
+			if (responseDTO.getData() == null)
+				return null;
+			Map<String, Object> map = (Map<String, Object>) responseDTO.getData();
+			return getAnInstance(map, elementClass);
+
+		} catch (Exception e) {
+			log.info("Exception cought in getTicketDetails(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+
+	@SuppressWarnings("unchecked")
+	public <T> T updateTicketDetails(String url, Ticket ticket, Class<T> elementClass) {
+		try {
+			URI uri = buildCoreUrl(ticketingSystemUrl, url, null);
+			ResponseDTO responseDTO = webClientBuilder.build().put().uri(uri).bodyValue(ticket).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			checkCoreException(responseDTO);
+
+			Map<String, Object> map = (Map<String, Object>) responseDTO.getData();
+			return getAnInstance(map, elementClass);
+
+		} catch (Exception e) {
+			log.info("Exception cought in saveCore(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+
+	private void checkCoreException(ResponseDTO responseDTO) {
+		if (responseDTO.getStatusCode() == ResponseCodeConstants.EXCEPTION_CODE) {
+			log.info("Exception in CORE: {}", responseDTO.getMessage());
+			throw new WebClientException(responseDTO.getMessage());
+		}
+	}
+
+	private <T> T getAnInstance(Map<String, Object> map, Class<T> elementClass)
+			throws InstantiationException, IllegalAccessException, IllegalArgumentException, InvocationTargetException,
+			NoSuchMethodException, SecurityException, JsonMappingException {
+		T t = elementClass.getDeclaredConstructor().newInstance();
+		objectMapper.updateValue(t, map);
+		log.info("converting to class : {}", elementClass.getSimpleName());
+		return t;
+	}
+
+	public ResponseDTO getDataFromCoreWithCriteria(String url, List<SearchCriteria> criteria,
+			Map<String, Object> params) {
+		try {
+			URI uri = buildCoreUrl(coreProfileBaseUrl, url, params);
+			log.info("getDataFromCoreWithCriteria(), uri: {}", uri);
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(criteria).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			checkCoreException(responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.info("Exception cought in getDataFromCoreAsList(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+
+	@SuppressWarnings("rawtypes")
+	private URI buildCoreUrl(String baseUrl, String url, Map<String, Object> queryParams) {
+		UriBuilder uriBuilder = new DefaultUriBuilderFactory(baseUrl).builder().path(url);
+		if (queryParams == null)
+			return uriBuilder.build();
+		for (Entry<String, Object> queryParam : queryParams.entrySet()) {
+			if (queryParam.getValue() instanceof Collection)
+				uriBuilder.queryParam(queryParam.getKey(), (Collection) queryParam.getValue());
+			else
+				uriBuilder.queryParam(queryParam.getKey(), queryParam.getValue());
+		}
+		return uriBuilder.build();
+	}
+
+	@SuppressWarnings("unchecked")
+	public <T> T getFirstInstance(ResponseDTO responseDTO, Class<T> elementClass) {
+		try {
+			if (responseDTO.getData() == null)
+				return null;
+			if (responseDTO.getData() instanceof List) {
+				List<Map<String, Object>> list = (List<Map<String, Object>>) responseDTO.getData();
+				if (CollectionUtils.isEmpty(list))
+					return null;
+				return getAnInstance(list.get(0), elementClass);
+			}
+			Map<String, Object> map = (Map<String, Object>) responseDTO.getData();
+			return getAnInstance(map, elementClass);
+		} catch (Exception e) {
+			log.info("Exception cought in getInstance(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+
+	public ResponseDTO saveCore(String url, Object data) {
+		try {
+			URI uri = buildCoreUrl(coreOnboardBaseUrl, url, null);
+			log.info("saveCore(), uri: {}", uri);
+
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			checkCoreException(responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.info("Exception caught in saveCore(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+
+	@SuppressWarnings("unchecked")
+	public <T> T saveCore(String url, Object data, Class<T> elementClass) {
+		try {
+			URI uri = buildCoreUrl(coreOnboardBaseUrl, url, null);
+			log.info("saveCore(), uri: {}", uri);
+
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			checkCoreException(responseDTO);
+
+			Map<String, Object> map = (Map<String, Object>) responseDTO.getData();
+			return getAnInstance(map, elementClass);
+		} catch (Exception e) {
+			log.info("Exception caught in saveCore(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+
+	@SuppressWarnings("unchecked")
+	public <T> T updateCore(String url, Map<String, Object> updateParams, Class<T> elementClass) {
+		try {
+			URI uri = buildCoreUrl(coreProfileBaseUrl, url, null);
+			log.info("updateCore(), uri: {}", uri);
+
+			ResponseDTO responseDTO = webClientBuilder.build().patch().uri(uri).bodyValue(updateParams).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			if (responseDTO == null)
+				throw new WebClientException("CORE SERVICE is not working, uri: " + uri);
+			checkCoreException(responseDTO);
+			Map<String, Object> map = (Map<String, Object>) responseDTO.getData();
+			return getAnInstance(map, elementClass);
+
+		} catch (Exception e) {
+			log.info("Exception cought in updateCore(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+
+	public ResponseDTO deleteCore(String url) {
+		try {
+			URI uri = buildCoreUrl(coreProfileBaseUrl, url, null);
+			log.info("deteteCore(), uri: {}", uri);
+
+			ResponseDTO responseDTO = webClientBuilder.build().delete().uri(uri).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			checkCoreException(responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.info("Exception cought in saveCore(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+
+	@SuppressWarnings("unchecked")
+	public <T> List<T> getInstances(ResponseDTO responseDTO, Class<T> elementClass) {
+		try {
+			if (responseDTO.getData() == null)
+				return Collections.emptyList();
+			if (responseDTO.getData() instanceof List) {
+				List<Map<String, Object>> list = (List<Map<String, Object>>) responseDTO.getData();
+				List<T> result = new ArrayList<>();
+				for (Map<String, Object> map : list)
+					result.add(getAnInstance(map, elementClass));
+				return result;
+			}
+		} catch (Exception e) {
+			log.info("Exception cought in getInstance(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+		log.info("CORE response is not in List");
+		throw new WebClientException("CORE response is not in List");
+	}
+
+}

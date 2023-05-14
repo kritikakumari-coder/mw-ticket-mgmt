@@ -1,0 +1,32 @@
+package com.finnomo.mw.constants;
+
+public class CoreConstants {
+
+	private CoreConstants() {
+	}
+
+	public static final String TICKET = "/ticket";
+
+	public static final String TICKET_ID = "/view/{ticketId}";
+	public static final String UPDATE = "/update";
+
+	public static final String AGENT_LEVEL_DATA = "/agent-level-data/";
+	public static final String CUSTOMER_KYC = "/customer/kyc/";
+	public static final String CUSTOMER_PROFILE = "/customer/profile/";
+	public static final String SUB_KYC = "/sub-kyc/";
+	public static final String SAVE_MERCHANT = "/merchant-signup/";
+
+	public static final String DEREGISTER_CUSTOMER = "/deregister/customer/";
+	public static final String DEREGISTER_ORGANIZATION = "/deregister/organization/";
+	public static final String DEREGISTER_STORE = "/deregister/store/";
+
+	public static final String ORGANIZATION_DETAILS = "/organization-details/";
+	public static final String CUSTOMER_ADDRESS = "/customer/address/";
+	public static final String ORGANIZATION_BANK = "/organization-bank/";
+	public static final String ROLE_ACCESS_MAPPING = "/role-access-mapping/";
+	public static final String USER_DETAIL = "/user-detail/";
+	public static final String MERCHANT_UPGRADE = "/organization/upgrade";
+
+	public static final String AGENT_ACCESS = "/agent-access/";
+
+}
