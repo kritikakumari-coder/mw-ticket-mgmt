@@ -261,7 +261,7 @@ public class WebClientUtility {
 		throw new WebClientException("CORE response is not in List");
 	}
 
-	public ResponseDTO coreServiceFallback(String url, SearchUserTicketDTO data, Map<String, String> urlParams) {
+	public ResponseEntity<Object> coreServiceFallback(String url, SearchUserTicketDTO data, Map<String, String> urlParams) {
 		return null;
 	}
 
