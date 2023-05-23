@@ -2,6 +2,7 @@ package com.finnomo.mw.service.impl;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.collections.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -33,6 +34,9 @@ public class UpdateOrgBankTicketRequest implements TicketRequest {
 
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
+	
+	@Autowired
+	private ImageService imageService;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -51,6 +55,11 @@ public class UpdateOrgBankTicketRequest implements TicketRequest {
 
 		OrgUpdateBankDto orgUpdateBankDto = Utility.getObjectFromTicketData(agentActionDto.getTicket().getTicketData(),
 				OrgUpdateBankDto.class);
+		
+		if (CollectionUtils.isNotEmpty(orgUpdateBankDto.getImageIds())) {
+			log.info("mapping imageIds");
+			imageService.saveCustomerImages(customerId, orgUpdateBankDto.getImageIds());
+		}
 
 		OrganizationBeneficiaryBank orgBank = organizationBankRepository
 				.findFirstByOrganisationCodeAndIsActiveAndOrganisationSubAccountType(customerId, true,
