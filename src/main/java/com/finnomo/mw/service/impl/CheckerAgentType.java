@@ -27,7 +27,7 @@ public class CheckerAgentType extends AgentType {
 		AgentLevelData agentLevelData = agentLevelDataRepository.findByAgentLevelId(agentLevelDataId);
 		if (agentLevelData == null
 				|| !ApplicationConstants.APPROVED_STATUS.equals(agentLevelData.getL1ApproveStatus())) {
-			log.info("Not approved from L1");
+			log.info("L1 status is : {}, Not approved from L1",agentLevelData.getL1ApproveStatus());
 			throw new ValidationException(ResponseCodeConstants.L1_L2_MISMATCH_CODE);
 		}
 		if (isRequestCompleted(request, agentActionDto))

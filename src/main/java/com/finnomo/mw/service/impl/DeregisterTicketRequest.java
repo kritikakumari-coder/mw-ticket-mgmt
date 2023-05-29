@@ -70,4 +70,9 @@ public class DeregisterTicketRequest implements TicketRequest {
 		return responseDTO;
 	}
 
+	@Override
+	public String getAgentModule() {
+		return "deregistration_reason_management";
+	}
+
 }

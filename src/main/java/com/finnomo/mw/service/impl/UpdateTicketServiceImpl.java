@@ -25,8 +25,8 @@ import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.factory.AgentTypeFactory;
 import com.finnomo.mw.factory.TicketRequestFactory;
-import com.finnomo.mw.mw.model.MWAgentAccessRights;
-import com.finnomo.mw.mw.repo.MWAgentAccessRightsRepository;
+import com.finnomo.mw.mw.model.AgentAccessRights;
+import com.finnomo.mw.mw.repo.AgentAccessRightsRepository;
 import com.finnomo.mw.service.AgentType;
 import com.finnomo.mw.service.CoreTicketService;
 import com.finnomo.mw.service.TicketRequest;
@@ -57,7 +57,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 	private ResponseDTOBuilder responseDTOBuilder;
 
 	@Autowired
-	private MWAgentAccessRightsRepository agentAccessRightsRepository;
+	private AgentAccessRightsRepository agentAccessRightsRepository;
 
 	@Autowired
 	private CoreUtil coreUtil;
@@ -83,16 +83,15 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 		agentActionDto.setTicket(ticket);
 
 		log.info("ticketId: {}, Ticket Category: {} ", agentActionDto.getTicketId(), ticket.getTicketCategory());
-		TicketRequest ticketRequest = ticketRequestFactory.getInstance(ticket.getTicketCategory());
+		BORequestType requestType = EnumUtils.getEnum(BORequestType.class, ticket.getTicketCategory());
+		TicketRequest ticketRequest = ticketRequestFactory.getInstance(requestType);
 		ValidatorUtility.isNotNull(ticketRequest, ResponseCodeConstants.INVALID_TICKET_CATEGORY);
 
 		String agentId = Utility.getAgentId(request);
 		ValidatorUtility.isNotNull(agentId, ResponseCodeConstants.INVALID_AGENT_ID);
 
-		BORequestType requestType = EnumUtils.getEnum(BORequestType.class, ticket.getTicketCategory());
-
-		MWAgentAccessRights agentAccessRights = agentAccessRightsRepository
-				.findFirstByModuleIgnoreCaseAndUserId(requestType.getAgentModule(), agentId);
+		AgentAccessRights agentAccessRights = agentAccessRightsRepository
+				.findFirstByModuleIgnoreCaseAndUserId(ticketRequest.getAgentModule(), agentId);
 		ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstants.INVALID_AGENT_ID);
 
 		agentActionDto.setAgentId(agentId);
@@ -119,7 +118,10 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 		} else {
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, agentLevelData);
 		}
-
+		if(responseDTO == null || responseDTO.getStatusCode() < ResponseCodeConstants.SUCCESS_CODE) {
+			log.error("Error while performing action for ticket id : {}", agentActionDto.getTicketId());
+			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
+		}
 		agentType.setUpdateTicketFields(request, agentActionDto, updateTicketRequest);
 		log.info("fields updated");
 		coreTicketService.updateTicket(updateTicketRequest);

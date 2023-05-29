@@ -1,5 +1,7 @@
 package com.finnomo.mw.dto;
 
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.finnomo.mw.core.model.Address;
 
@@ -22,4 +24,7 @@ public class OrgUpdateDetailDto {
 	private OrgUpdateRequestDto updateDetails;
 	private Address addressOfEst;
 	private Address addressOfHq;
+	private List<SignatoryUpdateModel> signatories;
+	private SignatoryUpdateModel powerOfAttorney;
+	private List<String> imageIds;
 }

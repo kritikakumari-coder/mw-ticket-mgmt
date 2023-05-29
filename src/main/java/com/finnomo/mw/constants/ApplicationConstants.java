@@ -18,5 +18,7 @@ public class ApplicationConstants {
 	public static final String MAKER_CHECKER = "maker_checker";
 
 	public static final String IS_MAKER = "is_maker";
+	public static final String CUSTOMER_ID = "customerId";
+	
 
 }

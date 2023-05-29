@@ -24,29 +24,7 @@ public class AgentLevelData {
 		AML_PENDING, PERIODIC_REJECTED_TRANSFER, STORE_REGISTRATION, UPDATE_ORG_KYC, RESUBMIT_ORG_KYC,
 		UPDATE_ORG_DETAIL, UPDATE_ORG_BANK_ACCOUNT, RESUBMIT_REJECTED_ORG_KYC, STORE_REGISTRATION_BO_AGENT,
 		ORG_REGISTRATION_BO_AGENT, TERMINAL_REGISTRATION_BO_AGENT, ADD_MONEY_QCB_FAILED_CUSTOMER,
-		MERCHANT_FUNCTIONALITY, REGISTRATION, REGISTRATION_BO, DEREGISTRATION;
-
-		public String getAgentModule() {
-			switch (this) {
-			case RESUBMIT_KYC:
-				return "re_submit_kyc";
-			case UPDATE_KYC:
-				return "update_kyc";
-			case REGISTRATION:
-			case REGISTRATION_BO:
-				return "registration";
-			case RESUBMIT_ORG_KYC:
-				return "org_resubmit_kyc";
-			case DEREGISTRATION:
-				return "deregistration_reason_management";
-			case UPDATE_ORG_DETAIL:
-			case UPDATE_ORG_BANK_ACCOUNT:
-			case MERCHANT_FUNCTIONALITY:
-				return "org_update_profile";
-			default:
-				return null;
-			}
-		}
+		MERCHANT_FUNCTIONALITY, REGISTRATION, REGISTRATION_BO, DEREGISTRATION, MERCHANT_UPGRADE, FRAUD_LOCK;
 	}
 
 	private Long agentLevelId;

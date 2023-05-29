@@ -50,4 +50,14 @@ public class Utility {
 		}
 		return null;
 	}
+
+	public static <T> T getTicketData(String data, Class<T> elementClass) {
+		try {
+
+			return objectMapper.readValue(data, elementClass);
+		} catch (IOException e) {
+			log.info("error while converting String to Object, reason: {}", e.getMessage());
+		}
+		return null;
+	}
 }
