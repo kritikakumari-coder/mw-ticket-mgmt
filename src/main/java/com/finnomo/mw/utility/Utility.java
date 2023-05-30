@@ -60,4 +60,9 @@ public class Utility {
 		}
 		return null;
 	}
+	
+	public static String valueOf(Object o) {
+		return o == null ? null : String.valueOf(o);
+	}
+	
 }
