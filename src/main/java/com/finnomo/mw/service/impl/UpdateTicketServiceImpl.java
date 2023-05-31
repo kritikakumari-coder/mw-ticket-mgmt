@@ -98,7 +98,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 
 //		Agent Check L1 or L2
 		AgentType agentType = agentTypeFactory.getInstance(agentAccessRights.getMakerChecker());
-		ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstants.INVALID_AGENT_ID);
+		ValidatorUtility.isNotNull(agentType, ResponseCodeConstants.INVALID_AGENT_ID);
 
 		AgentLevelData agentLevelData = agentType.getAgentLevelData(request, agentActionDto);
 		agentLevelData.setModule(requestType);
