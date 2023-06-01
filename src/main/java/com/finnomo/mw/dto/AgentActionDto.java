@@ -6,6 +6,7 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.AgentLevelData;
 import com.finnomo.mw.core.model.OrgSubKYC.OrgSubKYCTypes;
 import com.finnomo.mw.core.model.Ticket;
@@ -49,6 +50,9 @@ public class AgentActionDto {
 
 	@JsonIgnore
 	private String agentId;
+	
+	@JsonIgnore
+	private AgentDetail agentDetail;
 
 	@JsonIgnore
 	private Ticket ticket;

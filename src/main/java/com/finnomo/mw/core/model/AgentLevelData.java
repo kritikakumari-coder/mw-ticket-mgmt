@@ -53,6 +53,8 @@ public class AgentLevelData {
 		this.l1ApproveReason = agentActionDto.getApproveReason();
 		this.l1ApproveStatus = agentActionDto.getApproveStatus().name();
 		this.l1ApproveDateTime = new Timestamp(System.currentTimeMillis());
+		if (agentActionDto.getAgentDetail() != null)
+			this.l1AgentName = agentActionDto.getAgentDetail().getAgentName();
 	}
 
 	public void setL2Fields(AgentActionDto agentActionDto) {
@@ -61,6 +63,8 @@ public class AgentLevelData {
 		this.l2ApproveReason = agentActionDto.getApproveReason();
 		this.l2ApproveStatus = agentActionDto.getApproveStatus().name();
 		this.l2ApproveDateTime = new Timestamp(System.currentTimeMillis());
+		if (agentActionDto.getAgentDetail() != null)
+			this.l2AgentName = agentActionDto.getAgentDetail().getAgentName();
 	}
 
 }

@@ -14,6 +14,8 @@ public class ResponseCodeConstants {
 	public static final int INVALID_REQUEST_CODE = 4000;
 	public static final int INVALID_TICKET_CATEGORY = 6539;
 	public static final int INVALID_AGENT_ID = 6420;
+	public static final int INVALID_AGENT_ACCESS_RIGHTS = 6421;
+	public static final int INVALID_AGENT_DETAILS = 8004;
 	public static final int TICKET_NOT_FOUND = 8753;
 	public static final int TICKET_ALREADY_CLOSED = 7191;
 	public static final int L1_L2_MISMATCH_CODE = 8003;
@@ -26,7 +28,7 @@ public class ResponseCodeConstants {
 	public static final int NO_ACTIVE_CUSTOMER_FOUND_CODE = 903;
 	public static final int REQUEST_REJECTED_SUCCESSFULLY = 27894;
 	public static final int PROFILE_DOES_NOT_EXISTS = 4102;
-	
+
 	public static final int PROVIDE_IMAGES = 1234;
 	public static final int ATTACHMENT_IMAGE_DOESNT_EXISTS = 4026;
 
