@@ -19,6 +19,7 @@ public class ApplicationConstants {
 
 	public static final String IS_MAKER = "is_maker";
 	public static final String CUSTOMER_ID = "customerId";
+	public static final String IS_ACTIVE = "isActive";
 	
 
 }

@@ -36,9 +36,23 @@ public class SignatoryModel {
 	private String nationality;
 	private Timestamp dob;
 	private String attachment;
+	private String rfiFlagSignatory;
+	private String rfiOtherNames;
+	private String rfiCountryOfBirth;
+	private String rfiCountryOfResidence;
+	private String rfiCountryOfStudy;
+	private String rfiProfession;
+	private String amlStatus;
 	private SignatoryUserType userType;
 	private Timestamp createdTimestamp;
 	private Timestamp updatedTimestamp;
+
+	private String lastName;
+	private String otherName;
+	private String countryOfBirth;
+	private String countryOfStudy;
+	private String countryOfResidence;
+	private String profession;
 	private List<Address> addresses;
 	private List<String> imageIds;
 

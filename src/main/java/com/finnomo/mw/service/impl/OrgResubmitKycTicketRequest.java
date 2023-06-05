@@ -69,11 +69,9 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 			customerKyc.setKycStatus(KycStatus.FAILURE);
-			customerKyc.setIsEnabled(Boolean.FALSE);
 			orgSubKYCs.forEach(sub -> {
 				if (agentActionDto.getFailedOrgSubTypes().contains(sub.getSubKycType())) {
 					sub.setSubKycStatus(KycStatus.FAILURE);
-					sub.setIsActive(Boolean.FALSE);
 				} else {
 					sub.setSubKycStatus(KycStatus.SUCCESS);
 					sub.setIsActive(Boolean.TRUE);

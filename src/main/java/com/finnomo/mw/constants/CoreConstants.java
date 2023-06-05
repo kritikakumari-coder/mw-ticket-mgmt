@@ -33,5 +33,8 @@ public class CoreConstants {
 	public static final String CUSTOMER_IMAGE_MAPPING = "/customer-images";
 	public static final String CUSTOMER_RFI_FIELD = "/customer/rfi-field/";
 	public static final String CUSTOMER_RFI_FIELD_SAVE_ALL = "/customer/rfi-field/all/";
+	
+	public static final String AGENT_DETAIL = "/agent-detail/";
+	public static final String SIGNATORY_MODEL = "/agent/";
 
 }
