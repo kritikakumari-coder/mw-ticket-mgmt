@@ -93,7 +93,6 @@ public class UpdateKycTicketRequest implements TicketRequest {
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 
 			log.info("approvedStatus is Failure");
-			kycUpdates.put(CustomerKycRepository.IS_ENABLED, false);
 			kycUpdates.put(CustomerKycRepository.KYC_STATUS, KycStatus.FAILURE);
 
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
