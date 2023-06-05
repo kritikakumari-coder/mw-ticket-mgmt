@@ -24,6 +24,7 @@ import com.finnomo.mw.core.model.SignatoryModel.SignatoryUserType;
 import com.finnomo.mw.core.repo.AddressRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.core.repo.OrganizationDetailsRepository;
+import com.finnomo.mw.core.repo.SignatoryModelRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.CustomerAddressDTO;
@@ -68,6 +69,9 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 
 	@Autowired
 	private RfiService rfiService;
+
+	@Autowired
+	private SignatoryModelRepository signatoryModelRepository;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -212,8 +216,10 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 	}
 
 	private void updateRfiFieldsForSignatory(SignatoryUpdateModel signatoryUpdateModel, Map<RFIField, String> map) {
-		if (signatoryUpdateModel.getOtherName() != null)
+		if (signatoryUpdateModel.getOtherName() != null) {
 			map.put(RFIField.RFI_ADDITIONALNAMES, signatoryUpdateModel.getOtherName());
+			map.put(RFIField.RFI_OTHERNAME, signatoryUpdateModel.getOtherName());
+		}
 		if (signatoryUpdateModel.getCountryOfBirth() != null)
 			map.put(RFIField.RFI_COUNTRYOFBIRTH, signatoryUpdateModel.getCountryOfBirth());
 		if (signatoryUpdateModel.getCountryOfStudy() != null)
@@ -260,16 +266,18 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 
 	private void createSignatoryModel(SignatoryUpdateModel signatory, MerchantCoreMasterData masterData,
 			Long customerId, SignatoryUserType userType) {
-		SignatoryModel signatoryModel = SignatoryModel.builder().organizationId(String.valueOf(customerId))
-				.attachment(signatory.getAttachment()).idNumber(signatory.getIdDetails().getIdNumber())
-				.visaNumber(signatory.getIdDetails().getVisaNumber()).idType(signatory.getIdDetails().getIdType())
-				.name(signatory.getName()).nationality(signatory.getNationality()).userType(userType)
-				.id(signatory.getAuthSignId()).build();
+
+		SignatoryModel signatoryModel = signatoryModelRepository.findById(signatory.getAuthSignId());
+		if (signatoryModel == null) {
+			log.info("No signatoryModel exist for id: {}", signatory.getAuthSignId());
+			return;
+		}
+
+		NonNullBeanUtil.copyProperties(signatory, signatoryModel);
+
+		signatoryModel.setUserType(userType);
 		if (!CollectionUtils.isEmpty(signatory.getSignatoryImageIds()))
 			signatoryModel.setImageIds(signatory.getSignatoryImageIds());
-		signatoryModel.setVisaExpiry(DateUtility.getTimestampFromLong(signatory.getIdDetails().getVisaExpiry()));
-		signatoryModel.setDob(DateUtility.getTimestampFromLong(signatory.getDob()));
-		signatoryModel.setIdExpiry(DateUtility.getTimestampFromLong(signatory.getIdDetails().getIdExpiry()));
 
 		if (signatory.getCurrentAddress() != null) {
 			signatoryModel.addAddress(updateSignatoryAddress(customerId, signatory.getCurrentAddress(),
@@ -279,14 +287,24 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 			signatoryModel.addAddress(updateSignatoryAddress(customerId, signatory.getCurrentAddress(),
 					AddressTypeEnum.PRIMARY, AddressUserType.valueOf(userType.name())));
 		}
-		if (signatory.getIdDetails().getVisaExpiry() != null
-				&& DateUtility.isLongDateValid(signatory.getIdDetails().getVisaExpiry()))
-			signatoryModel.setVisaExpiry(DateUtility.getTimestampFromLong(signatory.getIdDetails().getVisaExpiry()));
+
+		if (signatory.getIdDetails() != null) {
+			signatoryModel.setIdType(signatory.getIdDetails().getIdType());
+			signatoryModel.setIdNumber(signatory.getIdDetails().getIdNumber());
+			if (signatory.getIdDetails().getVisaExpiry() != null
+					&& DateUtility.isLongDateValid(signatory.getIdDetails().getVisaExpiry()))
+				signatoryModel
+						.setVisaExpiry(DateUtility.getTimestampFromLong(signatory.getIdDetails().getVisaExpiry()));
+			if (DateUtility.isLongDateValid(signatory.getIdDetails().getIdExpiry()))
+				signatoryModel.setIdExpiry(DateUtility.getTimestampFromLong(signatory.getIdDetails().getIdExpiry()));
+
+		}
+
 		if (signatory.getDob() != null && DateUtility.isLongDateValid(signatory.getDob()))
 			signatoryModel.setDob(DateUtility.getTimestampFromLong(signatory.getDob()));
-		if (signatory.getIdDetails().getIdExpiry() != null
-				&& DateUtility.isLongDateValid(signatory.getIdDetails().getIdExpiry()))
-			signatoryModel.setIdExpiry(DateUtility.getTimestampFromLong(signatory.getIdDetails().getIdExpiry()));
+
+		masterData.addSignatory(signatoryModel);
+
 	}
 
 	private Address updateSignatoryAddress(Long customerId, CustomerAddressDTO addressDTO, AddressTypeEnum addressType,
