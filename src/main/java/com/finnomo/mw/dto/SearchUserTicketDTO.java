@@ -64,4 +64,6 @@ public class SearchUserTicketDTO {
 	private List<Long> ticketCategoryIds;
 
 	private List<String> accessRightNames;
+	
+	private String mobile;
 }

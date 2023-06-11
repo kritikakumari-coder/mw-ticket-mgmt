@@ -3,14 +3,17 @@ package com.finnomo.mw.utility;
 import java.lang.reflect.InvocationTargetException;
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -21,10 +24,13 @@ import org.springframework.web.util.UriBuilder;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ResponseCodeConstants;
+import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.exception.WebClientException;
+import com.finnomo.mw.utility.SearchCriteria.SearchOperation;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -51,10 +57,31 @@ public class WebClientUtility {
 	public static final String SORT = "sort";
 	public static final String ASC = "asc";
 	public static final String DESC = "desc";
+	
+	public static final String MOBILE = "mobile";
+	public static final String IS_DELETED = "isDeleted";
+	
+	public static final String CUSTOMER_PROFILE = "/customer/profile/";
 
+	
 	public ResponseEntity<Object> searchTicket(String url, SearchUserTicketDTO data, Map<String, String> urlParams) {
 		try {
-			URI uri;
+			URI uri = null;
+			if(!StringUtils.isEmpty(data.getMobile())){
+				List<SearchCriteria> criterias = Arrays
+						.asList(new SearchCriteria(MOBILE, data.getMobile(), SearchOperation.EQUAL),
+								new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
+
+				ResponseDTO responseDTO = getDataFromCoreWithCriteria(CUSTOMER_PROFILE, criterias,
+						null);
+				
+				if(responseDTO == null) {
+					log.error("No customer found with mobile : {}", data.getMobile());
+					return new ResponseEntity<>(HttpStatus.OK);
+				}
+				CustomerProfile profile = getFirstInstance(responseDTO, CustomerProfile.class);
+				data.setCustomerId(profile.getCustomerId());
+			}
 			if (urlParams != null && !urlParams.isEmpty()) {
 				uri = new DefaultUriBuilderFactory(ticketingSystemUrl).builder().path(url)
 						.queryParam("pageNo", urlParams.get("pageNo")).queryParam("pageSize", urlParams.get("pageSize"))

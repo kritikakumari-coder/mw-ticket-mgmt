@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.utility.WebClientUtility;
 
@@ -29,7 +30,8 @@ public class Ticket {
 	public ResponseEntity<Object> searchUserTicket(@RequestBody SearchUserTicketDTO searchUserTicketEntity,
 			@RequestParam Map<String, String> urlParams) {
 		String url = SEARCH_TICKET;
-		return webClientUtility.searchTicket(url, searchUserTicketEntity, urlParams);
+		ResponseEntity<Object> response = webClientUtility.searchTicket(url, searchUserTicketEntity, urlParams);
+		return response;
 	}
 
 	@GetMapping(value = SERVICE + TICKET + VIEW)
