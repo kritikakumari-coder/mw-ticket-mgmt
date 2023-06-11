@@ -27,9 +27,9 @@ import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.ResponseDTO;
-import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.exception.WebClientException;
+import com.finnomo.mw.utility.SearchCriteria.SearchOperation;
 import com.netflix.hystrix.contrib.javanica.annotation.HystrixCommand;
 
 import lombok.extern.slf4j.Slf4j;
