@@ -30,8 +30,7 @@ public class Ticket {
 	public ResponseEntity<Object> searchUserTicket(@RequestBody SearchUserTicketDTO searchUserTicketEntity,
 			@RequestParam Map<String, String> urlParams) {
 		String url = SEARCH_TICKET;
-		ResponseEntity<Object> response = webClientUtility.searchTicket(url, searchUserTicketEntity, urlParams);
-		return response;
+		return webClientUtility.searchTicket(url, searchUserTicketEntity, urlParams);
 	}
 
 	@GetMapping(value = SERVICE + TICKET + VIEW)
