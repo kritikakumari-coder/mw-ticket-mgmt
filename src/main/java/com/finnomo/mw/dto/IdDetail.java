@@ -8,7 +8,7 @@ import lombok.Setter;
 public class IdDetail {
 
 	public enum ResidentIdType {
-		QID, PASSPORT, QatarID, PP, CRID, GCCID
+		QID, PASSPORT, QatarID, PP, CRID, GCCID, VISA
 	}
 
 	private ResidentIdType idType;

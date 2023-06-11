@@ -20,6 +20,8 @@ import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.utility.WebClientUtility;
 
+import io.swagger.v3.oas.annotations.Operation;
+
 @RestController
 public class Ticket {
 
@@ -27,6 +29,7 @@ public class Ticket {
 	private WebClientUtility webClientUtility;
 
 	@PostMapping(value = SERVICE + TICKET + SEARCH_TICKET)
+	@Operation(summary = "This API is used to search Tickets from the system with a Search Ticket Filter")
 	public ResponseEntity<Object> searchUserTicket(@RequestBody SearchUserTicketDTO searchUserTicketEntity,
 			@RequestParam Map<String, String> urlParams) {
 		String url = SEARCH_TICKET;
@@ -34,6 +37,7 @@ public class Ticket {
 	}
 
 	@GetMapping(value = SERVICE + TICKET + VIEW)
+	@Operation(summary = "This API is used to search a single Ticket from the system based on the ticket Id")
 	public ResponseEntity<Object> viewTicket(@PathVariable("ticketId") Long ticketId) {
 		String url = VIEW;
 		return webClientUtility.viewTicket(url, ticketId);

@@ -1,6 +1,5 @@
 package com.finnomo.mw.factory;
 
-import org.apache.commons.lang3.EnumUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -9,6 +8,7 @@ import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.service.impl.ClaimAccountServiceRequest;
 import com.finnomo.mw.service.impl.DelinkAccountServiceRequest;
 import com.finnomo.mw.service.impl.DeregisterTicketRequest;
+import com.finnomo.mw.service.impl.MerchantUpgradeTicketRequest;
 import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.RegistrationTicketRequest;
 import com.finnomo.mw.service.impl.ResubmitKycTicketRequest;
@@ -44,7 +44,7 @@ public class TicketRequestFactory {
 
 	@Autowired
 	private UpdateOrgFunctionalityTicketRequest updateOrgFunctionalityTicketRequest;
-	
+
 	@Autowired
 	private UpgradeAccountServiceRequest upgradeAccountServiceRequest;
 	@Autowired
@@ -52,8 +52,10 @@ public class TicketRequestFactory {
 	@Autowired
 	private DelinkAccountServiceRequest delinkAccountServiceRequest;
 
-	public TicketRequest getInstance(String ticketCategory) {
-		BORequestType requestType = EnumUtils.getEnum(BORequestType.class, ticketCategory);
+	@Autowired
+	private MerchantUpgradeTicketRequest merchantUpgradeTicketRequest;
+
+	public TicketRequest getInstance(BORequestType requestType) {
 		TicketRequest ticketRequest = null;
 		switch (requestType) {
 		case UPDATE_KYC:
@@ -64,7 +66,7 @@ public class TicketRequestFactory {
 			break;
 		case REGISTRATION:
 		case REGISTRATION_BO:
-			ticketRequest  =  registrationTicketRequest;
+			ticketRequest = registrationTicketRequest;
 			break;
 		case RESUBMIT_ORG_KYC:
 			ticketRequest = orgResubmitKycTicketRequest;
@@ -80,6 +82,9 @@ public class TicketRequestFactory {
 			break;
 		case MERCHANT_FUNCTIONALITY:
 			ticketRequest = updateOrgFunctionalityTicketRequest;
+			break;
+		case MERCHANT_UPGRADE:
+			ticketRequest = merchantUpgradeTicketRequest;
 			break;
 		case FRAUD_LOCK:
 			ticketRequest = upgradeAccountServiceRequest;

@@ -68,12 +68,10 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
-			customerKyc.setKycStatus(KycStatus.REJECTED);
-			customerKyc.setIsEnabled(Boolean.FALSE);
+			customerKyc.setKycStatus(KycStatus.FAILURE);
 			orgSubKYCs.forEach(sub -> {
 				if (agentActionDto.getFailedOrgSubTypes().contains(sub.getSubKycType())) {
-					sub.setSubKycStatus(KycStatus.REJECTED);
-					sub.setIsActive(Boolean.FALSE);
+					sub.setSubKycStatus(KycStatus.FAILURE);
 				} else {
 					sub.setSubKycStatus(KycStatus.SUCCESS);
 					sub.setIsActive(Boolean.TRUE);
@@ -91,6 +89,11 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
 
 		return responseDTO;
+	}
+
+	@Override
+	public String getAgentModule() {
+		return "org_resubmit_kyc";
 	}
 
 }

@@ -1,0 +1,47 @@
+package com.finnomo.mw.utility;
+
+import java.sql.Timestamp;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+/**
+ * @author sagar.kalra
+ */
+
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@Slf4j
+public class DateUtility {
+
+	public static final String DD_MM_YYYY = "dd-MM-yyyy";
+
+	public static String getDateFromLong(Long longDate, String pattern) {
+		String dateString = null;
+		try {
+			Date d = new Date(longDate);
+			SimpleDateFormat format = new SimpleDateFormat(pattern);
+			dateString = format.format(d);
+		} catch (Exception ex) {
+			log.info("Unable to Parse getDateFromLong :{}", longDate);
+		}
+		return dateString;
+	}
+	
+	public static Timestamp getTimestampFromLong(Long date) {
+		try {
+			Date d = new Date(date);
+			return new Timestamp(d.getTime());
+		} catch (Exception e) {
+			log.info("Unable to Parse getTimestampFromLong :{}", date);
+		}
+		return null;
+	}
+	
+	public static boolean isLongDateValid(Long date) {
+		return date != null && !Long.valueOf(0).equals(date);
+	}
+
+}

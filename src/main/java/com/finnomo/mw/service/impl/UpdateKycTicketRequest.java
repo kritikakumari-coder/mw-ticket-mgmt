@@ -1,6 +1,6 @@
 package com.finnomo.mw.service.impl;
 
-import java.util.Date;
+import java.sql.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -17,6 +17,7 @@ import com.finnomo.mw.core.repo.CustomerKycRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
+import com.finnomo.mw.dto.IdDetail;
 import com.finnomo.mw.dto.IdDetail.ResidentIdType;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
@@ -62,23 +63,37 @@ public class UpdateKycTicketRequest implements TicketRequest {
 		if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 			log.info("approvedStatus is Success");
 			kycUpdates.put(CustomerKycRepository.IS_ENABLED, true);
-			kycUpdates.put(CustomerKycRepository.RID_EXPIRY_DATE, new Date(resubmitKycDto.getIdDetail().getIdExpiry()));
 
-			profileUpdates.put(CustomerProfileRepository.RESIDENT_ID, resubmitKycDto.getIdDetail().getIdNumber());
-			profileUpdates.put(CustomerProfileRepository.RESIDENT_ID_TYPE, resubmitKycDto.getIdDetail().getIdType());
-			if (ResidentIdType.PASSPORT.equals(resubmitKycDto.getIdDetail().getIdType())) {
-				profileUpdates.put(CustomerProfileRepository.PASSPORT_EXPIRY_DATE,
-						new Date(resubmitKycDto.getIdDetail().getIdExpiry()));
-				profileUpdates.put(CustomerProfileRepository.VISA_NUMBER, resubmitKycDto.getIdDetail().getVisaNumber());
+			IdDetail idDetail = resubmitKycDto.getIdDetail();
+			profileUpdates(profileUpdates, idDetail);
+			
+			log.info("updating customerProfile");
+			customerProfile = customerProfileRepository.update(customerProfile, profileUpdates);
+			log.info("updated customerProfile");
+			
+			Date expiry = null;
+			if (idDetail.getIdExpiry() != null)
+				expiry = new Date(idDetail.getIdExpiry());
+			if (idDetail.getIdType().equals(ResidentIdType.PASSPORT)
+					|| idDetail.getIdType().equals(ResidentIdType.VISA)) {
+				Date passportExpiry = customerProfile.getPassPortExpiryDate();
+				Date visaExpiry = customerProfile.getQatarVisaExpiryDate();
+				if (passportExpiry == null)
+					expiry = visaExpiry;
+				else if (visaExpiry == null)
+					expiry = passportExpiry;
+				else
+					expiry = new Date(Math.min(passportExpiry.getTime(), visaExpiry.getTime()));
 			}
+
+			kycUpdates.put(CustomerKycRepository.RID_EXPIRY_DATE, expiry);
 
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
 
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 
 			log.info("approvedStatus is Failure");
-			kycUpdates.put(CustomerKycRepository.IS_ENABLED, false);
-			kycUpdates.put(CustomerKycRepository.KYC_STATUS, KycStatus.REJECTED);
+			kycUpdates.put(CustomerKycRepository.KYC_STATUS, KycStatus.FAILURE);
 
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
 		} else {
@@ -86,13 +101,42 @@ public class UpdateKycTicketRequest implements TicketRequest {
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
 		}
 
-		if (!profileUpdates.isEmpty())
-			customerProfileRepository.update(customerProfile, profileUpdates);
-
 		if (!kycUpdates.isEmpty())
 			customerKycRepository.updateCustomerKyc(customerKyc, kycUpdates);
 
 		return responseDTO;
+	}
+
+	private void addVisaDetails(IdDetail idDetail, Map<String, Object> profileUpdates) {
+		profileUpdates.put(CustomerProfileRepository.VISA_NUMBER, idDetail.getVisaNumber());
+		profileUpdates.put(CustomerProfileRepository.VISA_EXPIRY, new Date(idDetail.getVisaExpiry()));
+	}
+
+	private void addResidentDetails(IdDetail idDetail, Map<String, Object> profileUpdates) {
+		profileUpdates.put(CustomerProfileRepository.RESIDENT_ID, idDetail.getIdNumber());
+		profileUpdates.put(CustomerProfileRepository.RESIDENT_ID_TYPE, idDetail.getIdType());
+	}
+
+	private void profileUpdates(Map<String, Object> profileUpdates, IdDetail idDetail) {
+
+		if (ResidentIdType.QID.equals(idDetail.getIdType())) {
+			addResidentDetails(idDetail, profileUpdates);
+		} else if (ResidentIdType.GCCID.equals(idDetail.getIdType())) {
+			addResidentDetails(idDetail, profileUpdates);
+		} else if (ResidentIdType.PASSPORT.equals(idDetail.getIdType())) {
+			addResidentDetails(idDetail, profileUpdates);
+			profileUpdates.put(CustomerProfileRepository.PASSPORT_NUM, idDetail.getIdNumber());
+			profileUpdates.put(CustomerProfileRepository.PASSPORT_EXPIRY_DATE, new Date(idDetail.getIdExpiry()));
+			if (idDetail.getVisaNumber() != null)
+				addVisaDetails(idDetail, profileUpdates);
+		} else if (ResidentIdType.VISA.equals(idDetail.getIdType())) {
+			addVisaDetails(idDetail, profileUpdates);
+		}
+	}
+
+	@Override
+	public String getAgentModule() {
+		return "update_kyc";
 	}
 
 }

@@ -1,7 +1,13 @@
 package com.finnomo.mw.service.impl;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -11,18 +17,27 @@ import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.Address;
 import com.finnomo.mw.core.model.Address.AddressTypeEnum;
 import com.finnomo.mw.core.model.CustomerProfile;
+import com.finnomo.mw.core.model.CustomerRFIFields.RFIField;
 import com.finnomo.mw.core.model.OrganizationDetails;
+import com.finnomo.mw.core.model.SignatoryModel;
+import com.finnomo.mw.core.model.SignatoryModel.SignatoryUserType;
 import com.finnomo.mw.core.repo.AddressRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.core.repo.OrganizationDetailsRepository;
+import com.finnomo.mw.core.repo.SignatoryModelRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
+import com.finnomo.mw.dto.CustomerAddressDTO;
 import com.finnomo.mw.dto.MerchantCoreMasterData;
 import com.finnomo.mw.dto.OrgUpdateDetailDto;
 import com.finnomo.mw.dto.OrgUpdateRequestDto;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
+import com.finnomo.mw.dto.SignatoryUpdateModel;
+import com.finnomo.mw.enums.ActionType;
+import com.finnomo.mw.enums.AddressUserType;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.utility.DateUtility;
 import com.finnomo.mw.utility.NonNullBeanUtil;
 import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.ValidatorUtility;
@@ -48,6 +63,15 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
+
+	@Autowired
+	private ImageService imageService;
+
+	@Autowired
+	private RfiService rfiService;
+
+	@Autowired
+	private SignatoryModelRepository signatoryModelRepository;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -75,9 +99,27 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		OrgUpdateRequestDto updateDetails = orgUpdateDetailDto.getUpdateDetails();
 		MerchantCoreMasterData masterData = MerchantCoreMasterData.builder().build();
 
+		if (CollectionUtils.isNotEmpty(orgUpdateDetailDto.getImageIds())) {
+			log.info("mapping imageIds");
+			imageService.saveCustomerImages(customerId, orgUpdateDetailDto.getImageIds());
+		}
+
+		if (Boolean.TRUE.equals(updateDetails.getIsRfiRequired())) {
+			log.info("updating rfi for org: {}", customerId);
+			updateRfiForOrg(request, orgUpdateDetailDto, customerId);
+			log.info("updated rfi for org: {}", customerId);
+		}
+
+		log.info("updating rfi for signatories: {}", customerId);
+		updateRfiForSignatories(request, orgUpdateDetailDto);
+		log.info("updated rfi for signatories: {}", customerId);
+
 		if (updateDetails != null) {
 			log.info("updating org Details");
 			NonNullBeanUtil.copyProperties(updateDetails, orgDetails);
+			if (updateDetails.getEstDate() != null)
+				orgDetails
+						.setDateOfEst(DateUtility.getDateFromLong(updateDetails.getEstDate(), DateUtility.DD_MM_YYYY));
 			masterData.setOrganizationDetails(orgDetails);
 		}
 
@@ -99,20 +141,185 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 			}
 		}
 
-		if (updateDetails != null) {
-			if (StringUtils.isNotBlank(updateDetails.getOrgName())) {
-				customerProfile.setFirstName(updateDetails.getOrgName());
-				masterData.setCustomerProfile(customerProfile);
-			}
-			if (StringUtils.isNotBlank(updateDetails.getAgentCode())) {
-				customerProfile.setAgentCode(updateDetails.getAgentCode());
-				masterData.setCustomerProfile(customerProfile);
+		List<SignatoryUpdateModel> signatories = orgUpdateDetailDto.getSignatories();
+		if (CollectionUtils.isNotEmpty(signatories)) {
+			log.info("updating signatory");
+			for (SignatoryUpdateModel signatory : signatories) {
+				createSignatoryModel(signatory, masterData, customerId, SignatoryUserType.SIGNATORY);
 			}
 		}
+
+		SignatoryUpdateModel powerOfAttorney = orgUpdateDetailDto.getPowerOfAttorney();
+		if (powerOfAttorney != null) {
+			log.info("updating POWER_OF_ATTORNEY");
+			createSignatoryModel(powerOfAttorney, masterData, customerId, SignatoryUserType.POWER_OF_ATTORNEY);
+		}
+
+		updateCustomerProfile(orgUpdateDetailDto, customerProfile, masterData);
 
 		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
 
 		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
+	}
+
+	private void updateRfiForOrg(HttpServletRequest request, OrgUpdateDetailDto orgUpdateDetailDto, Long customerid) {
+		Map<RFIField, String> map = new HashMap<>();
+		OrgUpdateRequestDto updateDetails = orgUpdateDetailDto.getUpdateDetails();
+		if (updateDetails.getEstDate() != null) {
+			map.put(RFIField.RFI_DATEOF_EST,
+					DateUtility.getDateFromLong(updateDetails.getEstDate(), DateUtility.DD_MM_YYYY));
+		}
+		if (updateDetails.getEstRemarks() != null)
+			map.put(RFIField.RFI_EST_REMARKS, updateDetails.getEstRemarks());
+		if (updateDetails.getOverseasBranch() != null)
+			map.put(RFIField.RFI_OVERSEASBRANCH, updateDetails.getOverseasBranch());
+		if (updateDetails.getPaDeclaration() != null)
+			map.put(RFIField.RFI_PADECLARATION, updateDetails.getPaDeclaration());
+		if (updateDetails.getPlaceOfEst() != null)
+			map.put(RFIField.RFI_PLACEOF_EST, updateDetails.getPlaceOfEst());
+
+		if (MapUtils.isNotEmpty(map)) {
+			log.info("updating rfi since map is not empty, size: {}", map.size());
+			rfiService.updateRfi(request, customerid, map, ActionType.ORGANIZATIONONBOARD);
+		}
+	}
+
+	private void updateRfiForSignatories(HttpServletRequest request, OrgUpdateDetailDto orgUpdateDetailDto) {
+		List<SignatoryUpdateModel> signatories = orgUpdateDetailDto.getSignatories();
+		if (CollectionUtils.isNotEmpty(signatories)) {
+			for (SignatoryUpdateModel signatoryUpdateModel : signatories) {
+				if (signatoryUpdateModel.getAuthSignId() == null
+						|| !Boolean.TRUE.equals(signatoryUpdateModel.getIsRfiRequired()))
+					continue;
+				Map<RFIField, String> map = new HashMap<>();
+				updateRfiFieldsForSignatory(signatoryUpdateModel, map);
+				if (MapUtils.isNotEmpty(map)) {
+					log.info("updating rfi for signatory id: {}", signatoryUpdateModel.getAuthSignId());
+					rfiService.updateRfi(request, signatoryUpdateModel.getAuthSignId(), map, null);
+				}
+			}
+
+		}
+
+		if (orgUpdateDetailDto.getPowerOfAttorney() != null) {
+			SignatoryUpdateModel signatoryUpdateModel = orgUpdateDetailDto.getPowerOfAttorney();
+			if (signatoryUpdateModel.getAuthSignId() == null
+					|| !Boolean.TRUE.equals(signatoryUpdateModel.getIsRfiRequired()))
+				return;
+			Map<RFIField, String> map = new HashMap<>();
+			updateRfiFieldsForSignatory(signatoryUpdateModel, map);
+			if (MapUtils.isNotEmpty(map)) {
+				log.info("updating rfi for signatory id: {}", signatoryUpdateModel.getAuthSignId());
+				rfiService.updateRfi(request, signatoryUpdateModel.getAuthSignId(), map, null);
+			}
+		}
+	}
+
+	private void updateRfiFieldsForSignatory(SignatoryUpdateModel signatoryUpdateModel, Map<RFIField, String> map) {
+		if (signatoryUpdateModel.getOtherName() != null) {
+			map.put(RFIField.RFI_ADDITIONALNAMES, signatoryUpdateModel.getOtherName());
+			map.put(RFIField.RFI_OTHERNAME, signatoryUpdateModel.getOtherName());
+		}
+		if (signatoryUpdateModel.getCountryOfBirth() != null)
+			map.put(RFIField.RFI_COUNTRYOFBIRTH, signatoryUpdateModel.getCountryOfBirth());
+		if (signatoryUpdateModel.getCountryOfStudy() != null)
+			map.put(RFIField.RFI_COUNTRYOFSTUDY, signatoryUpdateModel.getCountryOfStudy());
+		if (signatoryUpdateModel.getCountryOfResidence() != null)
+			map.put(RFIField.RFI_COUNTRYOFRESIDENCE, signatoryUpdateModel.getCountryOfResidence());
+		if (signatoryUpdateModel.getProfession() != null)
+			map.put(RFIField.RFI_PROFESSION, signatoryUpdateModel.getProfession());
+		if (signatoryUpdateModel.getCurrentAddress() != null) {
+			CustomerAddressDTO address = signatoryUpdateModel.getCurrentAddress();
+			if (address.getZoneNumber() != null)
+				map.put(RFIField.RFI_ADDR_ZONENUMBER, address.getZoneNumber());
+			if (address.getCustomerBuildingName() != null)
+				map.put(RFIField.RFI_ADDR_BUILDINGNUMBER, address.getCustomerBuildingName());
+			if (address.getCustomerStreet() != null)
+				map.put(RFIField.RFI_ADDR_STREETNUMBER, address.getCustomerStreet());
+			if (address.getUnitNumber() != null)
+				map.put(RFIField.RFI_ADDR_UNITNUMBER, address.getUnitNumber());
+		}
+	}
+
+	private void updateCustomerProfile(OrgUpdateDetailDto orgUpdateDetailDto, CustomerProfile profile,
+			MerchantCoreMasterData masterData) {
+
+		OrgUpdateRequestDto updateDetails = orgUpdateDetailDto.getUpdateDetails();
+		if (updateDetails != null) {
+			if (StringUtils.isNotBlank(updateDetails.getOrgName()))
+				profile.setFirstName(updateDetails.getOrgName());
+			if (StringUtils.isNotBlank(updateDetails.getAgentCode()))
+				profile.setAgentCode(updateDetails.getAgentCode());
+			if (StringUtils.isNotBlank(updateDetails.getLongitude()))
+				profile.setLongitude(updateDetails.getLongitude());
+			if (StringUtils.isNotBlank(updateDetails.getLatitude()))
+				profile.setLatitude(updateDetails.getLatitude());
+			if (StringUtils.isNotBlank(updateDetails.getAppLanguage()))
+				profile.setAppLanguage(updateDetails.getAppLanguage());
+			if (updateDetails.getIsTxnEmailNotificationEnabled() != null)
+				profile.setIsTxnEmailNotificationEnabled(updateDetails.getIsTxnEmailNotificationEnabled());
+			if (updateDetails.getIsNotificationEnabled() != null)
+				profile.setIsNotificationEnabled(updateDetails.getIsNotificationEnabled());
+			masterData.setCustomerProfile(profile);
+		}
+	}
+
+	private void createSignatoryModel(SignatoryUpdateModel signatory, MerchantCoreMasterData masterData,
+			Long customerId, SignatoryUserType userType) {
+
+		SignatoryModel signatoryModel = signatoryModelRepository.findById(signatory.getAuthSignId());
+		if (signatoryModel == null) {
+			log.info("No signatoryModel exist for id: {}", signatory.getAuthSignId());
+			return;
+		}
+
+		NonNullBeanUtil.copyProperties(signatory, signatoryModel);
+
+		signatoryModel.setUserType(userType);
+		if (!CollectionUtils.isEmpty(signatory.getSignatoryImageIds()))
+			signatoryModel.setImageIds(signatory.getSignatoryImageIds());
+
+		if (signatory.getCurrentAddress() != null) {
+			signatoryModel.addAddress(updateSignatoryAddress(customerId, signatory.getCurrentAddress(),
+					AddressTypeEnum.SECONDARY, AddressUserType.valueOf(userType.name())));
+		}
+		if (signatory.getPermanentAddress() != null) {
+			signatoryModel.addAddress(updateSignatoryAddress(customerId, signatory.getCurrentAddress(),
+					AddressTypeEnum.PRIMARY, AddressUserType.valueOf(userType.name())));
+		}
+
+		if (signatory.getIdDetails() != null) {
+			signatoryModel.setIdType(signatory.getIdDetails().getIdType());
+			signatoryModel.setIdNumber(signatory.getIdDetails().getIdNumber());
+			if (signatory.getIdDetails().getVisaExpiry() != null
+					&& DateUtility.isLongDateValid(signatory.getIdDetails().getVisaExpiry()))
+				signatoryModel
+						.setVisaExpiry(DateUtility.getTimestampFromLong(signatory.getIdDetails().getVisaExpiry()));
+			if (DateUtility.isLongDateValid(signatory.getIdDetails().getIdExpiry()))
+				signatoryModel.setIdExpiry(DateUtility.getTimestampFromLong(signatory.getIdDetails().getIdExpiry()));
+
+		}
+
+		if (signatory.getDob() != null && DateUtility.isLongDateValid(signatory.getDob()))
+			signatoryModel.setDob(DateUtility.getTimestampFromLong(signatory.getDob()));
+
+		masterData.addSignatory(signatoryModel);
+
+	}
+
+	private Address updateSignatoryAddress(Long customerId, CustomerAddressDTO addressDTO, AddressTypeEnum addressType,
+			AddressUserType userType) {
+		Address address = addressRepository.findFirstBySignatoryIdAndCustomerAddressTypeAndUserType(customerId,
+				addressType, userType);
+		if (address == null)
+			address = Address.builder().customerId(customerId).addressType(addressType).userType(userType).build();
+		NonNullBeanUtil.copyProperties(addressDTO, address);
+		return address;
+	}
+
+	@Override
+	public String getAgentModule() {
+		return "org_update_profile";
 	}
 
 }

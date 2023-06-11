@@ -133,6 +133,8 @@ public class CustomerProfile implements Serializable {
 	private String sponsor;
 	private String countryOfResidence;
 	private String expectedIncome;
+	private String additionalName;
+	private Boolean isTxnEmailNotificationEnabled;
 
 	public String getFullName() {
 		return this.firstName + (!StringUtils.isBlank(this.middelName) ? " " + this.middelName : "")

@@ -26,7 +26,6 @@ public abstract class AgentType {
 			Ticket updateTicketRequest);
 
 	protected Long getAgentLeveDataId(AgentActionDto agentActionDto) {
-		Long agentLevelDataId = null;
 		if (StringUtils.isNotBlank(agentActionDto.getTicket().getAgentLevelDataId())) {
 			try {
 				return Long.valueOf(agentActionDto.getTicket().getAgentLevelDataId());
@@ -35,7 +34,7 @@ public abstract class AgentType {
 			}
 		}
 
-		return agentLevelDataId;
+		return null;
 	}
 
 }

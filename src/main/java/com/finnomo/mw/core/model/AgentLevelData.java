@@ -24,35 +24,8 @@ public class AgentLevelData {
 		AML_PENDING, PERIODIC_REJECTED_TRANSFER, STORE_REGISTRATION, UPDATE_ORG_KYC, RESUBMIT_ORG_KYC,
 		UPDATE_ORG_DETAIL, UPDATE_ORG_BANK_ACCOUNT, RESUBMIT_REJECTED_ORG_KYC, STORE_REGISTRATION_BO_AGENT,
 		ORG_REGISTRATION_BO_AGENT, TERMINAL_REGISTRATION_BO_AGENT, ADD_MONEY_QCB_FAILED_CUSTOMER,
-		MERCHANT_FUNCTIONALITY, REGISTRATION, REGISTRATION_BO, DEREGISTRATION, FRAUD_LOCK;
-
-		public String getAgentModule() {
-			switch (this) {
-			case RESUBMIT_KYC:
-				return "re_submit_kyc";
-			case UPDATE_KYC:
-				return "update_kyc";
-			case REGISTRATION:
-			case REGISTRATION_BO:
-				return "registration";
-			case RESUBMIT_ORG_KYC:
-				return "org_resubmit_kyc";
-			case DEREGISTRATION:
-				return "deregistration_reason_management";
-			case UPDATE_ORG_DETAIL:
-			case UPDATE_ORG_BANK_ACCOUNT:
-			case MERCHANT_FUNCTIONALITY:
-				return "org_update_profile";
-			case FRAUD_LOCK:
-				return "change_account_status";
-			case CLAIM_ACCOUNT:
-				return "claim_account";
-			case QUESTION_ANSWER:
-				return "delink_account";
-			default:
-				return null;
-			}
-		}
+		MERCHANT_FUNCTIONALITY, MERCHANT_UPGRADE, DEREGISTRATION, FRAUD_LOCK, FRAUD_UNLOCK, PERMANENT_LOCK,
+		PERMANENT_UNLOCK, PERMANENT_BLACKLIST, REGISTRATION, REGISTRATION_BO, TEMPORARY_PASSWORD;
 	}
 
 	private Long agentLevelId;
@@ -80,6 +53,8 @@ public class AgentLevelData {
 		this.l1ApproveReason = agentActionDto.getApproveReason();
 		this.l1ApproveStatus = agentActionDto.getApproveStatus().name();
 		this.l1ApproveDateTime = new Timestamp(System.currentTimeMillis());
+		if (agentActionDto.getAgentDetail() != null)
+			this.l1AgentName = agentActionDto.getAgentDetail().getAgentName();
 	}
 
 	public void setL2Fields(AgentActionDto agentActionDto) {
@@ -88,6 +63,8 @@ public class AgentLevelData {
 		this.l2ApproveReason = agentActionDto.getApproveReason();
 		this.l2ApproveStatus = agentActionDto.getApproveStatus().name();
 		this.l2ApproveDateTime = new Timestamp(System.currentTimeMillis());
+		if (agentActionDto.getAgentDetail() != null)
+			this.l2AgentName = agentActionDto.getAgentDetail().getAgentName();
 	}
 
 }

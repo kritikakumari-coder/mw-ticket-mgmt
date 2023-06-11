@@ -92,4 +92,9 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 		}
 	}
 
+	@Override
+	public String getAgentModule() {
+		return "change_account_status";
+	}
+
 }
