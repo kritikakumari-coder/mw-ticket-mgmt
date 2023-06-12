@@ -66,6 +66,6 @@ public class SearchUserTicketDTO {
 	private List<Long> ticketCategoryIds;
 	@Schema(description = "This is access right names field")
 	private List<String> accessRightNames;
-	
+	@Schema(description = "This is mobile number to search ticket")
 	private String mobile;
 }

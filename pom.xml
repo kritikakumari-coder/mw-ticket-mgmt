@@ -98,7 +98,6 @@
 			<groupId>io.grpc</groupId>
 			<artifactId>grpc-protobuf</artifactId>
 		</dependency>
-
 		<dependency>
 			<groupId>com.google.protobuf</groupId>
 			<artifactId>protobuf-java-util</artifactId>
@@ -120,10 +119,6 @@
 			<artifactId>grpc-testing</artifactId>
 			<scope>test</scope>
 		</dependency>
-
-
-
-		<!-- https://mvnrepository.com/artifact/io.grpc/grpc-stub -->
 		<dependency>
 			<groupId>io.grpc</groupId>
 			<artifactId>grpc-stub</artifactId>
