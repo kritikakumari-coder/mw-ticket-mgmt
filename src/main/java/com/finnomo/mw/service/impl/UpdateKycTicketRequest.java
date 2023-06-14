@@ -7,8 +7,11 @@ import java.util.Map;
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.CustomerKyc;
 import com.finnomo.mw.core.model.CustomerKyc.KycStatus;
@@ -19,9 +22,13 @@ import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.IdDetail;
 import com.finnomo.mw.dto.IdDetail.ResidentIdType;
+import com.finnomo.mw.dto.QueueDTO;
+import com.finnomo.mw.dto.QueueDTO.NotificationChannels;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.ResubmitKycDto;
+import com.finnomo.mw.enums.ClickAction;
+import com.finnomo.mw.enums.NotificationType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.Utility;
@@ -41,6 +48,11 @@ public class UpdateKycTicketRequest implements TicketRequest {
 
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
+
+	@Autowired
+	private Producer producer;
+	@Value("${brand.name}")
+	private String brandName;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -66,11 +78,11 @@ public class UpdateKycTicketRequest implements TicketRequest {
 
 			IdDetail idDetail = resubmitKycDto.getIdDetail();
 			profileUpdates(profileUpdates, idDetail);
-			
+
 			log.info("updating customerProfile");
 			customerProfile = customerProfileRepository.update(customerProfile, profileUpdates);
 			log.info("updated customerProfile");
-			
+
 			Date expiry = null;
 			if (idDetail.getIdExpiry() != null)
 				expiry = new Date(idDetail.getIdExpiry());
@@ -93,9 +105,17 @@ public class UpdateKycTicketRequest implements TicketRequest {
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 
 			log.info("approvedStatus is Failure");
+			kycUpdates.put(CustomerKycRepository.IS_ENABLED, false);
 			kycUpdates.put(CustomerKycRepository.KYC_STATUS, KycStatus.FAILURE);
-
+			Map<String, Object> map = new HashMap<>();
+			map.put(ApplicationConstants.REJECTION_REASON, agentActionDto.getApproveReason());
+			map.put(EngagementConstants.BRAND_NAME, brandName);
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
+			QueueDTO queueDTO = QueueDTO.builder().customerId(customerId).lang(customerProfile.getAppLanguage())
+					.notificationChannel(NotificationChannels.INAPP).actionType(ClickAction.KYC_REJECTED.name())
+					.notificationType(NotificationType.INAPP.toString()).additionalFields(map).build();
+			producer.sendMsgToTopic(queueDTO);
+
 		} else {
 			log.info("approvedStatus is neither Success not Failure");
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
