@@ -27,7 +27,7 @@ import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.factory.AgentTypeFactory;
 import com.finnomo.mw.factory.TicketRequestFactory;
-import com.finnomo.mw.mw.model.AgentAccessRights;
+import com.finnomo.mw.model.AgentAccessRights;
 import com.finnomo.mw.mw.repo.AgentAccessRightsRepository;
 import com.finnomo.mw.service.AgentType;
 import com.finnomo.mw.service.CoreTicketService;

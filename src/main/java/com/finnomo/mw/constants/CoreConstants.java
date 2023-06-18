@@ -9,6 +9,7 @@ public class CoreConstants {
 
 	public static final String TICKET_ID = "/view/{ticketId}";
 	public static final String UPDATE = "/update";
+	public static final String CATEGORY = "Category";
 
 	public static final String AGENT_LEVEL_DATA = "/agent-level-data/";
 	public static final String CUSTOMER_KYC = "/customer/kyc/";

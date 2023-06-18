@@ -12,14 +12,17 @@ import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.CustomerKyc;
 import com.finnomo.mw.core.model.CustomerKyc.KycStatus;
+import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.OrgSubKYC;
 import com.finnomo.mw.core.repo.CustomerKycRepository;
+import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.core.repo.OrgSubKycRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.MerchantCoreMasterData;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
+import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.ValidatorUtility;
@@ -43,13 +46,23 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
 
+	@Autowired
+	private EventLockService eventLockService;
+
+	@Autowired
+	private CustomerProfileRepository customerProfileRepository;
+
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		Long customerId = getCustomerId(agentActionDto);
 		CustomerKyc customerKyc = customerKycRepository
 				.findFirstByCustomerIdAndIsEnabledOrderByCreationDateTimeDesc(customerId, Boolean.TRUE);
-		ValidatorUtility.isNotNull(customerKyc, ResponseCodeConstants.INVALID_REQUEST_CODE);
+		ValidatorUtility.isNotNull(customerKyc, ResponseCodeConstants.NO_DATA_FOUND_CODE);
 		log.info("Kyc validated");
+
+		CustomerProfile customerProfile = customerProfileRepository.findByCustomerId(customerId);
+		ValidatorUtility.isNotNull(customerProfile, ResponseCodeConstants.NO_DATA_FOUND_CODE);
+
 		if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())
 				&& CollectionUtils.isEmpty(agentActionDto.getFailedOrgSubTypes())) {
 			log.info("not mentioned the failed orgSubTypes for ticketId: {}, since rejected",
@@ -77,6 +90,8 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 					sub.setIsActive(Boolean.TRUE);
 				}
 			});
+
+			eventLockService.lockByEvent(customerId, customerProfile.getMobile(), LockEventType.KYC_REJECTED);
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
 		} else {
 			log.info("approvedStatus is neither Success not Failure");

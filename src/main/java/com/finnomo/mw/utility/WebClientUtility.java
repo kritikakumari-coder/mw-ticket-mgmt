@@ -11,6 +11,7 @@ import java.util.Map.Entry;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -20,10 +21,12 @@ import org.springframework.web.util.UriBuilder;
 
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
+import com.finnomo.mw.dto.ViewTicketCategoryDto;
 import com.finnomo.mw.exception.WebClientException;
 import com.netflix.hystrix.contrib.javanica.annotation.HystrixCommand;
 
@@ -74,6 +77,14 @@ public class WebClientUtility {
 		URI uri = new DefaultUriBuilderFactory(ticketingSystemUrl).builder().path(url).build(ticketId);
 		return webClientBuilder.build().get().uri(uri).retrieve().toEntity(Object.class).block();
 
+	}
+
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	public ResponseEntity<Object> getAllTicketCategoryInfo(ViewTicketCategoryDto viewTicketCategoryDto) {
+
+		URI uri = new DefaultUriBuilderFactory(ticketingSystemUrl.concat(CoreConstants.CATEGORY)).builder().build();
+		return webClientBuilder.build().method(HttpMethod.GET).uri(uri).bodyValue(viewTicketCategoryDto).retrieve()
+				.toEntity(Object.class).block();
 	}
 
 	@HystrixCommand(fallbackMethod = "coreServiceFallback")
@@ -261,7 +272,12 @@ public class WebClientUtility {
 		throw new WebClientException("CORE response is not in List");
 	}
 
-	public ResponseEntity<Object> coreServiceFallback(String url, SearchUserTicketDTO data, Map<String, String> urlParams) {
+	public ResponseEntity<Object> coreServiceFallback(String url, SearchUserTicketDTO data,
+			Map<String, String> urlParams) {
+		return null;
+	}
+
+	public ResponseEntity<Object> coreServiceFallback(ViewTicketCategoryDto viewTicketCategoryDto) {
 		return null;
 	}
 

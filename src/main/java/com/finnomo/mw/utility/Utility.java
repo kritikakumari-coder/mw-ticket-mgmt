@@ -6,6 +6,8 @@ import java.util.Optional;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.lang3.StringUtils;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.enums.Channel;
@@ -60,9 +62,27 @@ public class Utility {
 		}
 		return null;
 	}
-	
+
 	public static String valueOf(Object o) {
 		return o == null ? null : String.valueOf(o);
 	}
-	
+
+	public static String getLanguage(HttpServletRequest request) {
+		return request.getHeader(ApplicationConstants.APP_LANG);
+	}
+
+	public static String getFullLanguage(HttpServletRequest request) {
+		String language = getLanguage(request);
+		if (StringUtils.isBlank(language))
+			return ApplicationConstants.ENGLISH;
+		switch (language) {
+		case "hi":
+			return ApplicationConstants.HINDI;
+		case "ar":
+			return ApplicationConstants.ARABIC;
+		default:
+			return ApplicationConstants.ENGLISH;
+		}
+	}
+
 }
