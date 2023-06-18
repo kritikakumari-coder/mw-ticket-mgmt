@@ -9,6 +9,7 @@ import com.finnomo.mw.service.impl.ClaimAccountServiceRequest;
 import com.finnomo.mw.service.impl.DelinkAccountServiceRequest;
 import com.finnomo.mw.service.impl.DeregisterTicketRequest;
 import com.finnomo.mw.service.impl.MerchantUpgradeTicketRequest;
+import com.finnomo.mw.service.impl.OrgKycTicketRequest;
 import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.RegistrationTicketRequest;
 import com.finnomo.mw.service.impl.ResubmitKycTicketRequest;
@@ -51,6 +52,8 @@ public class TicketRequestFactory {
 	private ClaimAccountServiceRequest claimAccountServiceRequest;
 	@Autowired
 	private DelinkAccountServiceRequest delinkAccountServiceRequest;
+	@Autowired
+	private OrgKycTicketRequest orgKycTicketRequest;
 
 	@Autowired
 	private MerchantUpgradeTicketRequest merchantUpgradeTicketRequest;
@@ -94,6 +97,9 @@ public class TicketRequestFactory {
 			break;
 		case QUESTION_ANSWER:
 			ticketRequest = delinkAccountServiceRequest;
+			break;
+		case ORG_KYC: 
+			ticketRequest= orgKycTicketRequest;
 			break;
 		default:
 			break;
