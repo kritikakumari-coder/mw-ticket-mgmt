@@ -46,14 +46,9 @@ public class NoMcAgentType extends AgentType {
 	@Override
 	public void setUpdateTicketFields(HttpServletRequest request, AgentActionDto agentActionDto,
 			Ticket updateTicketRequest) {
-		if(agentActionDto.getAgentLevelData().getL1ApproveStatus()==null
-				|| ApprovalStatus.PENDING.name().equals(agentActionDto.getAgentLevelData().getL1ApproveStatus()))
-			updateTicketRequest.setL1Status(agentActionDto.getApproveStatus().name());
-		if (isRequestCompleted(request, agentActionDto)) {
-			updateTicketRequest.setL2Status(agentActionDto.getApproveStatus().name());
-			updateTicketRequest.setTicketStatus(agentActionDto.getApproveStatus().name());
-		}
-
+		updateTicketRequest.setL1Status(agentActionDto.getAgentLevelData().getL1ApproveStatus());
+		updateTicketRequest.setL2Status(agentActionDto.getApproveStatus().name());
+		updateTicketRequest.setTicketStatus(agentActionDto.getApproveStatus().name());
 	}
 
 }
