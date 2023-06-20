@@ -1,5 +1,8 @@
 package com.finnomo.mw.utility;
 
+import org.apache.commons.lang3.StringUtils;
+
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.exception.ValidationException;
 
 import lombok.extern.slf4j.Slf4j;
@@ -30,6 +33,21 @@ public class ValidatorUtility {
 
 	public static void isNotNull(Object object, int statusCode) {
 		isNotNull(object, statusCode, null);
+	}
+
+	public static void isNotBlank(String value, int statusCode, Object[] args) {
+		if (StringUtils.isBlank(value)) {
+			log.info("value is blank: {}");
+			throw new ValidationException(statusCode, args);
+		}
+	}
+
+	public static void isNotBlank(String value, int statusCode) {
+		isNotBlank(value, statusCode, null);
+	}
+
+	public static boolean isPendingStatus(String status) {
+		return StringUtils.isBlank(status) || status.toUpperCase().contains(ApplicationConstants.PENDING_STATUS);
 	}
 
 }

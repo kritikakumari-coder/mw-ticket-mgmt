@@ -1,14 +1,17 @@
 package com.finnomo.mw.core.model;
 
 import java.util.Date;
+import java.util.List;
 
 import com.finnomo.mw.dto.UserTicketRemarks;
 
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 
 @Getter
 @Setter
+@ToString
 public class Ticket {
 
 	private Long ticketId;
@@ -52,6 +55,7 @@ public class Ticket {
 	private String orgCode;
 	private String orgType;
 	private UserTicketRemarks userTicketRemarks;
+	private List<String> imageIds;
 
 	public Ticket(Long ticketId, String techUserId) {
 		this.ticketId = ticketId;

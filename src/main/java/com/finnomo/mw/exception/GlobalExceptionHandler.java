@@ -24,7 +24,7 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(value = ValidationException.class)
 	public ResponseEntity<ResponseDTO> handleValidationException(ValidationException e) {
-		log.info("Onboard Exception: {}", e.getCode());
+		log.info("Validation Exception: {}", e.getCode());
 		ResponseDTO responseDTO = responseDTOBuilder.build(e.getCode(), e.getData(), e.getArgs());
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}

@@ -1,40 +1,49 @@
 package com.finnomo.mw.controller;
 
-import static com.finnomo.mw.constants.APIConstants.API_VERSIONING;
+import static com.finnomo.mw.constants.APIConstants.CATEGORIES;
 import static com.finnomo.mw.constants.APIConstants.SEARCH_TICKET;
 import static com.finnomo.mw.constants.APIConstants.SERVICE;
 import static com.finnomo.mw.constants.APIConstants.TICKET;
 import static com.finnomo.mw.constants.APIConstants.VIEW;
-import static com.finnomo.mw.constants.APIConstants.VIEW_ALL_CIST;
+import static com.finnomo.mw.constants.ResponseCodeConstants.INVALID_REQUEST_CODE;
 
 import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.constants.CoreConstants;
+import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.dto.ViewTicketCategoryDto;
 import com.finnomo.mw.utility.Utility;
+import com.finnomo.mw.utility.ValidatorUtility;
 import com.finnomo.mw.utility.WebClientUtility;
 
 import io.swagger.v3.oas.annotations.Operation;
+import lombok.extern.slf4j.Slf4j;
 
 @RestController
+@RequestMapping(SERVICE + TICKET)
+@Slf4j
 public class TicketController {
 
 	@Autowired
 	private WebClientUtility webClientUtility;
 
-	@PostMapping(value = SERVICE + TICKET + SEARCH_TICKET)
+	@PostMapping(value = SEARCH_TICKET)
 	@Operation(summary = "This API is used to search Tickets from the system with a Search Ticket Filter")
 	public ResponseEntity<Object> searchUserTicket(@RequestBody SearchUserTicketDTO searchUserTicketEntity,
 			@RequestParam Map<String, String> urlParams) {
@@ -42,20 +51,48 @@ public class TicketController {
 		return webClientUtility.searchTicket(url, searchUserTicketEntity, urlParams);
 	}
 
-	@GetMapping(value = SERVICE + TICKET + VIEW)
+	@GetMapping(value = VIEW)
 	@Operation(summary = "This API is used to search a single Ticket from the system based on the ticket Id")
 	public ResponseEntity<Object> viewTicket(@PathVariable("ticketId") Long ticketId) {
 		String url = VIEW;
 		return webClientUtility.viewTicket(url, ticketId);
 	}
 
-	@GetMapping(value = API_VERSIONING + VIEW_ALL_CIST)
+	@PostMapping(value = CATEGORIES)
 	@Operation(summary = "This API is used to view all categories")
-	public ResponseEntity<Object> viewTicket(HttpServletRequest request) {
+	public ResponseEntity<Object> viewTicketCategories(HttpServletRequest request,
+			@RequestBody ViewTicketCategoryDto viewTicketCategoryDto) {
 		String language = Utility.getFullLanguage(request);
-		ViewTicketCategoryDto viewTicketCategoryDto = ViewTicketCategoryDto.builder().language(language)
-				.categoryType(ApplicationConstants.CUSTOMER).build();
+		viewTicketCategoryDto.setLanguage(language);
+		log.info("viewTicketCategories: {}", viewTicketCategoryDto);
 
 		return webClientUtility.getAllTicketCategoryInfo(viewTicketCategoryDto);
 	}
+
+	@PostMapping(APIConstants.GENERATION)
+	@Operation(summary = "This API is used to save a Ticket")
+	public ResponseEntity<Object> saveTicket(HttpServletRequest request, @RequestBody Ticket ticket) {
+
+		ValidatorUtility.isNotBlank(ticket.getComment(), INVALID_REQUEST_CODE);
+		ValidatorUtility.isNotBlank(ticket.getNationality(), INVALID_REQUEST_CODE);
+		ValidatorUtility.isNotBlank(ticket.getRequestDescription(), INVALID_REQUEST_CODE);
+		ValidatorUtility.isNotBlank(ticket.getRequestSubject(), INVALID_REQUEST_CODE);
+		ValidatorUtility.isNotBlank(ticket.getTicketCategory(), INVALID_REQUEST_CODE);
+		ValidatorUtility.isNotNull(ticket.getTicketCategoryId(), INVALID_REQUEST_CODE);
+
+		Long customerId = Utility.getCustomerId(request);
+		ValidatorUtility.isNotNull(customerId, INVALID_REQUEST_CODE);
+		ticket.setCustomerId(String.valueOf(customerId));
+
+		ticket.setCategoryType(
+				StringUtils.defaultIfBlank(ticket.getCategoryType(), Utility.getUserType(request).name()));
+		ticket.setRequesterUserType(ApplicationConstants.CUST);
+		ticket.setLanguage(Utility.getFullLanguage(request));
+		ticket.setModuleName(ApplicationConstants.FAQ);
+
+		log.info("ticket: {}", ticket);
+
+		return webClientUtility.saveTicketDetails(CoreConstants.SAVE_TICKET, ticket);
+	}
+
 }

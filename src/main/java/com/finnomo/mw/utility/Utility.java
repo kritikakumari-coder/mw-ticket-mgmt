@@ -10,6 +10,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.core.model.CustomerProfile.UserType;
 import com.finnomo.mw.enums.Channel;
 
 import lombok.extern.slf4j.Slf4j;
@@ -76,13 +77,36 @@ public class Utility {
 		if (StringUtils.isBlank(language))
 			return ApplicationConstants.ENGLISH;
 		switch (language) {
-		case "hi":
+		case ApplicationConstants.HI:
 			return ApplicationConstants.HINDI;
-		case "ar":
+		case ApplicationConstants.AR:
 			return ApplicationConstants.ARABIC;
 		default:
 			return ApplicationConstants.ENGLISH;
 		}
+	}
+
+	public static Long getCustomerId(HttpServletRequest request) {
+
+		if (request.getAttribute(ApplicationConstants.CUSTOMER_ID) == null) {
+			String customerId = request.getHeader(ApplicationConstants.CUSTOMER_ID);
+			if (customerId != null)
+				return Long.valueOf(customerId);
+			return null;
+		}
+
+		return (Long) request.getAttribute(ApplicationConstants.CUSTOMER_ID);
+	}
+
+	public static UserType getUserType(HttpServletRequest request) {
+		try {
+			String userType = request.getHeader(ApplicationConstants.USER_TYPE);
+			if (userType != null && !userType.isEmpty())
+				return UserType.valueOf(userType);
+		} catch (Exception e) {
+			log.info("Errors while processing getUserType : {}", e.getMessage());
+		}
+		return null;
 	}
 
 }

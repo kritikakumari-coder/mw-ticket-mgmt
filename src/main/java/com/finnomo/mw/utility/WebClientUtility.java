@@ -119,7 +119,20 @@ public class WebClientUtility {
 			return getAnInstance(map, elementClass);
 
 		} catch (Exception e) {
-			log.info("Exception caught in saveCore(), exception: {}", e.getMessage());
+			log.info("Exception caught in updateTicketDetails(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	public ResponseEntity<Object> saveTicketDetails(String url, Ticket ticket) {
+		try {
+			URI uri = buildCoreUrl(ticketingSystemUrl, url, null);
+
+			return webClientBuilder.build().post().uri(uri).bodyValue(ticket).retrieve().toEntity(Object.class).block();
+
+		} catch (Exception e) {
+			log.info("Exception caught in saveTicketDetails(), exception: {}", e.getMessage());
 			throw new WebClientException(e.getMessage());
 		}
 	}
@@ -282,6 +295,10 @@ public class WebClientUtility {
 	}
 
 	public ResponseEntity<Object> coreServiceFallback(String url, Long ticketId) {
+		return null;
+	}
+
+	public ResponseEntity<Object> coreServiceFallback(String url, Ticket ticket) {
 		return null;
 	}
 

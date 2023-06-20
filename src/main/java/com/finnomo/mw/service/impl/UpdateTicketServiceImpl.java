@@ -6,6 +6,7 @@ import java.util.List;
 import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.EnumUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -87,6 +88,11 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 		log.info("ticket is valid");
 		agentActionDto.setTicket(ticket);
 
+		if (isFaqTicket(ticket)) {
+			log.info("Faq Ticket found, So simply updating by adding a comment");
+			return updateFaqsTicket(agentActionDto);
+		}
+
 		log.info("ticketId: {}, Ticket Category: {} ", agentActionDto.getTicketId(), ticket.getTicketCategory());
 		BORequestType requestType = EnumUtils.getEnum(BORequestType.class, ticket.getTicketCategory());
 		TicketRequest ticketRequest = ticketRequestFactory.getInstance(requestType);
@@ -141,6 +147,28 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 		return responseDTO;
 	}
 
+	private boolean isFaqTicket(Ticket ticket) {
+		return StringUtils.isNotBlank(ticket.getModuleName())
+				&& ApplicationConstants.FAQ.equalsIgnoreCase(ticket.getModuleName());
+	}
+
+	private ResponseDTO updateFaqsTicket(AgentActionDto agentActionDto) {
+		log.info("updating FAQ ticket");
+		Ticket ticket = agentActionDto.getTicket();
+		Ticket updateTicketRequest = new Ticket(ticket.getTicketId(), ticket.getTechUserId());
+		if (ValidatorUtility.isPendingStatus(updateTicketRequest.getL1Status()))
+			updateTicketRequest.setL1Status(agentActionDto.getApproveStatus().name());
+		if (ValidatorUtility.isPendingStatus(updateTicketRequest.getL1Status()))
+			updateTicketRequest.setL2Status(agentActionDto.getApproveStatus().name());
+
+		updateTicketRequest.setTicketStatus(agentActionDto.getApproveStatus().name());
+		updateTicketRequest.setComment(agentActionDto.getApproveComment());
+
+		coreTicketService.updateTicket(updateTicketRequest);
+		log.info("updated FAQ ticket");
+		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
+	}
+
 	@Override
 	public ResponseDTO updateBulkTicket(HttpServletRequest request, BulkAgentActionDto bulkAgentActionDto) {
 		String agentId = Utility.getAgentId(request);
@@ -177,5 +205,4 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 		}
 		return responseDTOBuilder.build(ResponseCodeConstants.BULK_TICKET_UPDATE_FAILURE, failedTickets);
 	}
-
 }

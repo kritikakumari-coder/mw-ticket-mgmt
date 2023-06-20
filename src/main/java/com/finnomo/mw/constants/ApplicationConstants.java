@@ -30,4 +30,11 @@ public class ApplicationConstants {
 	public static final String CUSTOMER = "CUSTOMER";
 	public static final String GRPC_RESPONSE_STATUS = "Received status from grpc as : {}";
 
+	public static final String EN = "en";
+	public static final String HI = "hi";
+	public static final String AR = "ar";
+	public static final String CUST = "CUST";
+	public static final String USER_TYPE = "userType";
+	public static final String FAQ = "FAQ";
+
 }
