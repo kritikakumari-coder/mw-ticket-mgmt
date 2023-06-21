@@ -4,6 +4,8 @@ import java.io.Serializable;
 import java.sql.Timestamp;
 import java.util.Date;
 
+import com.finnomo.mw.core.model.CustomerProfile.UserType;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -42,4 +44,5 @@ public class CustomerKyc implements Serializable {
 	private String residentId;
 	private Date ridExpiryDate;
 	private boolean isDeleted;
+	private UserType userType;
 }
