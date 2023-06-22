@@ -111,6 +111,7 @@ public class UpdateKycTicketRequest implements TicketRequest {
 			map.put(ApplicationConstants.REJECTION_REASON, agentActionDto.getApproveReason());
 			map.put(EngagementConstants.BRAND_NAME, brandName);
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
+			log.info("sending in-app notification to customer");
 			QueueDTO queueDTO = QueueDTO.builder().customerId(customerId).lang(customerProfile.getAppLanguage())
 					.notificationChannel(NotificationChannels.INAPP).actionType(ClickAction.KYC_REJECTED.name())
 					.notificationType(NotificationType.INAPP.toString()).additionalFields(map).build();
