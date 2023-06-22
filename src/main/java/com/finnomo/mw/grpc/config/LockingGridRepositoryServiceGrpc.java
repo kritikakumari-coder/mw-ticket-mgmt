@@ -232,6 +232,37 @@ public final class LockingGridRepositoryServiceGrpc {
     return getSaveMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<com.finnomo.mw.grpc.config.LockingGridService.LockingGridRequest,
+      com.finnomo.mw.grpc.config.LockingGridService.LockingGridResponse> getSaveAllMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "saveAll",
+      requestType = com.finnomo.mw.grpc.config.LockingGridService.LockingGridRequest.class,
+      responseType = com.finnomo.mw.grpc.config.LockingGridService.LockingGridResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.finnomo.mw.grpc.config.LockingGridService.LockingGridRequest,
+      com.finnomo.mw.grpc.config.LockingGridService.LockingGridResponse> getSaveAllMethod() {
+    io.grpc.MethodDescriptor<com.finnomo.mw.grpc.config.LockingGridService.LockingGridRequest, com.finnomo.mw.grpc.config.LockingGridService.LockingGridResponse> getSaveAllMethod;
+    if ((getSaveAllMethod = LockingGridRepositoryServiceGrpc.getSaveAllMethod) == null) {
+      synchronized (LockingGridRepositoryServiceGrpc.class) {
+        if ((getSaveAllMethod = LockingGridRepositoryServiceGrpc.getSaveAllMethod) == null) {
+          LockingGridRepositoryServiceGrpc.getSaveAllMethod = getSaveAllMethod =
+              io.grpc.MethodDescriptor.<com.finnomo.mw.grpc.config.LockingGridService.LockingGridRequest, com.finnomo.mw.grpc.config.LockingGridService.LockingGridResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "saveAll"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.finnomo.mw.grpc.config.LockingGridService.LockingGridRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.finnomo.mw.grpc.config.LockingGridService.LockingGridResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new LockingGridRepositoryServiceMethodDescriptorSupplier("saveAll"))
+              .build();
+        }
+      }
+    }
+    return getSaveAllMethod;
+  }
+
   /**
    * Creates a new async stub that supports all call types for the service
    */
@@ -328,6 +359,13 @@ public final class LockingGridRepositoryServiceGrpc {
         io.grpc.stub.StreamObserver<com.finnomo.mw.grpc.config.LockingGridService.LockingGridResponse> responseObserver) {
       io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getSaveMethod(), responseObserver);
     }
+
+    /**
+     */
+    default void saveAll(com.finnomo.mw.grpc.config.LockingGridService.LockingGridRequest request,
+        io.grpc.stub.StreamObserver<com.finnomo.mw.grpc.config.LockingGridService.LockingGridResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getSaveAllMethod(), responseObserver);
+    }
   }
 
   /**
@@ -412,6 +450,14 @@ public final class LockingGridRepositoryServiceGrpc {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getSaveMethod(), getCallOptions()), request, responseObserver);
     }
+
+    /**
+     */
+    public void saveAll(com.finnomo.mw.grpc.config.LockingGridService.LockingGridRequest request,
+        io.grpc.stub.StreamObserver<com.finnomo.mw.grpc.config.LockingGridService.LockingGridResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getSaveAllMethod(), getCallOptions()), request, responseObserver);
+    }
   }
 
   /**
@@ -477,6 +523,13 @@ public final class LockingGridRepositoryServiceGrpc {
     public com.finnomo.mw.grpc.config.LockingGridService.LockingGridResponse save(com.finnomo.mw.grpc.config.LockingGridService.LockingGridRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getSaveMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public com.finnomo.mw.grpc.config.LockingGridService.LockingGridResponse saveAll(com.finnomo.mw.grpc.config.LockingGridService.LockingGridRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getSaveAllMethod(), getCallOptions(), request);
     }
   }
 
@@ -551,6 +604,14 @@ public final class LockingGridRepositoryServiceGrpc {
       return io.grpc.stub.ClientCalls.futureUnaryCall(
           getChannel().newCall(getSaveMethod(), getCallOptions()), request);
     }
+
+    /**
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.finnomo.mw.grpc.config.LockingGridService.LockingGridResponse> saveAll(
+        com.finnomo.mw.grpc.config.LockingGridService.LockingGridRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getSaveAllMethod(), getCallOptions()), request);
+    }
   }
 
   private static final int METHODID_FIND_FIRST_BY_CUSTOMER_ID = 0;
@@ -560,6 +621,7 @@ public final class LockingGridRepositoryServiceGrpc {
   private static final int METHODID_SAVE_AND_FLUSH = 4;
   private static final int METHODID_DELETE_ALL = 5;
   private static final int METHODID_SAVE = 6;
+  private static final int METHODID_SAVE_ALL = 7;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -604,6 +666,10 @@ public final class LockingGridRepositoryServiceGrpc {
           break;
         case METHODID_SAVE:
           serviceImpl.save((com.finnomo.mw.grpc.config.LockingGridService.LockingGridRequest) request,
+              (io.grpc.stub.StreamObserver<com.finnomo.mw.grpc.config.LockingGridService.LockingGridResponse>) responseObserver);
+          break;
+        case METHODID_SAVE_ALL:
+          serviceImpl.saveAll((com.finnomo.mw.grpc.config.LockingGridService.LockingGridRequest) request,
               (io.grpc.stub.StreamObserver<com.finnomo.mw.grpc.config.LockingGridService.LockingGridResponse>) responseObserver);
           break;
         default:
@@ -673,6 +739,13 @@ public final class LockingGridRepositoryServiceGrpc {
               com.finnomo.mw.grpc.config.LockingGridService.LockingGridRequest,
               com.finnomo.mw.grpc.config.LockingGridService.LockingGridResponse>(
                 service, METHODID_SAVE)))
+        .addMethod(
+          getSaveAllMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              com.finnomo.mw.grpc.config.LockingGridService.LockingGridRequest,
+              com.finnomo.mw.grpc.config.LockingGridService.LockingGridResponse>(
+                service, METHODID_SAVE_ALL)))
         .build();
   }
 
@@ -728,6 +801,7 @@ public final class LockingGridRepositoryServiceGrpc {
               .addMethod(getSaveAndFlushMethod())
               .addMethod(getDeleteAllMethod())
               .addMethod(getSaveMethod())
+              .addMethod(getSaveAllMethod())
               .build();
         }
       }

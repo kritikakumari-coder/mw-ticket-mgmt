@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.grpc.config.LockingGridRepositoryServiceGrpc;
 import com.finnomo.mw.grpc.config.LockingGridRepositoryServiceGrpc.LockingGridRepositoryServiceBlockingStub;
 import com.finnomo.mw.grpc.config.LockingGridService.LockingGridRequest;
@@ -74,6 +75,33 @@ public class LockingGridRepository {
 		} catch (Exception e) {
 			log.error("Error occured while saving request response data");
 			return null;
+		}
+	}
+
+	public List<LockingGrid> findAllByCustomerIdAndLockEventType(Long customerId,
+			LockEventType lockEventFromUnockEvent) {
+		List<LockingGrid> response = new ArrayList<>();
+		try {
+			ObjectMapper mapper = new ObjectMapper();
+			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
+					.build();
+
+			LockingGridRepositoryServiceBlockingStub stub = LockingGridRepositoryServiceGrpc.newBlockingStub(channel);
+
+			LockingGridResponse grpcResponse = stub.findAllByCustomerIdOrderByCreationTimestampDesc(
+					LockingGridRequest.newBuilder().setCustomerId(customerId)
+							.setLockEventFromUnockEvent(lockEventFromUnockEvent.name()).build());
+
+			channel.shutdown();
+			log.info(ApplicationConstants.GRPC_RESPONSE_STATUS, grpcResponse.getStatus());
+			int resultSize = grpcResponse.getResponseDTOListCount();
+			for (int i = 0; i < resultSize; i++) {
+				response.add(mapper.readValue(grpcResponse.getResponseDTOList(i), LockingGrid.class));
+			}
+			return response;
+		} catch (Exception e) {
+			log.error("Error occured while fetching locking grid data for customer id : {}", customerId);
+			return response;
 		}
 	}
 

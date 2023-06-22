@@ -1,5 +1,7 @@
 package com.finnomo.mw.service.impl;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -40,6 +42,44 @@ public class EventLockService {
 		} catch (Exception e) {
 			log.error("customerId :: {},  insertGridLock Error:{}", customerId, e.getMessage());
 		}
+	}
+
+	public void unlockByEvent(Long customerId, String mobile, LockEventType unlockType) {
+		
+		try {
+		log.info("CustomerId:{}, Mobile:{}, unlockGrid started:{}", customerId, mobile, unlockType);
+
+		List<LockingGrid> lockGrid = findAllByCustomerIdAndLockEventType(customerId, LockEventType.getLockEventFromUnockEvent(unlockType));
+		log.info("CustomerId:{}, unlockGrid, lockGrid:{}", customerId, lockGrid);
+
+		archiveLockingEvent(customerId, lockGrid);
+		
+		log.info("CustomerId:{}, unlockGrid completed", customerId);
+		} catch (Exception e) {
+			log.error("CustomerId:{}, unlockGrid Error:{}", customerId, e);
+		}
+	}
+	
+	public List<LockingGrid> findAllByCustomerIdAndLockEventType(Long customerId,
+			LockEventType lockEventFromUnockEvent) {
+		return lockGridRepository.findAllByCustomerIdAndLockEventType(customerId, lockEventFromUnockEvent);
+	}
+	
+	public void archiveLockingEvent(Long customerId, List<LockingGrid> lockGrid) {
+
+		try {
+			log.info("CustomerId:{}, archiveLockingGrid Started", customerId);
+			
+			for(LockingGrid grid : lockGrid) {
+				grid.setDeleted(true);
+			}
+			
+//			lockGridRepository.saveAll(lockGrid);
+			log.info("CustomerId:{}, archiveLockingGrid Completed for LockGrid : {}", customerId, lockGrid);
+		} catch (Exception e) {
+			log.info("CustomerId:{}, archiveLockingGrid Error:{}", customerId, e);
+		}
+
 	}
 
 }
