@@ -57,6 +57,9 @@ public class RegistrationTicketRequest implements TicketRequest {
 			kycUpdates.put(CustomerKycRepository.KYC_STATUS, KycStatus.SUCCESS);
 			kycUpdates.put(CustomerKycRepository.IS_ENABLED, Boolean.TRUE);
 
+			eventLockService.unlockByEvent(customerId, customerProfile.getMobile(), LockEventType.KYC_APPROVED);
+			eventLockService.unlockByEvent(customerId, customerProfile.getMobile(), LockEventType.QID_EXTENDED);
+			
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
 
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {

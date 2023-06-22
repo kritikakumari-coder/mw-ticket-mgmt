@@ -52,7 +52,9 @@ public class EventLockService {
 		List<LockingGrid> lockGrid = findAllByCustomerIdAndLockEventType(customerId, LockEventType.getLockEventFromUnockEvent(unlockType));
 		log.info("CustomerId:{}, unlockGrid, lockGrid:{}", customerId, lockGrid);
 
-		archiveLockingEvent(customerId, lockGrid);
+		if (!(lockGrid.isEmpty() || lockGrid == null)) {
+			archiveLockingEvent(customerId, lockGrid);
+		}
 		
 		log.info("CustomerId:{}, unlockGrid completed", customerId);
 		} catch (Exception e) {
@@ -74,7 +76,7 @@ public class EventLockService {
 				grid.setDeleted(true);
 			}
 			
-//			lockGridRepository.saveAll(lockGrid);
+			lockGridRepository.saveAll(lockGrid);
 			log.info("CustomerId:{}, archiveLockingGrid Completed for LockGrid : {}", customerId, lockGrid);
 		} catch (Exception e) {
 			log.info("CustomerId:{}, archiveLockingGrid Error:{}", customerId, e);
