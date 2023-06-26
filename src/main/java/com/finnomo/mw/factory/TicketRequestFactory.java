@@ -3,7 +3,6 @@ package com.finnomo.mw.factory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.finnomo.mw.core.model.AgentLevelData.BORequestType;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.service.impl.ClaimAccountServiceRequest;
 import com.finnomo.mw.service.impl.DelinkAccountServiceRequest;
@@ -58,7 +57,7 @@ public class TicketRequestFactory {
 	@Autowired
 	private MerchantUpgradeTicketRequest merchantUpgradeTicketRequest;
 
-	public TicketRequest getInstance(BORequestType requestType) {
+	public TicketRequest getInstance(com.finnomo.mw.enums.BORequestType requestType) {
 		TicketRequest ticketRequest = null;
 		switch (requestType) {
 		case UPDATE_KYC:
@@ -77,13 +76,13 @@ public class TicketRequestFactory {
 		case DEREGISTRATION:
 			ticketRequest = deregisterTicketRequest;
 			break;
-		case UPDATE_ORG_DETAIL:
+		case ORGANIZATION_UPDATE:
 			ticketRequest = updateOrgDetailTicketRequest;
 			break;
-		case UPDATE_ORG_BANK_ACCOUNT:
+		case ORGANIZATION_BANK_ACCOUNT_UPDATE:
 			ticketRequest = updateOrgBankTicketRequest;
 			break;
-		case MERCHANT_FUNCTIONALITY:
+		case MERCHANT_FUNCTIONALITY_MODIFICATION:
 			ticketRequest = updateOrgFunctionalityTicketRequest;
 			break;
 		case MERCHANT_UPGRADE:
