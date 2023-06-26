@@ -16,5 +16,7 @@ public class MerchantFunctionalityDTO {
 	private Boolean organizationRegistration;
 
 	private Boolean customerRegistration;
+	
+	private Boolean digitalCapabilities;
 
 }
