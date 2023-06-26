@@ -79,6 +79,8 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 			customerKyc.setKycStatus(KycStatus.SUCCESS);
 			orgSubKYCs.forEach(s -> s.setSubKycStatus(KycStatus.SUCCESS));
 
+			eventLockService.unlockByEvent(customerId, customerProfile.getMobile(), LockEventType.KYC_APPROVED);
+			
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 			customerKyc.setKycStatus(KycStatus.FAILURE);
