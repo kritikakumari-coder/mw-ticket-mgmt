@@ -35,7 +35,6 @@ public class RolesAccessMapping {
 	private Boolean cashOut;
 	private Boolean organizationRegistration;
 	private Boolean customerRegistration;
-	private Boolean digitalCapabilities;
 	private Timestamp creationDateTime;
 	private Timestamp updatedDateTime;
 

@@ -55,6 +55,7 @@ public class UpdateOrgFunctionalityTicketRequest implements TicketRequest {
 
 		OrgUpdateFunctionalityDto orgUpdateFunctionalityDto = Utility
 				.getObjectFromTicketData(agentActionDto.getTicket().getTicketData(), OrgUpdateFunctionalityDto.class);
+		ValidatorUtility.isNotNull(orgUpdateFunctionalityDto, ResponseCodeConstants.NO_DATA_FOUND_CODE);
 
 		RolesAccessMapping rolesAccessMapping = rolesAccessMappingRepository
 				.findByOrganizationCodeAndIsActive(customerId, true);

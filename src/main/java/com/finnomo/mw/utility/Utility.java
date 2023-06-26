@@ -8,6 +8,7 @@ import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.StringUtils;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.core.model.CustomerProfile.UserType;
@@ -19,6 +20,10 @@ import lombok.extern.slf4j.Slf4j;
 public class Utility {
 
 	private static ObjectMapper objectMapper = new ObjectMapper();
+
+	static {
+		objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+	}
 
 	private Utility() {
 	}
@@ -46,7 +51,7 @@ public class Utility {
 
 	public static <T> T getObjectFromTicketData(String data, Class<T> elementClass) {
 		try {
-			log.info("ticketData : {} , className : {}",data,elementClass.getSimpleName());
+			log.info("ticketData : {} , className : {}", data, elementClass.getSimpleName());
 			byte[] decordedData = Base64.getDecoder().decode(data);
 			return objectMapper.readValue(decordedData, elementClass);
 		} catch (IOException e) {
@@ -57,7 +62,7 @@ public class Utility {
 
 	public static <T> T getTicketData(String data, Class<T> elementClass) {
 		try {
-			log.info("ticketData : {} , className : {}",data,elementClass.getSimpleName());
+			log.info("ticketData : {} , className : {}", data, elementClass.getSimpleName());
 			return objectMapper.readValue(data, elementClass);
 		} catch (IOException e) {
 			log.info("error while converting String to Object, reason: {}", e.getMessage());
