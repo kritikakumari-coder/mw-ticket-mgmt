@@ -8,7 +8,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.AgentActionDto;
@@ -16,11 +15,11 @@ import com.finnomo.mw.dto.ClaimAccountDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.TicketAttachment;
-import com.finnomo.mw.grpc.ClaimAccountServiceGrpc;
-import com.finnomo.mw.grpc.ClaimAccountServiceGrpc.ClaimAccountServiceBlockingStub;
-import com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse;
-import com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountRequest;
-import com.finnomo.mw.grpc.UpdateAccountService.MessageResponse;
+import com.finnomo.mw.grpc.config.ClaimAccountServiceGrpc;
+import com.finnomo.mw.grpc.config.ClaimAccountServiceGrpc.ClaimAccountServiceBlockingStub;
+import com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse;
+import com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountRequest;
+import com.finnomo.mw.grpc.config.UpdateAccountService.MessageResponse;
 import com.finnomo.mw.service.CoreTicketService;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.Utility;
@@ -46,7 +45,6 @@ public class ClaimAccountServiceRequest implements TicketRequest {
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		ClaimAccountDTO claimAccountDTO = null;
-		ObjectMapper mapper = new ObjectMapper();
 		try {
 			
 			log.info("Fetching ticket attachment for ticket id : {}",agentActionDto.getTicketId());

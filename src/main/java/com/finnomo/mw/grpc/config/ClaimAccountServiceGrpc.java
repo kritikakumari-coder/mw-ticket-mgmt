@@ -1,4 +1,4 @@
-package com.finnomo.mw.grpc;
+package com.finnomo.mw.grpc.config;
 
 import static io.grpc.MethodDescriptor.generateFullMethodName;
 
@@ -15,29 +15,29 @@ public final class ClaimAccountServiceGrpc {
   public static final String SERVICE_NAME = "com.finnomo.mw.grpc.ClaimAccountService";
 
   // Static method descriptors that strictly reflect the proto.
-  private static volatile io.grpc.MethodDescriptor<com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountRequest,
-      com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse> getPerformGrpcActionMethod;
+  private static volatile io.grpc.MethodDescriptor<com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountRequest,
+      com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse> getPerformGrpcActionMethod;
 
   @io.grpc.stub.annotations.RpcMethod(
       fullMethodName = SERVICE_NAME + '/' + "performGrpcAction",
-      requestType = com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountRequest.class,
-      responseType = com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse.class,
+      requestType = com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountRequest.class,
+      responseType = com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse.class,
       methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
-  public static io.grpc.MethodDescriptor<com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountRequest,
-      com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse> getPerformGrpcActionMethod() {
-    io.grpc.MethodDescriptor<com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountRequest, com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse> getPerformGrpcActionMethod;
+  public static io.grpc.MethodDescriptor<com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountRequest,
+      com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse> getPerformGrpcActionMethod() {
+    io.grpc.MethodDescriptor<com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountRequest, com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse> getPerformGrpcActionMethod;
     if ((getPerformGrpcActionMethod = ClaimAccountServiceGrpc.getPerformGrpcActionMethod) == null) {
       synchronized (ClaimAccountServiceGrpc.class) {
         if ((getPerformGrpcActionMethod = ClaimAccountServiceGrpc.getPerformGrpcActionMethod) == null) {
           ClaimAccountServiceGrpc.getPerformGrpcActionMethod = getPerformGrpcActionMethod =
-              io.grpc.MethodDescriptor.<com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountRequest, com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse>newBuilder()
+              io.grpc.MethodDescriptor.<com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountRequest, com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse>newBuilder()
               .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
               .setFullMethodName(generateFullMethodName(SERVICE_NAME, "performGrpcAction"))
               .setSampledToLocalTracing(true)
               .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
-                  com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountRequest.getDefaultInstance()))
+                  com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountRequest.getDefaultInstance()))
               .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
-                  com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse.getDefaultInstance()))
+                  com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse.getDefaultInstance()))
               .setSchemaDescriptor(new ClaimAccountServiceMethodDescriptorSupplier("performGrpcAction"))
               .build();
         }
@@ -96,8 +96,8 @@ public final class ClaimAccountServiceGrpc {
 
     /**
      */
-    default void performGrpcAction(com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountRequest request,
-        io.grpc.stub.StreamObserver<com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse> responseObserver) {
+    default void performGrpcAction(com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountRequest request,
+        io.grpc.stub.StreamObserver<com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse> responseObserver) {
       io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getPerformGrpcActionMethod(), responseObserver);
     }
   }
@@ -131,8 +131,8 @@ public final class ClaimAccountServiceGrpc {
 
     /**
      */
-    public void performGrpcAction(com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountRequest request,
-        io.grpc.stub.StreamObserver<com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse> responseObserver) {
+    public void performGrpcAction(com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountRequest request,
+        io.grpc.stub.StreamObserver<com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse> responseObserver) {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getPerformGrpcActionMethod(), getCallOptions()), request, responseObserver);
     }
@@ -156,7 +156,7 @@ public final class ClaimAccountServiceGrpc {
 
     /**
      */
-    public com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse performGrpcAction(com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountRequest request) {
+    public com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse performGrpcAction(com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getPerformGrpcActionMethod(), getCallOptions(), request);
     }
@@ -180,8 +180,8 @@ public final class ClaimAccountServiceGrpc {
 
     /**
      */
-    public com.google.common.util.concurrent.ListenableFuture<com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse> performGrpcAction(
-        com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountRequest request) {
+    public com.google.common.util.concurrent.ListenableFuture<com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse> performGrpcAction(
+        com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountRequest request) {
       return io.grpc.stub.ClientCalls.futureUnaryCall(
           getChannel().newCall(getPerformGrpcActionMethod(), getCallOptions()), request);
     }
@@ -207,8 +207,8 @@ public final class ClaimAccountServiceGrpc {
     public void invoke(Req request, io.grpc.stub.StreamObserver<Resp> responseObserver) {
       switch (methodId) {
         case METHODID_PERFORM_GRPC_ACTION:
-          serviceImpl.performGrpcAction((com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountRequest) request,
-              (io.grpc.stub.StreamObserver<com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse>) responseObserver);
+          serviceImpl.performGrpcAction((com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountRequest) request,
+              (io.grpc.stub.StreamObserver<com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse>) responseObserver);
           break;
         default:
           throw new AssertionError();
@@ -232,8 +232,8 @@ public final class ClaimAccountServiceGrpc {
           getPerformGrpcActionMethod(),
           io.grpc.stub.ServerCalls.asyncUnaryCall(
             new MethodHandlers<
-              com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountRequest,
-              com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse>(
+              com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountRequest,
+              com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse>(
                 service, METHODID_PERFORM_GRPC_ACTION)))
         .build();
   }
@@ -244,7 +244,7 @@ public final class ClaimAccountServiceGrpc {
 
     @java.lang.Override
     public com.google.protobuf.Descriptors.FileDescriptor getFileDescriptor() {
-      return com.finnomo.mw.grpc.ClaimAccountServiceOuterClass.getDescriptor();
+      return com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.getDescriptor();
     }
 
     @java.lang.Override
