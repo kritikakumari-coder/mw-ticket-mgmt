@@ -94,7 +94,14 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 		}
 
 		log.info("ticketId: {}, Ticket Category: {} ", agentActionDto.getTicketId(), ticket.getTicketCategory());
-		BORequestType requestType = EnumUtils.getEnum(BORequestType.class, ticket.getTicketCategory());
+		BORequestType requestType = null;
+		try {
+			requestType = EnumUtils.getEnum(BORequestType.class, ticket.getTicketCategory().toUpperCase());
+		} catch (Exception e) {
+			log.info("invalid Ticket Category: {}", ticket.getTicketCategory());
+			throw new ValidationException(ResponseCodeConstants.INVALID_TICKET_CATEGORY);
+		}
+
 		TicketRequest ticketRequest = ticketRequestFactory.getInstance(requestType);
 		ValidatorUtility.isNotNull(ticketRequest, ResponseCodeConstants.INVALID_TICKET_CATEGORY);
 
@@ -122,12 +129,10 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 		agentLevelData.setModule(requestType);
 		agentLevelData.setRecordId(String.valueOf(agentActionDto.getTicketId()));
 		agentLevelData.setCustomerId(ticketRequest.getCustomerId(agentActionDto));
-		agentLevelData = agentLevelDataRepository.save(agentLevelData);
 
 		agentActionDto.setAgentLevelData(agentLevelData);
 
 		Ticket updateTicketRequest = new Ticket(ticket.getTicketId(), ticket.getTechUserId());
-		updateTicketRequest.setAgentLevelDataId(String.valueOf(agentLevelData.getAgentLevelId()));
 
 		ResponseDTO responseDTO = null;
 		if (agentType.isRequestCompleted(request, agentActionDto)) {
@@ -141,6 +146,10 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
 		}
 		agentType.setUpdateTicketFields(request, agentActionDto, updateTicketRequest);
+		
+		agentLevelData = agentLevelDataRepository.save(agentLevelData);
+		updateTicketRequest.setAgentLevelDataId(String.valueOf(agentLevelData.getAgentLevelId()));
+		
 		log.info("fields updated");
 		coreTicketService.updateTicket(updateTicketRequest);
 
