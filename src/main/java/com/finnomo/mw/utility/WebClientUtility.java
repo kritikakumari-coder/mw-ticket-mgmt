@@ -3,17 +3,15 @@ package com.finnomo.mw.utility;
 import java.lang.reflect.InvocationTargetException;
 import java.net.URI;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -23,13 +21,13 @@ import org.springframework.web.util.UriBuilder;
 
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
-import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
+import com.finnomo.mw.dto.ViewTicketCategoryDto;
 import com.finnomo.mw.exception.WebClientException;
-import com.finnomo.mw.utility.SearchCriteria.SearchOperation;
 import com.netflix.hystrix.contrib.javanica.annotation.HystrixCommand;
 
 import lombok.extern.slf4j.Slf4j;
@@ -57,32 +55,11 @@ public class WebClientUtility {
 	public static final String SORT = "sort";
 	public static final String ASC = "asc";
 	public static final String DESC = "desc";
-	
-	public static final String MOBILE = "mobile";
-	public static final String IS_DELETED = "isDeleted";
-	
-	public static final String CUSTOMER_PROFILE = "/customer/profile/";
 
-	
 	@HystrixCommand(fallbackMethod = "coreServiceFallback")
 	public ResponseEntity<Object> searchTicket(String url, SearchUserTicketDTO data, Map<String, String> urlParams) {
 
-		URI uri = null;
-			if(!StringUtils.isEmpty(data.getMobile())){
-				List<SearchCriteria> criterias = Arrays
-						.asList(new SearchCriteria(MOBILE, data.getMobile(), SearchOperation.EQUAL),
-								new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
-
-				ResponseDTO responseDTO = getDataFromCoreWithCriteria(CUSTOMER_PROFILE, criterias,
-						null);
-				
-				if(responseDTO == null) {
-					log.error("No customer found with mobile : {}", data.getMobile());
-					return new ResponseEntity<>(HttpStatus.OK);
-				}
-				CustomerProfile profile = getFirstInstance(responseDTO, CustomerProfile.class);
-				data.setCustomerId(profile.getCustomerId());
-			}
+		URI uri;
 		if (urlParams != null && !urlParams.isEmpty()) {
 			uri = new DefaultUriBuilderFactory(ticketingSystemUrl).builder().path(url)
 					.queryParam("pageNo", urlParams.get("pageNo")).queryParam("pageSize", urlParams.get("pageSize"))
@@ -100,6 +77,14 @@ public class WebClientUtility {
 		URI uri = new DefaultUriBuilderFactory(ticketingSystemUrl).builder().path(url).build(ticketId);
 		return webClientBuilder.build().get().uri(uri).retrieve().toEntity(Object.class).block();
 
+	}
+
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	public ResponseEntity<Object> getAllTicketCategoryInfo(ViewTicketCategoryDto viewTicketCategoryDto) {
+
+		URI uri = new DefaultUriBuilderFactory(ticketingSystemUrl.concat(CoreConstants.CATEGORY)).builder().build();
+		return webClientBuilder.build().method(HttpMethod.GET).uri(uri).bodyValue(viewTicketCategoryDto).retrieve()
+				.toEntity(Object.class).block();
 	}
 
 	@HystrixCommand(fallbackMethod = "coreServiceFallback")
@@ -134,7 +119,20 @@ public class WebClientUtility {
 			return getAnInstance(map, elementClass);
 
 		} catch (Exception e) {
-			log.info("Exception caught in saveCore(), exception: {}", e.getMessage());
+			log.info("Exception caught in updateTicketDetails(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	public ResponseEntity<Object> saveTicketDetails(String url, Ticket ticket) {
+		try {
+			URI uri = buildCoreUrl(ticketingSystemUrl, url, null);
+
+			return webClientBuilder.build().post().uri(uri).bodyValue(ticket).retrieve().toEntity(Object.class).block();
+
+		} catch (Exception e) {
+			log.info("Exception caught in saveTicketDetails(), exception: {}", e.getMessage());
 			throw new WebClientException(e.getMessage());
 		}
 	}
@@ -287,11 +285,20 @@ public class WebClientUtility {
 		throw new WebClientException("CORE response is not in List");
 	}
 
-	public ResponseEntity<Object> coreServiceFallback(String url, SearchUserTicketDTO data, Map<String, String> urlParams) {
+	public ResponseEntity<Object> coreServiceFallback(String url, SearchUserTicketDTO data,
+			Map<String, String> urlParams) {
+		return null;
+	}
+
+	public ResponseEntity<Object> coreServiceFallback(ViewTicketCategoryDto viewTicketCategoryDto) {
 		return null;
 	}
 
 	public ResponseEntity<Object> coreServiceFallback(String url, Long ticketId) {
+		return null;
+	}
+
+	public ResponseEntity<Object> coreServiceFallback(String url, Ticket ticket) {
 		return null;
 	}
 
