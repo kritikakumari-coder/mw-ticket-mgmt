@@ -1,4 +1,4 @@
-package com.finnomo.mw.grpc;
+package com.finnomo.mw.grpc.config;
 
 import static io.grpc.MethodDescriptor.generateFullMethodName;
 
@@ -12,32 +12,32 @@ public final class UserAccountServiceGrpc {
 
   private UserAccountServiceGrpc() {}
 
-  public static final String SERVICE_NAME = "com.finnomo.mw.grpc.UserAccountService";
+  public static final String SERVICE_NAME = "com.finnomo.mw.grpc.config.UserAccountService";
 
   // Static method descriptors that strictly reflect the proto.
-  private static volatile io.grpc.MethodDescriptor<com.finnomo.mw.grpc.UpdateAccountService.UserAccountStatusUpdateRequest,
-      com.finnomo.mw.grpc.UpdateAccountService.MessageResponse> getPerformUserStatusUpdateActionMethod;
+  private static volatile io.grpc.MethodDescriptor<com.finnomo.mw.grpc.config.UpdateAccountService.UserAccountStatusUpdateRequest,
+      com.finnomo.mw.grpc.config.UpdateAccountService.MessageResponse> getPerformUserStatusUpdateActionMethod;
 
   @io.grpc.stub.annotations.RpcMethod(
       fullMethodName = SERVICE_NAME + '/' + "performUserStatusUpdateAction",
-      requestType = com.finnomo.mw.grpc.UpdateAccountService.UserAccountStatusUpdateRequest.class,
-      responseType = com.finnomo.mw.grpc.UpdateAccountService.MessageResponse.class,
+      requestType = com.finnomo.mw.grpc.config.UpdateAccountService.UserAccountStatusUpdateRequest.class,
+      responseType = com.finnomo.mw.grpc.config.UpdateAccountService.MessageResponse.class,
       methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
-  public static io.grpc.MethodDescriptor<com.finnomo.mw.grpc.UpdateAccountService.UserAccountStatusUpdateRequest,
-      com.finnomo.mw.grpc.UpdateAccountService.MessageResponse> getPerformUserStatusUpdateActionMethod() {
-    io.grpc.MethodDescriptor<com.finnomo.mw.grpc.UpdateAccountService.UserAccountStatusUpdateRequest, com.finnomo.mw.grpc.UpdateAccountService.MessageResponse> getPerformUserStatusUpdateActionMethod;
+  public static io.grpc.MethodDescriptor<com.finnomo.mw.grpc.config.UpdateAccountService.UserAccountStatusUpdateRequest,
+      com.finnomo.mw.grpc.config.UpdateAccountService.MessageResponse> getPerformUserStatusUpdateActionMethod() {
+    io.grpc.MethodDescriptor<com.finnomo.mw.grpc.config.UpdateAccountService.UserAccountStatusUpdateRequest, com.finnomo.mw.grpc.config.UpdateAccountService.MessageResponse> getPerformUserStatusUpdateActionMethod;
     if ((getPerformUserStatusUpdateActionMethod = UserAccountServiceGrpc.getPerformUserStatusUpdateActionMethod) == null) {
       synchronized (UserAccountServiceGrpc.class) {
         if ((getPerformUserStatusUpdateActionMethod = UserAccountServiceGrpc.getPerformUserStatusUpdateActionMethod) == null) {
           UserAccountServiceGrpc.getPerformUserStatusUpdateActionMethod = getPerformUserStatusUpdateActionMethod =
-              io.grpc.MethodDescriptor.<com.finnomo.mw.grpc.UpdateAccountService.UserAccountStatusUpdateRequest, com.finnomo.mw.grpc.UpdateAccountService.MessageResponse>newBuilder()
+              io.grpc.MethodDescriptor.<com.finnomo.mw.grpc.config.UpdateAccountService.UserAccountStatusUpdateRequest, com.finnomo.mw.grpc.config.UpdateAccountService.MessageResponse>newBuilder()
               .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
               .setFullMethodName(generateFullMethodName(SERVICE_NAME, "performUserStatusUpdateAction"))
               .setSampledToLocalTracing(true)
               .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
-                  com.finnomo.mw.grpc.UpdateAccountService.UserAccountStatusUpdateRequest.getDefaultInstance()))
+                  com.finnomo.mw.grpc.config.UpdateAccountService.UserAccountStatusUpdateRequest.getDefaultInstance()))
               .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
-                  com.finnomo.mw.grpc.UpdateAccountService.MessageResponse.getDefaultInstance()))
+                  com.finnomo.mw.grpc.config.UpdateAccountService.MessageResponse.getDefaultInstance()))
               .setSchemaDescriptor(new UserAccountServiceMethodDescriptorSupplier("performUserStatusUpdateAction"))
               .build();
         }
@@ -96,8 +96,8 @@ public final class UserAccountServiceGrpc {
 
     /**
      */
-    default void performUserStatusUpdateAction(com.finnomo.mw.grpc.UpdateAccountService.UserAccountStatusUpdateRequest request,
-        io.grpc.stub.StreamObserver<com.finnomo.mw.grpc.UpdateAccountService.MessageResponse> responseObserver) {
+    default void performUserStatusUpdateAction(com.finnomo.mw.grpc.config.UpdateAccountService.UserAccountStatusUpdateRequest request,
+        io.grpc.stub.StreamObserver<com.finnomo.mw.grpc.config.UpdateAccountService.MessageResponse> responseObserver) {
       io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getPerformUserStatusUpdateActionMethod(), responseObserver);
     }
   }
@@ -131,8 +131,8 @@ public final class UserAccountServiceGrpc {
 
     /**
      */
-    public void performUserStatusUpdateAction(com.finnomo.mw.grpc.UpdateAccountService.UserAccountStatusUpdateRequest request,
-        io.grpc.stub.StreamObserver<com.finnomo.mw.grpc.UpdateAccountService.MessageResponse> responseObserver) {
+    public void performUserStatusUpdateAction(com.finnomo.mw.grpc.config.UpdateAccountService.UserAccountStatusUpdateRequest request,
+        io.grpc.stub.StreamObserver<com.finnomo.mw.grpc.config.UpdateAccountService.MessageResponse> responseObserver) {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getPerformUserStatusUpdateActionMethod(), getCallOptions()), request, responseObserver);
     }
@@ -156,7 +156,7 @@ public final class UserAccountServiceGrpc {
 
     /**
      */
-    public com.finnomo.mw.grpc.UpdateAccountService.MessageResponse performUserStatusUpdateAction(com.finnomo.mw.grpc.UpdateAccountService.UserAccountStatusUpdateRequest request) {
+    public com.finnomo.mw.grpc.config.UpdateAccountService.MessageResponse performUserStatusUpdateAction(com.finnomo.mw.grpc.config.UpdateAccountService.UserAccountStatusUpdateRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getPerformUserStatusUpdateActionMethod(), getCallOptions(), request);
     }
@@ -180,8 +180,8 @@ public final class UserAccountServiceGrpc {
 
     /**
      */
-    public com.google.common.util.concurrent.ListenableFuture<com.finnomo.mw.grpc.UpdateAccountService.MessageResponse> performUserStatusUpdateAction(
-        com.finnomo.mw.grpc.UpdateAccountService.UserAccountStatusUpdateRequest request) {
+    public com.google.common.util.concurrent.ListenableFuture<com.finnomo.mw.grpc.config.UpdateAccountService.MessageResponse> performUserStatusUpdateAction(
+        com.finnomo.mw.grpc.config.UpdateAccountService.UserAccountStatusUpdateRequest request) {
       return io.grpc.stub.ClientCalls.futureUnaryCall(
           getChannel().newCall(getPerformUserStatusUpdateActionMethod(), getCallOptions()), request);
     }
@@ -207,8 +207,8 @@ public final class UserAccountServiceGrpc {
     public void invoke(Req request, io.grpc.stub.StreamObserver<Resp> responseObserver) {
       switch (methodId) {
         case METHODID_PERFORM_USER_STATUS_UPDATE_ACTION:
-          serviceImpl.performUserStatusUpdateAction((com.finnomo.mw.grpc.UpdateAccountService.UserAccountStatusUpdateRequest) request,
-              (io.grpc.stub.StreamObserver<com.finnomo.mw.grpc.UpdateAccountService.MessageResponse>) responseObserver);
+          serviceImpl.performUserStatusUpdateAction((com.finnomo.mw.grpc.config.UpdateAccountService.UserAccountStatusUpdateRequest) request,
+              (io.grpc.stub.StreamObserver<com.finnomo.mw.grpc.config.UpdateAccountService.MessageResponse>) responseObserver);
           break;
         default:
           throw new AssertionError();
@@ -232,8 +232,8 @@ public final class UserAccountServiceGrpc {
           getPerformUserStatusUpdateActionMethod(),
           io.grpc.stub.ServerCalls.asyncUnaryCall(
             new MethodHandlers<
-              com.finnomo.mw.grpc.UpdateAccountService.UserAccountStatusUpdateRequest,
-              com.finnomo.mw.grpc.UpdateAccountService.MessageResponse>(
+              com.finnomo.mw.grpc.config.UpdateAccountService.UserAccountStatusUpdateRequest,
+              com.finnomo.mw.grpc.config.UpdateAccountService.MessageResponse>(
                 service, METHODID_PERFORM_USER_STATUS_UPDATE_ACTION)))
         .build();
   }
@@ -244,7 +244,7 @@ public final class UserAccountServiceGrpc {
 
     @java.lang.Override
     public com.google.protobuf.Descriptors.FileDescriptor getFileDescriptor() {
-      return com.finnomo.mw.grpc.UpdateAccountService.getDescriptor();
+      return com.finnomo.mw.grpc.config.UpdateAccountService.getDescriptor();
     }
 
     @java.lang.Override
