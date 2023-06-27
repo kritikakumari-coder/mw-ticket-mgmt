@@ -138,4 +138,28 @@ public class LockingGridRepository {
 			return response;
 		}
 	}
+
+	public void deleteAll(List<LockingGrid> lockGrid) {
+		try {
+			ObjectMapper mapper = new ObjectMapper();
+			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
+					.build();
+			
+			LockingGridRequest.Builder request = LockingGridRequest.newBuilder();
+			
+			for (LockingGrid reqResLog : lockGrid) {
+				request.addRequestDTOList(mapper.writeValueAsString(reqResLog));
+			}
+			
+			LockingGridRepositoryServiceBlockingStub stub = LockingGridRepositoryServiceGrpc
+					.newBlockingStub(channel);
+			
+			LockingGridResponse grpcResponse = stub.deleteAll(request.build());
+			
+			channel.shutdown();
+			log.info(ApplicationConstants.GRPC_RESPONSE_STATUS, grpcResponse.getStatus());
+		} catch (Exception e) {
+			log.error("unlockGrid Error:{}", e);
+		}
+	}
 }
