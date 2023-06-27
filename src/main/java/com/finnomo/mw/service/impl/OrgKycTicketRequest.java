@@ -1,29 +1,36 @@
 package com.finnomo.mw.service.impl;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreConstants;
+import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.CustomerKyc;
+import com.finnomo.mw.core.model.CustomerKyc.KycStatus;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.OrgSubKYC;
-import com.finnomo.mw.core.model.CustomerKyc.KycStatus;
 import com.finnomo.mw.core.repo.CustomerKycRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.core.repo.OrgSubKycRepository;
 import com.finnomo.mw.dto.AgentActionDto;
+import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.MerchantCoreMasterData;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
-import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
+import com.finnomo.mw.enums.ClickAction;
 import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.exception.ValidationException;
+import com.finnomo.mw.service.NotificationService;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.ValidatorUtility;
 import com.finnomo.mw.utility.WebClientUtility;
@@ -36,7 +43,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
-public class OrgKycTicketRequest implements TicketRequest{
+public class OrgKycTicketRequest implements TicketRequest {
 
 	@Autowired
 	private CustomerKycRepository customerKycRepository;
@@ -52,9 +59,14 @@ public class OrgKycTicketRequest implements TicketRequest{
 
 	@Autowired
 	private EventLockService eventLockService;
+	@Autowired
+	private NotificationService notificationService;
 
 	@Autowired
 	private CustomerProfileRepository customerProfileRepository;
+
+	@Value("${brand.name}")
+	private String brandName;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -97,6 +109,12 @@ public class OrgKycTicketRequest implements TicketRequest{
 
 			eventLockService.lockByEvent(customerId, customerProfile.getMobile(), LockEventType.KYC_REJECTED);
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
+			Map<String, Object> map = new HashMap<>();
+			map.put(ApplicationConstants.REJECTION_REASON, agentActionDto.getApproveReason());
+			map.put(EngagementConstants.BRAND_NAME, brandName);
+			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
+
+			notificationService.sendInAppNotification(customerId, ClickAction.KYC_REJECTED.name(), map);
 		} else {
 			log.info("approvedStatus is neither Success not Failure");
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);

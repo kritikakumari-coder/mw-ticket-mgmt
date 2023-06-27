@@ -19,14 +19,12 @@ import com.finnomo.mw.core.repo.CustomerKycRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
-import com.finnomo.mw.dto.QueueDTO;
-import com.finnomo.mw.dto.QueueDTO.NotificationChannels;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.enums.ClickAction;
 import com.finnomo.mw.enums.LockEventType;
-import com.finnomo.mw.enums.NotificationType;
 import com.finnomo.mw.exception.ValidationException;
+import com.finnomo.mw.service.NotificationService;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.ValidatorUtility;
 
@@ -45,7 +43,7 @@ public class RegistrationTicketRequest implements TicketRequest {
 	@Autowired
 	private CustomerProfileRepository customerProfileRepository;
 	@Autowired
-	private Producer producer;
+	private NotificationService notificationService;
 	@Value("${brand.name}")
 	private String brandName;
 
@@ -79,10 +77,8 @@ public class RegistrationTicketRequest implements TicketRequest {
 			map.put(ApplicationConstants.REJECTION_REASON, agentActionDto.getApproveReason());
 			map.put(EngagementConstants.BRAND_NAME, brandName);
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
-			QueueDTO queueDTO = QueueDTO.builder().customerId(customerId).lang(customerProfile.getAppLanguage())
-					.notificationChannel(NotificationChannels.INAPP).actionType(ClickAction.KYC_REJECTED.name())
-					.notificationType(NotificationType.INAPP.toString()).additionalFields(map).build();
-			producer.sendMsgToTopic(queueDTO);
+
+			notificationService.sendInAppNotification(customerId, ClickAction.KYC_REJECTED.name(), map);
 		} else {
 			log.info("approvedStatus is neither Success not Failure");
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);

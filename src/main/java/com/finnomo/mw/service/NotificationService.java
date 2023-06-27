@@ -1,0 +1,23 @@
+package com.finnomo.mw.service;
+
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+
+import com.finnomo.mw.dto.QueueDTO;
+import com.finnomo.mw.dto.QueueDTO.NotificationChannels;
+import com.finnomo.mw.enums.NotificationType;
+import com.finnomo.mw.service.impl.Producer;
+
+public class NotificationService {
+	@Autowired
+	private Producer producer;
+
+	public void sendInAppNotification(Long customerId, String actionType, Map<String, Object> map) {
+		QueueDTO queueDTO = QueueDTO.builder().additionalFields(map).customerId(customerId)
+				.notificationType(NotificationType.INAPP.name()).actionType(actionType)
+				.notificationChannel(NotificationChannels.INAPP).build();
+		producer.sendMsgToTopic(queueDTO);
+	}
+
+}
