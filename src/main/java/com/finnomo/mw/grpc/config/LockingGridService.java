@@ -1977,7 +1977,7 @@ public final class LockingGridService {
       "erIdB\032\n\030_lockEventFromUnockEventB\r\n\013_req" +
       "uestDTO\"h\n\023LockingGridResponse\022\016\n\006status" +
       "\030\001 \001(\005\022\030\n\013responseDTO\030\002 \001(\tH\000\210\001\001\022\027\n\017resp" +
-      "onseDTOList\030\003 \003(\tB\016\n\014_responseDTO2\366\006\n\034Lo" +
+      "onseDTOList\030\003 \003(\tB\016\n\014_responseDTO2\342\007\n\034Lo" +
       "ckingGridRepositoryService\022x\n\025findFirstB" +
       "yCustomerId\022..com.finnomo.mw.grpc.config" +
       ".LockingGridRequest\032/.com.finnomo.mw.grp" +
@@ -2000,7 +2000,9 @@ public final class LockingGridService {
       "ckingGridResponse\022g\n\004save\022..com.finnomo." +
       "mw.grpc.config.LockingGridRequest\032/.com." +
       "finnomo.mw.grpc.config.LockingGridRespon" +
-      "seb\006proto3"
+      "se\022j\n\007saveAll\022..com.finnomo.mw.grpc.conf" +
+      "ig.LockingGridRequest\032/.com.finnomo.mw.g" +
+      "rpc.config.LockingGridResponseb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
