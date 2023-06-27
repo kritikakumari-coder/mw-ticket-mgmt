@@ -13,5 +13,9 @@ public class EngagementConstants {
 	public static final String UPGRADE_MERCHANT = "1234";
 	public static final String MODULE = "module";
 	public static final String UPGRADE_MERCHANT_FAILURE = "12345";
+	
+	public static final String ORG_KYC_REJECT = "4060";
+	public static final String ORG_KYC_APPROVED = "4061";
+	public static final String DATE_TIME = "dateTime";
 
 }

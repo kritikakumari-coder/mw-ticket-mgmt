@@ -1,6 +1,8 @@
 package com.finnomo.mw.service.impl;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -9,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import com.finnomo.mw.constants.CoreConstants;
+import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.CustomerKyc;
 import com.finnomo.mw.core.model.CustomerKyc.KycStatus;
@@ -20,11 +23,13 @@ import com.finnomo.mw.core.repo.OrgSubKycRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.MerchantCoreMasterData;
+import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.utility.DateUtility;
 import com.finnomo.mw.utility.ValidatorUtility;
 import com.finnomo.mw.utility.WebClientUtility;
 
@@ -52,6 +57,9 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 	@Autowired
 	private CustomerProfileRepository customerProfileRepository;
 
+	@Autowired
+	private Producer producer;
+
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		Long customerId = getCustomerId(agentActionDto);
@@ -75,13 +83,21 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 
 		customerKyc.setKycTicketId(String.valueOf(agentActionDto.getTicketId()));
 		ResponseDTO responseDTO = null;
+
+		Map<String, Object> additionalFields = new HashMap<>();
+		additionalFields.put(EngagementConstants.DATE_TIME, DateUtility.notificationDateTime());
+
+		QueueDTO queueDTO = QueueDTO.builder().customerId(customerId).additionalFields(additionalFields)
+				.lang(customerProfile.getAppLanguage()).build();
+
 		if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 			customerKyc.setKycStatus(KycStatus.SUCCESS);
 			orgSubKYCs.forEach(s -> s.setSubKycStatus(KycStatus.SUCCESS));
 
 			eventLockService.unlockByEvent(customerId, customerProfile.getMobile(), LockEventType.KYC_APPROVED);
-			
+
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
+			queueDTO.setCodeConstant(EngagementConstants.ORG_KYC_APPROVED);
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 			customerKyc.setKycStatus(KycStatus.FAILURE);
 			orgSubKYCs.forEach(sub -> {
@@ -95,6 +111,7 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 
 			eventLockService.lockByEvent(customerId, customerProfile.getMobile(), LockEventType.KYC_REJECTED);
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
+			queueDTO.setCodeConstant(EngagementConstants.ORG_KYC_REJECT);
 		} else {
 			log.info("approvedStatus is neither Success not Failure");
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
@@ -105,6 +122,7 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 
 		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
 
+		producer.sendEmailAndSmsToTopic(queueDTO);
 		return responseDTO;
 	}
 

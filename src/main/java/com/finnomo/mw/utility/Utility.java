@@ -75,13 +75,12 @@ public class Utility {
 	}
 
 	public static String getLanguage(HttpServletRequest request) {
-		return request.getHeader(ApplicationConstants.APP_LANG);
+		String appLang = request.getHeader(ApplicationConstants.APP_LANG);
+		return StringUtils.isBlank(appLang) ? ApplicationConstants.EN: appLang;
 	}
 
 	public static String getFullLanguage(HttpServletRequest request) {
 		String language = getLanguage(request);
-		if (StringUtils.isBlank(language))
-			return ApplicationConstants.ENGLISH;
 		switch (language) {
 		case ApplicationConstants.HI:
 			return ApplicationConstants.HINDI;

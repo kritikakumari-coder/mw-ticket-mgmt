@@ -17,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 public class DateUtility {
 
 	public static final String DD_MM_YYYY = "dd-MM-yyyy";
+	public static final String DD_MM_YYYY_HH_MM_SS_AA = "dd-MM-yyyy hh:mm:ss aa";
 
 	public static String getDateFromLong(Long longDate, String pattern) {
 		String dateString = null;
@@ -29,7 +30,7 @@ public class DateUtility {
 		}
 		return dateString;
 	}
-	
+
 	public static Timestamp getTimestampFromLong(Long date) {
 		try {
 			Date d = new Date(date);
@@ -39,9 +40,19 @@ public class DateUtility {
 		}
 		return null;
 	}
-	
+
 	public static boolean isLongDateValid(Long date) {
 		return date != null && !Long.valueOf(0).equals(date);
+	}
+
+	public static String notificationDateTime() {
+		Date todayDate = new Date();
+		return DateUtility.getDateTimeFromPattern(todayDate, DD_MM_YYYY_HH_MM_SS_AA);
+	}
+
+	public static String getDateTimeFromPattern(Date date, String pattern) {
+		SimpleDateFormat simpleDateFormat = new SimpleDateFormat(pattern);
+		return simpleDateFormat.format(date);
 	}
 
 }

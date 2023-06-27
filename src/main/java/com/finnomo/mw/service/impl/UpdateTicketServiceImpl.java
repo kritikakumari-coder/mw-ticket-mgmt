@@ -133,6 +133,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 		agentActionDto.setAgentLevelData(agentLevelData);
 
 		Ticket updateTicketRequest = new Ticket(ticket.getTicketId(), ticket.getTechUserId());
+		updateTicketRequest.setImageIds(agentActionDto.getImageIds());
 
 		ResponseDTO responseDTO = null;
 		if (agentType.isRequestCompleted(request, agentActionDto)) {

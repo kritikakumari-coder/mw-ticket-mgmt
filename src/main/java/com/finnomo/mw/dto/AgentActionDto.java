@@ -44,6 +44,9 @@ public class AgentActionDto {
 	@NotNull
 	@Schema(description = "This is ticket Id field")
 	private Long ticketId;
+	
+	@Schema(description = "This is imageIds field")
+	private List<String> imageIds;
 
 	@Schema(description = "This is failed org sub types field in org kyc rejection")
 	private List<OrgSubKYCTypes> failedOrgSubTypes;
