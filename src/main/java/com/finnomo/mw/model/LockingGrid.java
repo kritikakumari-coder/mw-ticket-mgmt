@@ -48,10 +48,12 @@ public class LockingGrid implements Serializable {
 					|| LockEventType.CR_EXP_LE_30D.equals(lockType))
 				return ProfileLock.ACTIVE;
 
-			else if (LockEventType.QID_EXP_GR_30D.equals(lockType) || LockEventType.KYC_REJECTED.equals(lockType)
-					|| LockEventType.CR_EXP_GR_30D.equals(lockType))
+			else if (LockEventType.QID_EXP_GR_30D.equals(lockType) || LockEventType.CR_EXP_GR_30D.equals(lockType))
 				return ProfileLock.SUSPENDED;
 
+			else if (LockEventType.KYC_REJECTED.equals(lockType))
+				return ProfileLock.INACTIVE_KYCREJECT;
+			
 			else if (LockEventType.DORMIAT.equals(lockType))
 				return ProfileLock.INACTIVE_DORMIAT;
 
@@ -123,8 +125,11 @@ public class LockingGrid implements Serializable {
 			else if (LockEventType.FRD_LOCK.equals(lockType))
 				return TransactionLock.LOCK_FRAUD;
 
-			else if (LockEventType.TXN_LOCK.equals(lockType) || LockEventType.KYC_REJECTED.equals(lockType))
+			else if (LockEventType.TXN_LOCK.equals(lockType))
 				return TransactionLock.LOCK_TRANSACTION;
+			
+			else if (LockEventType.KYC_REJECTED.equals(lockType))
+				return TransactionLock.LOCK_KYCREJECT;
 
 			else if (LockEventType.FRD_TXN_LOCK.equals(lockType))
 				return TransactionLock.LOCK_F_T;
@@ -164,7 +169,8 @@ public class LockingGrid implements Serializable {
 				return KYCLock.ACTIVE;
 
 			else if (LockEventType.QID_EXP_GR_30D.equals(lockType) || LockEventType.PASSPORT_EXPIRED.equals(lockType)
-					|| LockEventType.PERM_BLACKLIST.equals(lockType) || LockEventType.CR_EXP_GR_30D.equals(lockType))
+					|| LockEventType.PERM_BLACKLIST.equals(lockType) || LockEventType.CR_EXP_GR_30D.equals(lockType)
+					|| LockEventType.KYC_REJECTED.equals(lockType))
 				return KYCLock.INACTIVE;
 
 			return KYCLock.NA;
