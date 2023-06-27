@@ -87,8 +87,7 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 		Map<String, Object> additionalFields = new HashMap<>();
 		additionalFields.put(EngagementConstants.DATE_TIME, DateUtility.notificationDateTime());
 
-		QueueDTO queueDTO = QueueDTO.builder().customerId(customerId).additionalFields(additionalFields)
-				.lang(customerProfile.getAppLanguage()).build();
+		QueueDTO queueDTO = QueueDTO.builder().customerId(customerId).lang(customerProfile.getAppLanguage()).build();
 
 		if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 			customerKyc.setKycStatus(KycStatus.SUCCESS);
@@ -112,6 +111,7 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 			eventLockService.lockByEvent(customerId, customerProfile.getMobile(), LockEventType.KYC_REJECTED);
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
 			queueDTO.setCodeConstant(EngagementConstants.ORG_KYC_REJECT);
+			additionalFields.put(EngagementConstants.REJECTION_REASON, agentActionDto.getApproveReason());
 		} else {
 			log.info("approvedStatus is neither Success not Failure");
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
@@ -122,6 +122,7 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 
 		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
 
+		queueDTO.setAdditionalFields(additionalFields);
 		producer.sendEmailAndSmsToTopic(queueDTO);
 		return responseDTO;
 	}
