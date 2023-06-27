@@ -3,12 +3,14 @@ package com.finnomo.mw.service;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.QueueDTO.NotificationChannels;
 import com.finnomo.mw.enums.NotificationType;
 import com.finnomo.mw.service.impl.Producer;
 
+@Service
 public class NotificationService {
 	@Autowired
 	private Producer producer;
