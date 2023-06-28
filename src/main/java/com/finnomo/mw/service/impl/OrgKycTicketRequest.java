@@ -116,7 +116,8 @@ public class OrgKycTicketRequest implements TicketRequest {
 			map.put(EngagementConstants.BRAND_NAME, brandName);
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
 
-			notificationService.sendInAppNotification(customerId, ClickAction.KYC_REJECTED.name(), map);
+			notificationService.sendInAppNotification(customerId, ClickAction.KYC_REJECTED.name(), map,
+					ClickAction.KYC_REJECTED.name());
 		} else {
 			log.info("approvedStatus is neither Success not Failure");
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
