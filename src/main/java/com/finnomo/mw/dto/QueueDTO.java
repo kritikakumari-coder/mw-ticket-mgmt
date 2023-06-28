@@ -26,7 +26,7 @@ public class QueueDTO {
 	private Long customerId;
 
 	private String txnId;
-
+	private String txnType;
 	private String lang;
 
 	private Long requestId;

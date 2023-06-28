@@ -15,10 +15,10 @@ public class NotificationService {
 	@Autowired
 	private Producer producer;
 
-	public void sendInAppNotification(Long customerId, String actionType, Map<String, Object> map, String txn) {
+	public void sendInAppNotification(Long customerId, String actionType, Map<String, Object> map, String txnType) {
 		QueueDTO queueDTO = QueueDTO.builder().additionalFields(map).customerId(customerId)
 				.notificationType(NotificationType.INAPP.name()).actionType(actionType)
-				.notificationChannel(NotificationChannels.INAPP).build();
+				.notificationChannel(NotificationChannels.INAPP).txnType(txnType).build();
 		producer.sendMsgToTopic(queueDTO);
 	}
 
