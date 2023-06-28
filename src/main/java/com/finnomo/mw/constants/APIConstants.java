@@ -16,6 +16,7 @@ public class APIConstants {
 	
 	public static final String CATEGORIES = "/categories";
 	public static final String GENERATION = "/generation";
+	public static final String GET = "/get";
 	
 	
 }

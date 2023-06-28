@@ -1,6 +1,7 @@
 package com.finnomo.mw.controller;
 
 import static com.finnomo.mw.constants.APIConstants.CATEGORIES;
+import static com.finnomo.mw.constants.APIConstants.GET;
 import static com.finnomo.mw.constants.APIConstants.SEARCH_TICKET;
 import static com.finnomo.mw.constants.APIConstants.SERVICE;
 import static com.finnomo.mw.constants.APIConstants.TICKET;
@@ -26,7 +27,8 @@ import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.core.model.Ticket;
-import com.finnomo.mw.dto.SearchUserTicketDTO;
+import com.finnomo.mw.dto.SearchTicketCategoryDto;
+import com.finnomo.mw.dto.SearchTicketDto;
 import com.finnomo.mw.dto.ViewTicketCategoryDto;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.utility.Utility;
@@ -46,10 +48,10 @@ public class TicketController {
 
 	@PostMapping(value = SEARCH_TICKET)
 	@Operation(summary = "This API is used to search Tickets from the system with a Search Ticket Filter")
-	public ResponseEntity<Object> searchUserTicket(@RequestBody SearchUserTicketDTO searchUserTicketEntity,
+	public ResponseEntity<Object> searchUserTicket(@RequestBody SearchTicketDto searchTicketDto,
 			@RequestParam Map<String, String> urlParams) {
 		String url = SEARCH_TICKET;
-		return webClientUtility.searchTicket(url, searchUserTicketEntity, urlParams);
+		return webClientUtility.searchTicket(url, searchTicketDto.buildSearchUserTicketDTO(), urlParams);
 	}
 
 	@GetMapping(value = VIEW)
@@ -60,7 +62,7 @@ public class TicketController {
 	}
 
 	@PostMapping(value = CATEGORIES)
-	@Operation(summary = "This API is used to view all categories")
+	@Operation(summary = "This API is used to view all categories in hierarchy form")
 	public ResponseEntity<Object> viewTicketCategories(HttpServletRequest request,
 			@RequestBody ViewTicketCategoryDto viewTicketCategoryDto) {
 		String language = Utility.getFullLanguage(request);
@@ -68,6 +70,16 @@ public class TicketController {
 		log.info("viewTicketCategories: {}", viewTicketCategoryDto);
 
 		return webClientUtility.getAllTicketCategoryInfo(viewTicketCategoryDto);
+	}
+
+	@PostMapping(value = CATEGORIES + GET)
+	@Operation(summary = "This API is used to view all categories")
+	public ResponseEntity<Object> viewTicketCategories(HttpServletRequest request,
+			@RequestBody SearchTicketCategoryDto searchTicketCategoryDto) {
+		ValidatorUtility.isNotEmpty(searchTicketCategoryDto.getCategoryTypes(), INVALID_REQUEST_CODE);
+		log.info("viewTicketCategories: get {}", searchTicketCategoryDto);
+
+		return webClientUtility.getAllTicketCategoryInfo(searchTicketCategoryDto);
 	}
 
 	@PostMapping(APIConstants.GENERATION)
@@ -81,12 +93,12 @@ public class TicketController {
 		ValidatorUtility.isNotBlank(ticket.getTicketCategory(), INVALID_REQUEST_CODE);
 		ValidatorUtility.isNotNull(ticket.getTicketCategoryId(), INVALID_REQUEST_CODE);
 
-		if(Channel.APP.equals(Utility.getChannel(request))) {
+		if (Channel.APP.equals(Utility.getChannel(request))) {
 			Long customerId = Utility.getCustomerId(request);
 			ValidatorUtility.isNotNull(customerId, INVALID_REQUEST_CODE);
 			ticket.setCustomerId(String.valueOf(customerId));
 		}
-		
+
 		ValidatorUtility.isNotNull(ticket.getCustomerId(), INVALID_REQUEST_CODE);
 
 		ticket.setCategoryType(

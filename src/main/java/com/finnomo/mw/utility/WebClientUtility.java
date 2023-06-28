@@ -25,6 +25,7 @@ import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.SearchTicketCategoryDto;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.dto.ViewTicketCategoryDto;
 import com.finnomo.mw.exception.WebClientException;
@@ -84,6 +85,15 @@ public class WebClientUtility {
 
 		URI uri = new DefaultUriBuilderFactory(ticketingSystemUrl.concat(CoreConstants.CATEGORY)).builder().build();
 		return webClientBuilder.build().method(HttpMethod.GET).uri(uri).bodyValue(viewTicketCategoryDto).retrieve()
+				.toEntity(Object.class).block();
+	}
+
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	public ResponseEntity<Object> getAllTicketCategoryInfo(SearchTicketCategoryDto searchTicketCategoryDto) {
+
+		URI uri = new DefaultUriBuilderFactory(ticketingSystemUrl.concat(CoreConstants.CATEGORY)).builder()
+				.path(CoreConstants.GET).build();
+		return webClientBuilder.build().post().uri(uri).bodyValue(searchTicketCategoryDto).retrieve()
 				.toEntity(Object.class).block();
 	}
 
@@ -287,6 +297,10 @@ public class WebClientUtility {
 
 	public ResponseEntity<Object> coreServiceFallback(String url, SearchUserTicketDTO data,
 			Map<String, String> urlParams) {
+		return null;
+	}
+	
+	public ResponseEntity<Object> coreServiceFallback(SearchTicketCategoryDto searchTicketCategoryDto) {
 		return null;
 	}
 

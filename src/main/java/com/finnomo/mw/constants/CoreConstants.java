@@ -11,6 +11,7 @@ public class CoreConstants {
 	public static final String UPDATE = "/update";
 	public static final String SAVE_TICKET = "/create";
 	public static final String CATEGORY = "Category";
+	public static final String GET = "/get";
 
 	public static final String AGENT_LEVEL_DATA = "/agent-level-data/";
 	public static final String CUSTOMER_KYC = "/customer/kyc/";

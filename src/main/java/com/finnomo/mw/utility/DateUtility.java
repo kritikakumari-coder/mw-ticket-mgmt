@@ -55,4 +55,10 @@ public class DateUtility {
 		return simpleDateFormat.format(date);
 	}
 
+	public static Date getDateFromLong(Long date) {
+		if (date != null && date != 0L)
+			return new Date(date);
+		return null;
+	}
+
 }

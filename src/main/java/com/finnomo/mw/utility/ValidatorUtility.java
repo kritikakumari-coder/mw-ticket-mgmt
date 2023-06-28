@@ -1,5 +1,8 @@
 package com.finnomo.mw.utility;
 
+import java.util.Collection;
+
+import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import com.finnomo.mw.constants.ApplicationConstants;
@@ -48,6 +51,17 @@ public class ValidatorUtility {
 
 	public static boolean isPendingStatus(String status) {
 		return StringUtils.isBlank(status) || status.toUpperCase().contains(ApplicationConstants.PENDING_STATUS);
+	}
+
+	public static void isNotEmpty(Collection<?> collection, int statusCode) {
+		isNotEmpty(collection, statusCode, null);
+	}
+
+	public static void isNotEmpty(Collection<?> collection, int statusCode, Object[] args) {
+		if (CollectionUtils.isEmpty(collection)) {
+			log.info("collection is empty :");
+			throw new ValidationException(statusCode, args);
+		}
 	}
 
 }
