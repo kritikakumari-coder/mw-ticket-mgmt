@@ -57,9 +57,10 @@ public class Ticket {
 	private UserTicketRemarks userTicketRemarks;
 	private List<String> imageIds;
 
-	public Ticket(Long ticketId, String techUserId) {
+	public Ticket(Long ticketId, String techUserId, List<String> imageIds) {
 		this.ticketId = ticketId;
 		this.techUserId = techUserId;
+		this.imageIds = imageIds;
 	}
 
 	public Ticket() {

@@ -132,8 +132,8 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 
 		agentActionDto.setAgentLevelData(agentLevelData);
 
-		Ticket updateTicketRequest = new Ticket(ticket.getTicketId(), ticket.getTechUserId());
-		updateTicketRequest.setImageIds(agentActionDto.getImageIds());
+		Ticket updateTicketRequest = new Ticket(ticket.getTicketId(), ticket.getTechUserId(),
+				agentActionDto.getImageIds());
 
 		ResponseDTO responseDTO = null;
 		if (agentType.isRequestCompleted(request, agentActionDto)) {
@@ -147,10 +147,10 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
 		}
 		agentType.setUpdateTicketFields(request, agentActionDto, updateTicketRequest);
-		
+
 		agentLevelData = agentLevelDataRepository.save(agentLevelData);
 		updateTicketRequest.setAgentLevelDataId(String.valueOf(agentLevelData.getAgentLevelId()));
-		
+
 		log.info("fields updated");
 		coreTicketService.updateTicket(updateTicketRequest);
 
@@ -165,10 +165,11 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 	private ResponseDTO updateFaqsTicket(AgentActionDto agentActionDto) {
 		log.info("updating FAQ ticket");
 		Ticket ticket = agentActionDto.getTicket();
-		Ticket updateTicketRequest = new Ticket(ticket.getTicketId(), ticket.getTechUserId());
+		Ticket updateTicketRequest = new Ticket(ticket.getTicketId(), ticket.getTechUserId(),
+				agentActionDto.getImageIds());
 		if (ValidatorUtility.isPendingStatus(updateTicketRequest.getL1Status()))
 			updateTicketRequest.setL1Status(agentActionDto.getApproveStatus().name());
-		if (ValidatorUtility.isPendingStatus(updateTicketRequest.getL1Status()))
+		if (ValidatorUtility.isPendingStatus(updateTicketRequest.getL2Status()))
 			updateTicketRequest.setL2Status(agentActionDto.getApproveStatus().name());
 
 		updateTicketRequest.setTicketStatus(agentActionDto.getApproveStatus().name());
