@@ -37,4 +37,7 @@ public class ApplicationConstants {
 	public static final String USER_TYPE = "userType";
 	public static final String FAQ = "FAQ";
 
+	public static final String SYSTEM_APPROVED = "SYSTEM APPROVED";
+	public static final String SYSTEM_REJECTED = "SYSTEM REJECTED";
+
 }

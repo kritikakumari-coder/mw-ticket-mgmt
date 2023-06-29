@@ -63,6 +63,11 @@ public class Ticket {
 		this.imageIds = imageIds;
 	}
 
+	public Ticket(Long ticketId, String techUserId) {
+		this.ticketId = ticketId;
+		this.techUserId = techUserId;
+	}
+
 	public Ticket() {
 	}
 

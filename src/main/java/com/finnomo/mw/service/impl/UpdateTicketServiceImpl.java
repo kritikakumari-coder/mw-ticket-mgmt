@@ -22,6 +22,7 @@ import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.BulkAgentActionDto;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
+import com.finnomo.mw.dto.SaveTicketResponse;
 import com.finnomo.mw.dto.TicketResponseDto;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.Channel;
@@ -132,8 +133,8 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 
 		agentActionDto.setAgentLevelData(agentLevelData);
 
-		Ticket updateTicketRequest = new Ticket(ticket.getTicketId(), ticket.getTechUserId(),
-				agentActionDto.getImageIds());
+		Ticket updateTicketRequest = new Ticket(ticket.getTicketId(), ticket.getTechUserId());
+		updateTicketRequest.setImageIds(agentActionDto.getImageIds());
 
 		ResponseDTO responseDTO = null;
 		if (agentType.isRequestCompleted(request, agentActionDto)) {
@@ -163,7 +164,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 	}
 
 	private ResponseDTO updateFaqsTicket(AgentActionDto agentActionDto) {
-		log.info("updating FAQ ticket");
+		log.info("updating FAQ/ user generated ticket ");
 		Ticket ticket = agentActionDto.getTicket();
 		Ticket updateTicketRequest = new Ticket(ticket.getTicketId(), ticket.getTechUserId(),
 				agentActionDto.getImageIds());
@@ -171,13 +172,25 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			updateTicketRequest.setL1Status(agentActionDto.getApproveStatus().name());
 		if (ValidatorUtility.isPendingStatus(updateTicketRequest.getL2Status()))
 			updateTicketRequest.setL2Status(agentActionDto.getApproveStatus().name());
+		if (agentActionDto.getAssignTo() != null)
+			updateTicketRequest.setAssignTo(agentActionDto.getAssignTo());
+		if (agentActionDto.getTicketCategoryId() != null)
+			updateTicketRequest.setTicketCategoryId(agentActionDto.getTicketCategoryId());
+		if (StringUtils.isNotBlank(agentActionDto.getCategoryType()))
+			updateTicketRequest.setCategoryType(agentActionDto.getCategoryType());
+		if (StringUtils.isNotBlank(agentActionDto.getTicketCategory()))
+			updateTicketRequest.setTicketCategory(agentActionDto.getTicketCategory());
+		if (agentActionDto.getShowCommentToCustomer() != null)
+			updateTicketRequest.setShowCommentToCustomer(agentActionDto.getShowCommentToCustomer());
 
 		updateTicketRequest.setTicketStatus(agentActionDto.getApproveStatus().name());
 		updateTicketRequest.setComment(agentActionDto.getApproveComment());
 
-		coreTicketService.updateTicket(updateTicketRequest);
-		log.info("updated FAQ ticket");
-		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
+		SaveTicketResponse saveTicketResponse = coreTicketService.updateTicket(updateTicketRequest);
+		log.info("updated FAQ ticket, response: {}", saveTicketResponse);
+		if (saveTicketResponse == null)
+			throw new ValidationException(ResponseCodeConstants.EXCEPTION_CODE);
+		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, saveTicketResponse);
 	}
 
 	@Override

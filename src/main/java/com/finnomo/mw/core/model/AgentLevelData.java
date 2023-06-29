@@ -2,7 +2,9 @@ package com.finnomo.mw.core.model;
 
 import java.sql.Timestamp;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.dto.AgentActionDto;
+import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.enums.BORequestType;
 
 import lombok.AllArgsConstructor;
@@ -17,7 +19,6 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AgentLevelData {
-
 
 	private Long agentLevelId;
 	private Long customerId;
@@ -52,6 +53,21 @@ public class AgentLevelData {
 		this.l2AgentId = agentActionDto.getAgentId();
 		this.l2ApproveComment = agentActionDto.getApproveComment();
 		this.l2ApproveReason = agentActionDto.getApproveReason();
+		this.l2ApproveStatus = agentActionDto.getApproveStatus().name();
+		this.l2ApproveDateTime = new Timestamp(System.currentTimeMillis());
+		if (agentActionDto.getAgentDetail() != null)
+			this.l2AgentName = agentActionDto.getAgentDetail().getAgentName();
+	}
+
+	public void setAutoL2Fields(AgentActionDto agentActionDto) {
+		this.l2AgentId = agentActionDto.getAgentId();
+		String status = "";
+		if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus()))
+			status = ApplicationConstants.SYSTEM_REJECTED;
+		else
+			status = ApplicationConstants.SYSTEM_APPROVED;
+		this.l2ApproveComment = status;
+		this.l2ApproveReason = status;
 		this.l2ApproveStatus = agentActionDto.getApproveStatus().name();
 		this.l2ApproveDateTime = new Timestamp(System.currentTimeMillis());
 		if (agentActionDto.getAgentDetail() != null)

@@ -148,7 +148,7 @@ public class WebClientUtility {
 	}
 
 	private void checkCoreException(ResponseDTO responseDTO) {
-		if (responseDTO.getStatusCode() == ResponseCodeConstants.EXCEPTION_CODE) {
+		if (responseDTO.getStatusCode() == ResponseCodeConstants.EXCEPTION_CODE || responseDTO.getStatusCode() == 500) {
 			log.info("Exception in CORE: {}", responseDTO.getMessage());
 			throw new WebClientException(responseDTO.getMessage());
 		}
@@ -299,7 +299,7 @@ public class WebClientUtility {
 			Map<String, String> urlParams) {
 		return null;
 	}
-	
+
 	public ResponseEntity<Object> coreServiceFallback(SearchTicketCategoryDto searchTicketCategoryDto) {
 		return null;
 	}

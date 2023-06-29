@@ -26,14 +26,19 @@ public class NoMcAgentType extends AgentType {
 		}
 
 		if (agentLevelData == null) {
+			log.info("taking action on L1 and L2 auto fields");
 			agentLevelData = AgentLevelData.builder().build();
 			agentLevelData.setL1Fields(agentActionDto);
-		}
-		if(agentLevelData.getL1ApproveStatus()==null || ApprovalStatus.PENDING.name().equals(agentLevelData.getL1ApproveStatus()))
+			agentLevelData.setAutoL2Fields(agentActionDto);
+		} else if (agentLevelData.getL1ApproveStatus() == null
+				|| ApprovalStatus.PENDING.name().equals(agentLevelData.getL1ApproveStatus())) {
+			log.info("taking action on L1 and L2 auto fields");
 			agentLevelData.setL1Fields(agentActionDto);
-
-		if (isRequestCompleted(request, agentActionDto))
+			agentLevelData.setAutoL2Fields(agentActionDto);
+		} else {
+			log.info("taking action on L2 fields");
 			agentLevelData.setL2Fields(agentActionDto);
+		}
 
 		return agentLevelData;
 	}
