@@ -25,6 +25,7 @@ import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.SearchTicketCategoryDto;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.dto.ViewTicketCategoryDto;
 import com.finnomo.mw.exception.WebClientException;
@@ -88,6 +89,15 @@ public class WebClientUtility {
 	}
 
 	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	public ResponseEntity<Object> getAllTicketCategoryInfo(SearchTicketCategoryDto searchTicketCategoryDto) {
+
+		URI uri = new DefaultUriBuilderFactory(ticketingSystemUrl.concat(CoreConstants.CATEGORY)).builder()
+				.path(CoreConstants.GET).build();
+		return webClientBuilder.build().post().uri(uri).bodyValue(searchTicketCategoryDto).retrieve()
+				.toEntity(Object.class).block();
+	}
+
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
 	@SuppressWarnings("unchecked")
 	public <T> T getTicketDetails(String url, Long ticketId, Class<T> elementClass) {
 		try {
@@ -138,7 +148,7 @@ public class WebClientUtility {
 	}
 
 	private void checkCoreException(ResponseDTO responseDTO) {
-		if (responseDTO.getStatusCode() == ResponseCodeConstants.EXCEPTION_CODE) {
+		if (responseDTO.getStatusCode() == ResponseCodeConstants.EXCEPTION_CODE || responseDTO.getStatusCode() == 500) {
 			log.info("Exception in CORE: {}", responseDTO.getMessage());
 			throw new WebClientException(responseDTO.getMessage());
 		}
@@ -287,6 +297,10 @@ public class WebClientUtility {
 
 	public ResponseEntity<Object> coreServiceFallback(String url, SearchUserTicketDTO data,
 			Map<String, String> urlParams) {
+		return null;
+	}
+
+	public ResponseEntity<Object> coreServiceFallback(SearchTicketCategoryDto searchTicketCategoryDto) {
 		return null;
 	}
 

@@ -2,9 +2,11 @@ package com.finnomo.mw.dto;
 
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 
 @Getter
 @Setter
+@ToString
 public class MerchantFunctionalityDTO {
 
 	private Boolean cashIn;
@@ -14,5 +16,7 @@ public class MerchantFunctionalityDTO {
 	private Boolean organizationRegistration;
 
 	private Boolean customerRegistration;
+	
+	private Boolean digitalCapabilities;
 
 }

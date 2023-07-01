@@ -19,16 +19,16 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Service
 public class Producer {
-	
+
 	@Value("${topic.name.producer}")
 	private String topicName;
-	
+
 	@Autowired
 	private KafkaTemplate<String, String> kafkaTemplate;
 
-	@Async
 	public void sendMsgToTopic(QueueDTO queueRecord) {
 		ObjectMapper objectMapper = new ObjectMapper();
+		log.info("sending notification, Queue record: {}", queueRecord);
 		try {
 			kafkaTemplate.send(topicName, objectMapper.writeValueAsString(queueRecord));
 		} catch (Exception e) {

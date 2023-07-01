@@ -117,7 +117,7 @@ public class CustomerProfile implements Serializable {
 	private Timestamp createdTimestamp;
 	private String creatorMerchantCode;
 	private String commercialRegistrationNumber;
-	private boolean isDeleted;
+	private Boolean isDeleted;
 	private UserSubType userSubType;
 	private String agentCode;
 	private Boolean isPep;

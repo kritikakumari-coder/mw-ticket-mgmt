@@ -2,10 +2,11 @@ package com.finnomo.mw.dto;
 
 import java.util.List;
 
-import com.finnomo.mw.core.model.AgentLevelData.BORequestType;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.finnomo.mw.core.model.CustomerProfile.UserSubType;
 import com.finnomo.mw.core.model.CustomerProfile.UserType;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
+import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.LockType;
 
 import lombok.AllArgsConstructor;
@@ -20,6 +21,7 @@ import lombok.Setter;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class UpdateAccountStatusDTO {
 
 	

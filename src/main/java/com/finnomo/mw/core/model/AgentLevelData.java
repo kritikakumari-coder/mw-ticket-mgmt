@@ -2,7 +2,10 @@ package com.finnomo.mw.core.model;
 
 import java.sql.Timestamp;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.dto.AgentActionDto;
+import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
+import com.finnomo.mw.enums.BORequestType;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -16,18 +19,6 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AgentLevelData {
-
-	public enum BORequestType {
-
-		ACCTXNNOTIFICATION, UPD_TXN_STS_LOCK, UPD_TXN_STS_UNLOCK, UPD_ACCT_STS, UPD_TXN_ACT_STS_LOCK,
-		UPD_TXN_ACT_STS_UNLOCK, UPD_FRD_STS, UPD_PERM_BLACKLIST, CLAIM_ACCT, CHANGE_KYC, UPDATE_KYC, RESUBMIT_KYC,
-		EXTEND_KYC, AML_TICKET, QCB_TECH_TICKET, QUESTION_ANSWER, CLAIM_ACCOUNT, AML_PENDING,
-		PERIODIC_REJECTED_TRANSFER, STORE_REGISTRATION, UPDATE_ORG_KYC, RESUBMIT_ORG_KYC, UPDATE_ORG_DETAIL,
-		UPDATE_ORG_BANK_ACCOUNT, RESUBMIT_REJECTED_ORG_KYC, STORE_REGISTRATION_BO_AGENT, ORG_REGISTRATION_BO_AGENT,
-		TERMINAL_REGISTRATION_BO_AGENT, ADD_MONEY_QCB_FAILED_CUSTOMER, MERCHANT_FUNCTIONALITY, MERCHANT_UPGRADE,
-		DEREGISTRATION, FRAUD_LOCK, FRAUD_UNLOCK, PERMANENT_LOCK, PERMANENT_UNLOCK, PERMANENT_BLACKLIST, REGISTRATION,
-		REGISTRATION_BO, TEMPORARY_PASSWORD;
-	}
 
 	private Long agentLevelId;
 	private Long customerId;
@@ -62,6 +53,21 @@ public class AgentLevelData {
 		this.l2AgentId = agentActionDto.getAgentId();
 		this.l2ApproveComment = agentActionDto.getApproveComment();
 		this.l2ApproveReason = agentActionDto.getApproveReason();
+		this.l2ApproveStatus = agentActionDto.getApproveStatus().name();
+		this.l2ApproveDateTime = new Timestamp(System.currentTimeMillis());
+		if (agentActionDto.getAgentDetail() != null)
+			this.l2AgentName = agentActionDto.getAgentDetail().getAgentName();
+	}
+
+	public void setAutoL2Fields(AgentActionDto agentActionDto) {
+		this.l2AgentId = agentActionDto.getAgentId();
+		String status = "";
+		if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus()))
+			status = ApplicationConstants.SYSTEM_REJECTED;
+		else
+			status = ApplicationConstants.SYSTEM_APPROVED;
+		this.l2ApproveComment = status;
+		this.l2ApproveReason = status;
 		this.l2ApproveStatus = agentActionDto.getApproveStatus().name();
 		this.l2ApproveDateTime = new Timestamp(System.currentTimeMillis());
 		if (agentActionDto.getAgentDetail() != null)

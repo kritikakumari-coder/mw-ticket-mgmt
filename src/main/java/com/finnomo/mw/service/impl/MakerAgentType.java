@@ -18,7 +18,7 @@ public class MakerAgentType extends AgentType {
 		AgentLevelData agentLevelData = AgentLevelData.builder().build();
 		agentLevelData.setL1Fields(agentActionDto);
 		if (isRequestCompleted(request, agentActionDto))
-			agentLevelData.setL2Fields(agentActionDto);
+			agentLevelData.setAutoL2Fields(agentActionDto);
 
 		return agentLevelData;
 	}

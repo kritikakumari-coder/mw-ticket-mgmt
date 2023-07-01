@@ -14,4 +14,9 @@ public class APIConstants {
 	public static final String UPDATE = "/update";
 	public static final String BULK = "/bulk";
 	
+	public static final String CATEGORIES = "/categories";
+	public static final String GENERATION = "/generation";
+	public static final String GET = "/get";
+	
+	
 }

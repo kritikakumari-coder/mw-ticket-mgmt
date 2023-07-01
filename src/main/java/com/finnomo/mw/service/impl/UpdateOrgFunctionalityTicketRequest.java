@@ -1,5 +1,8 @@
 package com.finnomo.mw.service.impl;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,6 +12,7 @@ import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.RolesAccessMapping;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
+import com.finnomo.mw.core.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.core.repo.RolesAccessMappingRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
@@ -35,6 +39,8 @@ public class UpdateOrgFunctionalityTicketRequest implements TicketRequest {
 	@Autowired
 	private CustomerProfileRepository customerProfileRepository;
 
+	@Autowired
+	OrganizationDetailsRepository organizationDetailsRepo;
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		if (!ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
@@ -55,6 +61,7 @@ public class UpdateOrgFunctionalityTicketRequest implements TicketRequest {
 
 		OrgUpdateFunctionalityDto orgUpdateFunctionalityDto = Utility
 				.getObjectFromTicketData(agentActionDto.getTicket().getTicketData(), OrgUpdateFunctionalityDto.class);
+		ValidatorUtility.isNotNull(orgUpdateFunctionalityDto, ResponseCodeConstants.NO_DATA_FOUND_CODE);
 
 		RolesAccessMapping rolesAccessMapping = rolesAccessMappingRepository
 				.findByOrganizationCodeAndIsActive(customerId, true);
@@ -67,6 +74,11 @@ public class UpdateOrgFunctionalityTicketRequest implements TicketRequest {
 
 		NonNullBeanUtil.copyProperties(orgUpdateFunctionalityDto.getFunctionality(), rolesAccessMapping);
 		rolesAccessMappingRepository.save(rolesAccessMapping);
+		if(orgUpdateFunctionalityDto.getFunctionality()!=null && orgUpdateFunctionalityDto.getFunctionality().getDigitalCapabilities()!=null) {
+			Map<String, Object> map = new HashMap<>();
+			map.put("digitalCapabilities", orgUpdateFunctionalityDto.getFunctionality().getDigitalCapabilities());
+			organizationDetailsRepo.update(String.valueOf(customerId),map);
+		}
 
 		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
 	}
