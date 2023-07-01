@@ -88,6 +88,10 @@ public class TicketRequestFactory {
 		case MERCHANT_UPGRADE:
 			ticketRequest = merchantUpgradeTicketRequest;
 			break;
+		case PERMANENT_LOCK:
+		case PERMANENT_BLACKLIST_LOCK:
+		case UPD_TXN_ACT_STS_LOCK:
+		case UPD_TXN_STS_LOCK:
 		case FRAUD_LOCK:
 			ticketRequest = upgradeAccountServiceRequest;
 			break;
