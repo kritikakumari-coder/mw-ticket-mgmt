@@ -19,12 +19,12 @@ import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.core.repo.AgentDetailRepository;
 import com.finnomo.mw.core.repo.AgentLevelDataRepository;
 import com.finnomo.mw.dto.AgentActionDto;
-import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.BulkAgentActionDto;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.SaveTicketResponse;
 import com.finnomo.mw.dto.TicketResponseDto;
+import com.finnomo.mw.dto.UpdateTicketDetailsDto;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.exception.ValidationException;
@@ -90,11 +90,6 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 		log.info("ticket is valid");
 		agentActionDto.setTicket(ticket);
 
-		if (isFaqTicket(ticket)) {
-			log.info("Faq Ticket found, So simply updating by adding a comment");
-			return updateFaqsTicket(agentActionDto);
-		}
-
 		log.info("ticketId: {}, Ticket Category: {} ", agentActionDto.getTicketId(), ticket.getTicketCategory());
 		BORequestType requestType = null;
 		try {
@@ -159,35 +154,46 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 		return responseDTO;
 	}
 
-	private boolean isFaqTicket(Ticket ticket) {
-		return StringUtils.isNotBlank(ticket.getModuleName())
-				&& ApplicationConstants.FAQ.equalsIgnoreCase(ticket.getModuleName());
-	}
+	@Override
+	public ResponseDTO updateTicketDetails(HttpServletRequest request, UpdateTicketDetailsDto updateTicketDetailsDto) {
+		log.info("ticket id: {}", updateTicketDetailsDto.getTicketId());
+		Channel channel = Utility.getChannel(request);
+		if (!Channel.WEB.equals(channel)) {
+			log.info("Invalid Request Code");
+			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
+		}
 
-	private ResponseDTO updateFaqsTicket(AgentActionDto agentActionDto) {
-		log.info("updating FAQ/ user generated ticket ");
-		Ticket ticket = agentActionDto.getTicket();
+		Ticket ticket = coreTicketService.getTicket(updateTicketDetailsDto.getTicketId());
+		ValidatorUtility.isNotNull(ticket, ResponseCodeConstants.TICKET_NOT_FOUND);
+
+		if (!ApplicationConstants.PENDING_STATUS.equalsIgnoreCase(ticket.getTicketStatus())) {
+			log.info("ticket: {} is already completed", updateTicketDetailsDto.getTicketId());
+			throw new ValidationException(ResponseCodeConstants.TICKET_ALREADY_CLOSED);
+		}
+
 		Ticket updateTicketRequest = new Ticket(ticket.getTicketId(), ticket.getTechUserId(),
-				agentActionDto.getImageIds());
+				updateTicketDetailsDto.getImageIds());
 		if (ValidatorUtility.isPendingStatus(updateTicketRequest.getL1Status()))
-			updateTicketRequest.setL1Status(agentActionDto.getApproveStatus().name());
+			updateTicketRequest.setL1Status(updateTicketDetailsDto.getStatus());
 		if (ValidatorUtility.isPendingStatus(updateTicketRequest.getL2Status()))
-			updateTicketRequest.setL2Status(agentActionDto.getApproveStatus().name());
-		if (agentActionDto.getAssignTo() != null)
-			updateTicketRequest.setAssignTo(agentActionDto.getAssignTo());
-		if (agentActionDto.getTicketCategoryId() != null)
-			updateTicketRequest.setTicketCategoryId(agentActionDto.getTicketCategoryId());
-		if (StringUtils.isNotBlank(agentActionDto.getCategoryType()))
-			updateTicketRequest.setCategoryType(agentActionDto.getCategoryType());
-		if (StringUtils.isNotBlank(agentActionDto.getTicketCategory()))
-			updateTicketRequest.setTicketCategory(agentActionDto.getTicketCategory());
-		if (agentActionDto.getShowCommentToCustomer() != null)
-			updateTicketRequest.setShowCommentToCustomer(agentActionDto.getShowCommentToCustomer());
+			updateTicketRequest.setL2Status(updateTicketDetailsDto.getStatus());
+		if (ValidatorUtility.isPendingStatus(updateTicketRequest.getTicketStatus()))
+			updateTicketRequest.setTicketStatus(updateTicketRequest.getTicketStatus());
 
-		if (!ApprovalStatus.PENDING.equals(agentActionDto.getApproveStatus()))
-			updateTicketRequest.setTicketStatus(ApplicationConstants.CLOSED_STATUS);
+		if (updateTicketDetailsDto.getAssignTo() != null) {
+			Long techUserId = Long.valueOf(ticket.getTechUserId());
+			if (!updateTicketDetailsDto.getAssignTo().equals(techUserId))
+				updateTicketRequest.setAssignTo(updateTicketDetailsDto.getAssignTo());
+		}
 
-		updateTicketRequest.setComment(agentActionDto.getApproveComment());
+		if (updateTicketDetailsDto.getTicketCategoryId() != null)
+			updateTicketRequest.setTicketCategoryId(updateTicketDetailsDto.getTicketCategoryId());
+		if (StringUtils.isNotBlank(updateTicketDetailsDto.getCategoryType()))
+			updateTicketRequest.setCategoryType(updateTicketDetailsDto.getCategoryType());
+		if (StringUtils.isNotBlank(updateTicketDetailsDto.getTicketCategory()))
+			updateTicketRequest.setTicketCategory(updateTicketDetailsDto.getTicketCategory());
+		if (updateTicketDetailsDto.getShowCommentToCustomer() != null)
+			updateTicketRequest.setShowCommentToCustomer(updateTicketDetailsDto.getShowCommentToCustomer());
 
 		SaveTicketResponse saveTicketResponse = coreTicketService.updateTicket(updateTicketRequest);
 		log.info("updated FAQ ticket, response: {}", saveTicketResponse);
