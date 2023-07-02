@@ -173,12 +173,16 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 
 		Ticket updateTicketRequest = new Ticket(ticket.getTicketId(), ticket.getTechUserId(),
 				updateTicketDetailsDto.getImageIds());
-		if (ValidatorUtility.isPendingStatus(updateTicketRequest.getL1Status()))
-			updateTicketRequest.setL1Status(updateTicketDetailsDto.getStatus());
-		if (ValidatorUtility.isPendingStatus(updateTicketRequest.getL2Status()))
-			updateTicketRequest.setL2Status(updateTicketDetailsDto.getStatus());
-		if (ValidatorUtility.isPendingStatus(updateTicketRequest.getTicketStatus()))
-			updateTicketRequest.setTicketStatus(updateTicketRequest.getTicketStatus());
+
+		if (ApplicationConstants.CLOSED_STATUS.equalsIgnoreCase(updateTicketDetailsDto.getStatus())) {
+			updateTicketRequest.setL1Status(ApplicationConstants.APPROVED_STATUS);
+			updateTicketRequest.setL2Status(ApplicationConstants.APPROVED_STATUS);
+			updateTicketRequest.setTicketStatus(ApplicationConstants.CLOSED_STATUS);
+		} else {
+			updateTicketRequest.setL1Status(ApplicationConstants.PENDING_STATUS);
+			updateTicketRequest.setL2Status(ApplicationConstants.PENDING_STATUS);
+			updateTicketRequest.setTicketStatus(ApplicationConstants.PENDING_STATUS);
+		}
 
 		if (updateTicketDetailsDto.getAssignTo() != null) {
 			Long techUserId = Long.valueOf(ticket.getTechUserId());
