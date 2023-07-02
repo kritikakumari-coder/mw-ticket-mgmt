@@ -189,6 +189,8 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			if (!updateTicketDetailsDto.getAssignTo().equals(techUserId))
 				updateTicketRequest.setAssignTo(updateTicketDetailsDto.getAssignTo());
 		}
+		if(StringUtils.isNotBlank(updateTicketDetailsDto.getComment()))
+			updateTicketRequest.setComment(updateTicketDetailsDto.getComment());
 
 		if (updateTicketDetailsDto.getTicketCategoryId() != null)
 			updateTicketRequest.setTicketCategoryId(updateTicketDetailsDto.getTicketCategoryId());
