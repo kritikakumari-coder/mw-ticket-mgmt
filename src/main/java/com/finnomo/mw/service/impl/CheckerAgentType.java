@@ -49,7 +49,7 @@ public class CheckerAgentType extends AgentType {
 			Ticket updateTicketRequest) {
 		if (isRequestCompleted(request, agentActionDto)) {
 			updateTicketRequest.setL2Status(agentActionDto.getApproveStatus().name());
-			updateTicketRequest.setTicketStatus(agentActionDto.getApproveStatus().name());
+			updateTicketRequest.setTicketStatus(ApplicationConstants.CLOSED_STATUS);
 		}
 	}
 

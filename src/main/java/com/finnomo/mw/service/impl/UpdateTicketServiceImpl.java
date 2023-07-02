@@ -19,6 +19,7 @@ import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.core.repo.AgentDetailRepository;
 import com.finnomo.mw.core.repo.AgentLevelDataRepository;
 import com.finnomo.mw.dto.AgentActionDto;
+import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.BulkAgentActionDto;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
@@ -183,7 +184,9 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 		if (agentActionDto.getShowCommentToCustomer() != null)
 			updateTicketRequest.setShowCommentToCustomer(agentActionDto.getShowCommentToCustomer());
 
-		updateTicketRequest.setTicketStatus(agentActionDto.getApproveStatus().name());
+		if (!ApprovalStatus.PENDING.equals(agentActionDto.getApproveStatus()))
+			updateTicketRequest.setTicketStatus(ApplicationConstants.CLOSED_STATUS);
+
 		updateTicketRequest.setComment(agentActionDto.getApproveComment());
 
 		SaveTicketResponse saveTicketResponse = coreTicketService.updateTicket(updateTicketRequest);
