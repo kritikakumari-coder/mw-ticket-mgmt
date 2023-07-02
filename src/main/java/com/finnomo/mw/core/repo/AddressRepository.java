@@ -47,4 +47,14 @@ public class AddressRepository {
 		return webClient.getFirstInstance(responseDTO, Address.class);
 	}
 
+	public Address findFirstByCustomerIdAndCustomerAddressTypeAndUserType(Long customerId, AddressTypeEnum addressType,
+			AddressUserType userType) {
+		List<SearchCriteria> params = Arrays.asList(
+				new SearchCriteria(CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+				new SearchCriteria(ADDRESS_TYPE, addressType, SearchOperation.EQUAL),
+				new SearchCriteria(USER_TYPE, userType, SearchOperation.EQUAL));
+		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreConstants.CUSTOMER_ADDRESS, params, null);
+		return webClient.getFirstInstance(responseDTO, Address.class);
+	}
+
 }
