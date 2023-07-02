@@ -51,18 +51,6 @@ public class AgentActionDto {
 	@Schema(description = "This is failed org sub types field in org kyc rejection")
 	private List<OrgSubKYCTypes> failedOrgSubTypes;
 
-//	For user generated ticket fields for update are(status, type, subType, assignee, comment, imageIds)
-	@Schema(description = "This is assignTo field")
-	private Long assignTo;
-	@Schema(description = "This is ticket category Id field")
-	private Long ticketCategoryId;
-	@Schema(description = "This is categoryType field")
-	private String categoryType;
-	@Schema(description = "This is ticketCategory field")
-	private String ticketCategory;
-	@Schema(description = "This is show Comment To customer  field")
-	private Boolean showCommentToCustomer;
-
 	@JsonIgnore
 	private String agentId;
 

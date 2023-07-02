@@ -11,6 +11,7 @@ public class ApplicationConstants {
 	public static final String APPROVED_STATUS = "SUCCESS";
 	public static final String PENDING_STATUS = "PENDING";
 	public static final String REJECTED_STATUS = "REJECTED";
+	public static final String CLOSED_STATUS = "CLOSED";
 
 	public static final String NO_MC = "no_mc";
 	public static final String CHECKER = "checker";
