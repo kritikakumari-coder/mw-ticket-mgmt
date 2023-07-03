@@ -1,6 +1,7 @@
 package com.finnomo.mw.controller;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -31,7 +32,7 @@ public class UpdateTicketController {
 	@PostMapping
 	@Operation(summary = "This API is used to take any action on any ticket as per the agent role", description = "taking L1 action if agent is maker: taking L2 action if agent is checker")
 	public ResponseEntity<ResponseDTO> updateTicket(HttpServletRequest request,
-			@RequestBody AgentActionDto agentActionDto) {
+			@RequestBody @Valid AgentActionDto agentActionDto) {
 		log.info("updateTicket() started with request: {}", agentActionDto);
 		ResponseDTO responseDTO = updateTicketService.updateTicket(request, agentActionDto);
 		log.info("updateTicket() completed with request: {}", responseDTO);

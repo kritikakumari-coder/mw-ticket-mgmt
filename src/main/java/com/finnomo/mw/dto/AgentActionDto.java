@@ -4,6 +4,7 @@ import java.util.List;
 
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Positive;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.finnomo.mw.core.model.AgentDetail;
@@ -33,15 +34,19 @@ public class AgentActionDto {
 	}
 
 	@NotBlank
+	@NotNull
 	@Schema(description = "This is approve reason field")
 	private String approveReason;
-	@NotBlank
+	
+	@NotNull
 	@Schema(description = "This is approve status field")
 	private ApprovalStatus approveStatus;
 	@NotBlank
+	@NotNull
 	@Schema(description = "This is approve comment field")
 	private String approveComment;
 	@NotNull
+	@Positive
 	@Schema(description = "This is ticket Id field")
 	private Long ticketId;
 
