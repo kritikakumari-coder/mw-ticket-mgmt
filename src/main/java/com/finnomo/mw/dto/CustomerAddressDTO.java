@@ -34,5 +34,9 @@ public class CustomerAddressDTO {
 	private String country;
 
 	private AddressTypeEnum customerAddressType;
+	
+	private String customerTown;
+	
+	private String buildingNumber;
 
 }
