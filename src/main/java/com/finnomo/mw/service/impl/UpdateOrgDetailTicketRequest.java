@@ -3,6 +3,7 @@ package com.finnomo.mw.service.impl;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -31,11 +32,14 @@ import com.finnomo.mw.dto.CustomerAddressDTO;
 import com.finnomo.mw.dto.MerchantCoreMasterData;
 import com.finnomo.mw.dto.OrgUpdateDetailDto;
 import com.finnomo.mw.dto.OrgUpdateRequestDto;
+import com.finnomo.mw.dto.OrganisationServiceChargeDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.SignatoryUpdateModel;
 import com.finnomo.mw.enums.ActionType;
 import com.finnomo.mw.enums.AddressUserType;
+import com.finnomo.mw.model.OrgCommission;
+import com.finnomo.mw.mw.repo.OrgCommissionRepository;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.DateUtility;
 import com.finnomo.mw.utility.NonNullBeanUtil;
@@ -72,6 +76,9 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 
 	@Autowired
 	private SignatoryModelRepository signatoryModelRepository;
+	
+	@Autowired
+	OrgCommissionRepository orgCommissionRepository;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -97,6 +104,7 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 				.getObjectFromTicketData(agentActionDto.getTicket().getTicketData(), OrgUpdateDetailDto.class);
 
 		OrgUpdateRequestDto updateDetails = orgUpdateDetailDto.getUpdateDetails();
+		List<OrganisationServiceChargeDTO> orgServiceCharge = orgUpdateDetailDto.getOrganisationServiceCharge();
 		MerchantCoreMasterData masterData = MerchantCoreMasterData.builder().build();
 
 		if (CollectionUtils.isNotEmpty(orgUpdateDetailDto.getImageIds())) {
@@ -160,7 +168,8 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		}
 
 		updateCustomerProfile(orgUpdateDetailDto, customerProfile, masterData);
-
+		if (CollectionUtils.isNotEmpty(orgServiceCharge))
+			updateOrgServiceCharge(orgServiceCharge, customerId, masterData);
 		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
 
 		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
@@ -339,5 +348,33 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		address.setBuildingNumber(StringUtils.defaultIfBlank(addressOrg.getBuildingNumber(),address.getBuildingNumber()));
 		
 	}
+	
+	private void updateOrgServiceCharge(List<OrganisationServiceChargeDTO> orgServiceCharge, Long customerId,
+			MerchantCoreMasterData masterData) {
+		List<OrgCommission> serviceCharge = orgCommissionRepository.findAllByOrgCode(String.valueOf(customerId));
+		if (!CollectionUtils.isEmpty(serviceCharge)) {
+			for (OrgCommission orgCharge : serviceCharge) {
+				try {
+					orgCommissionRepository.delete(orgCharge.getId());
+				} catch (Exception e) {
+					log.error("failed to delete existing serviceCharge , reason :  {}", e.getLocalizedMessage());
+				}
+			}
+
+		}
+
+		List<OrgCommission> updatedServiceCharge = orgServiceCharge.stream().map(orgServiceChargeDTO ->
+
+		OrgCommission.builder().orgCode(String.valueOf(customerId)).slabStart(orgServiceChargeDTO.getStartRange())
+				.slabEnd(orgServiceChargeDTO.getEndRange()).commissionValue(orgServiceChargeDTO.getVodafoneComm())
+				.commissionType(orgServiceChargeDTO.getCommisionType())
+				.dateTimeOfLastUpdate(DateUtility.getCurrentTimeStamp()).commissionSource("MERCHANT")
+				.commissionValueFlat(orgServiceChargeDTO.getVodafoneCommFlat()).build()
+
+		).collect(Collectors.toList());
+		masterData.setOrgServiceCharge(updatedServiceCharge);
+
+	}
+
 
 }

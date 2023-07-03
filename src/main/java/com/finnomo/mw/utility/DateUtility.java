@@ -60,5 +60,9 @@ public class DateUtility {
 			return new Date(date);
 		return null;
 	}
+	public static Timestamp getCurrentTimeStamp() {
+		java.sql.Date currentDate = new java.sql.Date(System.currentTimeMillis());
+		return new Timestamp(currentDate.getTime());
+	}
 
 }

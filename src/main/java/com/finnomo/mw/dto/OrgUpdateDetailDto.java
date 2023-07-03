@@ -26,4 +26,6 @@ public class OrgUpdateDetailDto {
 	private List<SignatoryUpdateModel> signatories;
 	private SignatoryUpdateModel powerOfAttorney;
 	private List<String> imageIds;
+	private List<OrganisationServiceChargeDTO> organisationServiceCharge;
+
 }
