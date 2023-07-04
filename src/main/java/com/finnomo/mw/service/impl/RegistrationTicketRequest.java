@@ -78,7 +78,7 @@ public class RegistrationTicketRequest implements TicketRequest {
 			eventLockService.unlockByEvent(customerId, customerProfile.getMobile(), LockEventType.QID_EXTENDED);
 			
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
-			queueDTO.setCodeConstant(EngagementConstants.ORG_KYC_APPROVED);
+			queueDTO.setCodeConstant(EngagementConstants.CUSTOMER_KYC_APPROVED);
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 
 			log.info("approvedStatus is Failure");
@@ -91,7 +91,7 @@ public class RegistrationTicketRequest implements TicketRequest {
 
 			notificationService.sendInAppNotification(customerId, ClickAction.KYC_REJECTED.name(), map,
 					ClickAction.KYC_REJECTED.name());
-			queueDTO.setCodeConstant(EngagementConstants.ORG_KYC_REJECT);
+			queueDTO.setCodeConstant(EngagementConstants.CUSTOMER_KYC_REJECT);
 			additionalFields.put(EngagementConstants.REJECTION_REASON, agentActionDto.getApproveReason());
 		} else {
 			log.info("approvedStatus is neither Success not Failure");
