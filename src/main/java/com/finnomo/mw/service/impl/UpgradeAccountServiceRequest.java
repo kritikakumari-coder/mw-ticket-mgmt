@@ -19,6 +19,7 @@ import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.TicketAttachment;
 import com.finnomo.mw.dto.UpdateAccountStatusDTO;
+import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.grpc.config.UpdateAccountService.MessageResponse;
 import com.finnomo.mw.grpc.config.UpdateAccountService.UserAccountStatusUpdateRequest;
 import com.finnomo.mw.grpc.config.UserAccountServiceGrpc;
@@ -36,9 +37,6 @@ import lombok.extern.slf4j.Slf4j;
 public class UpgradeAccountServiceRequest implements TicketRequest {
 
 	@Autowired
-	private CoreTicketService coreTicketService;
-
-	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
 
 	@Value("${mw.registration.url}")
@@ -47,13 +45,13 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 	@Value("${registration.grpc.port}")
 	String grpcPort;
 
-	@Autowired
-	private AgentDetailRepository agentDetailRepo;
-
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		try {
-
+			if (!ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
+				log.info("status is not success, so returning back");
+				return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
+			}
 			AgentDetail l2AgentProfile = agentActionDto.getAgentDetail();
 			Ticket ticket = agentActionDto.getTicket();
 			UpdateAccountStatusDTO updateAccountDTO = getDto(ticket);
