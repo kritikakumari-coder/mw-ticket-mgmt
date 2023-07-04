@@ -4,6 +4,7 @@ import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.core.model.AgentLevelData;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.AgentActionDto;
@@ -53,7 +54,7 @@ public class NoMcAgentType extends AgentType {
 			Ticket updateTicketRequest) {
 		updateTicketRequest.setL1Status(agentActionDto.getAgentLevelData().getL1ApproveStatus());
 		updateTicketRequest.setL2Status(agentActionDto.getApproveStatus().name());
-		updateTicketRequest.setTicketStatus(agentActionDto.getApproveStatus().name());
+		updateTicketRequest.setTicketStatus(ApplicationConstants.CLOSED_STATUS);
 	}
 
 }

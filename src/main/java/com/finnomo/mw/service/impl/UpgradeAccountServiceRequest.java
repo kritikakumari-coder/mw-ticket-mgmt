@@ -1,9 +1,8 @@
 package com.finnomo.mw.service.impl;
 
-import java.util.Set;
-
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,6 +14,7 @@ import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.core.repo.AgentDetailRepository;
 import com.finnomo.mw.dto.AgentActionDto;
+import com.finnomo.mw.dto.RemarksDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.TicketAttachment;
@@ -37,9 +37,6 @@ import lombok.extern.slf4j.Slf4j;
 public class UpgradeAccountServiceRequest implements TicketRequest {
 
 	@Autowired
-	private CoreTicketService coreTicketService;
-
-	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
 
 	@Value("${mw.registration.url}")
@@ -47,9 +44,6 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 
 	@Value("${registration.grpc.port}")
 	String grpcPort;
-	
-	@Autowired
-	private AgentDetailRepository agentDetailRepo;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -58,17 +52,9 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 				log.info("status is not success, so returning back");
 				return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
 			}
-			UpdateAccountStatusDTO updateAccountDTO = null;
-			AgentDetail l2AgentProfile = agentDetailRepo.findByAgentId(Long.valueOf(agentActionDto.getAgentId()));
-			Ticket ticket = coreTicketService.getTicket(agentActionDto.getTicketId());
-			Set<TicketAttachment> ticketSet = ticket.getUserTicketRemarks().getRemarks().get(0).getTicketAttachments();
-			for (TicketAttachment element : ticketSet) {
-				if (element instanceof TicketAttachment) {
-					TicketAttachment ticketDataElement = element;
-					updateAccountDTO = Utility.getTicketData(ticketDataElement.getTicketData(),
-							UpdateAccountStatusDTO.class);
-				}
-			}
+			AgentDetail l2AgentProfile = agentActionDto.getAgentDetail();
+			Ticket ticket = agentActionDto.getTicket();
+			UpdateAccountStatusDTO updateAccountDTO = getDto(ticket);
 			if (updateAccountDTO == null) {
 				log.error("No existing L1 agent request found for ticketId : {}", agentActionDto.getTicketId());
 				return responseDTOBuilder.build(ResponseCodeConstants.NO_DATA_FOUND_CODE);
@@ -78,22 +64,22 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 
 			UserAccountServiceBlockingStub stub = UserAccountServiceGrpc.newBlockingStub(channel);
 
-			MessageResponse grpcResponse = stub.performUserStatusUpdateAction(UserAccountStatusUpdateRequest
-					.newBuilder().setMobile(updateAccountDTO.getMobile())
-					.setAgentLevelDataId(Long.valueOf(ticket.getAgentLevelDataId()))
-					.setIsActive(updateAccountDTO.getIsActive() == null ? true : false)
-					.setAgentId(agentActionDto.getAgentId())
-					.setApproveReason(StringUtils.isEmpty(agentActionDto.getApproveReason()) ? ""
-							: agentActionDto.getApproveReason())
-					.setApproveStatus(agentActionDto.getApproveStatus().name())
-					.setAprroveComment(agentActionDto.getApproveComment())
-					.setAgentName(l2AgentProfile.getAgentName() == null ? "" : l2AgentProfile.getAgentName())
-					.setRequestType(updateAccountDTO.getRequestType().name())
-					.setUserType(ApplicationConstants.CHECKER.toUpperCase()).setIscheckerReqd(false)
-					.setUserTypeCheck(updateAccountDTO.getUserTypeCheck().name())
-					.setUserSubType(updateAccountDTO.getUserSubType().name())
-					.setLockType(updateAccountDTO.getLockType().name())
-					.setTicketId(String.valueOf(agentActionDto.getTicketId())).build());
+			MessageResponse grpcResponse = stub.performUserStatusUpdateAction(
+					UserAccountStatusUpdateRequest.newBuilder().setMobile(updateAccountDTO.getMobile())
+							.setAgentLevelDataId(Long.valueOf(ticket.getAgentLevelDataId()))
+							.setIsActive(updateAccountDTO.getIsActive() == null ? true : false)
+							.setAgentId(agentActionDto.getAgentId())
+							.setApproveReason(StringUtils.isEmpty(agentActionDto.getApproveReason()) ? ""
+									: agentActionDto.getApproveReason())
+							.setApproveStatus(agentActionDto.getApproveStatus().name())
+							.setAprroveComment(agentActionDto.getApproveComment())
+							.setAgentName(l2AgentProfile.getAgentName() == null ? "" : l2AgentProfile.getAgentName())
+							.setRequestType(updateAccountDTO.getRequestType().name())
+							.setUserType(ApplicationConstants.CHECKER.toUpperCase()).setIscheckerReqd(false)
+							.setUserTypeCheck(updateAccountDTO.getUserTypeCheck().name())
+							.setUserSubType(updateAccountDTO.getUserSubType().name())
+							.setLockType(updateAccountDTO.getLockType().name())
+							.setTicketId(String.valueOf(agentActionDto.getTicketId())).build());
 			channel.shutdown();
 			log.info("Response from registration grpc service : {}", grpcResponse.getMessage());
 			MessageResponse response = MessageResponse.newBuilder().setMessageCode(grpcResponse.getMessageCode())
@@ -108,6 +94,20 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 	@Override
 	public String getAgentModule() {
 		return "change_account_status";
+	}
+
+	private UpdateAccountStatusDTO getDto(Ticket ticket) {
+		if (ticket.getUserTicketRemarks() != null
+				&& CollectionUtils.isNotEmpty(ticket.getUserTicketRemarks().getRemarks())) {
+			for (RemarksDTO remarksDTO : ticket.getUserTicketRemarks().getRemarks()) {
+				for (TicketAttachment attachment : remarksDTO.getTicketAttachments()) {
+					if (attachment.getTicketData() != null) {
+						return Utility.getTicketData(attachment.getTicketData(), UpdateAccountStatusDTO.class);
+					}
+				}
+			}
+		}
+		return null;
 	}
 
 }

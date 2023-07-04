@@ -1,6 +1,7 @@
 package com.finnomo.mw.controller;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -14,6 +15,7 @@ import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.BulkAgentActionDto;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.UpdateTicketDetailsDto;
 import com.finnomo.mw.service.UpdateTicketService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -30,10 +32,20 @@ public class UpdateTicketController {
 	@PostMapping
 	@Operation(summary = "This API is used to take any action on any ticket as per the agent role", description = "taking L1 action if agent is maker: taking L2 action if agent is checker")
 	public ResponseEntity<ResponseDTO> updateTicket(HttpServletRequest request,
-			@RequestBody AgentActionDto agentActionDto) {
+			@RequestBody @Valid AgentActionDto agentActionDto) {
 		log.info("updateTicket() started with request: {}", agentActionDto);
 		ResponseDTO responseDTO = updateTicketService.updateTicket(request, agentActionDto);
 		log.info("updateTicket() completed with request: {}", responseDTO);
+		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+	}
+
+	@PostMapping(value = APIConstants.DETAILS)
+	@Operation(summary = "This API is used to update Ticket details ", description = "updating ticket details")
+	public ResponseEntity<ResponseDTO> updateTicket(HttpServletRequest request,
+			@RequestBody UpdateTicketDetailsDto updateTicketDetailsDto) {
+		log.info("updateTicketDetails() started with request: {}", updateTicketDetailsDto);
+		ResponseDTO responseDTO = updateTicketService.updateTicketDetails(request, updateTicketDetailsDto);
+		log.info("updateTicketDetails() completed with request: {}", responseDTO);
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}
 

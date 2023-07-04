@@ -4,6 +4,7 @@ import java.util.List;
 
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Positive;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.finnomo.mw.core.model.AgentDetail;
@@ -33,15 +34,19 @@ public class AgentActionDto {
 	}
 
 	@NotBlank
+	@NotNull
 	@Schema(description = "This is approve reason field")
 	private String approveReason;
-	@NotBlank
+	
+	@NotNull
 	@Schema(description = "This is approve status field")
 	private ApprovalStatus approveStatus;
 	@NotBlank
+	@NotNull
 	@Schema(description = "This is approve comment field")
 	private String approveComment;
 	@NotNull
+	@Positive
 	@Schema(description = "This is ticket Id field")
 	private Long ticketId;
 
@@ -50,18 +55,6 @@ public class AgentActionDto {
 
 	@Schema(description = "This is failed org sub types field in org kyc rejection")
 	private List<OrgSubKYCTypes> failedOrgSubTypes;
-
-//	For user generated ticket fields for update are(status, type, subType, assignee, comment, imageIds)
-	@Schema(description = "This is assignTo field")
-	private Long assignTo;
-	@Schema(description = "This is ticket category Id field")
-	private Long ticketCategoryId;
-	@Schema(description = "This is categoryType field")
-	private String categoryType;
-	@Schema(description = "This is ticketCategory field")
-	private String ticketCategory;
-	@Schema(description = "This is show Comment To customer  field")
-	private Boolean showCommentToCustomer;
 
 	@JsonIgnore
 	private String agentId;

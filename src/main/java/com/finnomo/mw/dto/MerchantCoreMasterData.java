@@ -10,6 +10,7 @@ import com.finnomo.mw.core.model.OrgSubKYC;
 import com.finnomo.mw.core.model.OrganizationDetails;
 import com.finnomo.mw.core.model.SignatoryModel;
 import com.finnomo.mw.core.model.UserDetail;
+import com.finnomo.mw.model.OrgCommission;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -32,6 +33,7 @@ public class MerchantCoreMasterData {
 	private UserDetail userDetail;
 	private List<SignatoryModel> signatories;
 	private SignatoryModel powerOfAttorney;
+	private List<OrgCommission> orgServiceCharge;
 
 	public void addOrgAddress(Address address) {
 		if (this.orgAddress == null)
