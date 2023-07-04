@@ -32,6 +32,7 @@ import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.service.NotificationService;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.utility.DateUtility;
 import com.finnomo.mw.utility.ValidatorUtility;
 import com.finnomo.mw.utility.WebClientUtility;
 
@@ -88,7 +89,8 @@ public class OrgKycTicketRequest implements TicketRequest {
 
 		List<OrgSubKYC> orgSubKYCs = orgSubKycRepository.findAllByCustomerKycId(customerKyc.getKycDetailsId());
 		ValidatorUtility.isNotNull(orgSubKYCs, ResponseCodeConstants.INVALID_REQUEST_CODE);
-
+		Map<String, Object> map = new HashMap<>();
+		map.put(EngagementConstants.DATE_TIME, DateUtility.notificationDateTime());
 		customerKyc.setKycTicketId(String.valueOf(agentActionDto.getTicketId()));
 		ResponseDTO responseDTO = null;
 		if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
@@ -96,7 +98,8 @@ public class OrgKycTicketRequest implements TicketRequest {
 			orgSubKYCs.forEach(s -> s.setSubKycStatus(KycStatus.SUCCESS));
 
 			eventLockService.unlockByEvent(customerId, customerProfile.getMobile(), LockEventType.KYC_APPROVED);
-			
+			notificationService.sendEmailAndSmsToTopic(customerId, EngagementConstants.UPDATE_ORG_KYC_SUCCESS_CODE,
+					map);
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 			customerKyc.setKycStatus(KycStatus.FAILURE);
@@ -111,13 +114,16 @@ public class OrgKycTicketRequest implements TicketRequest {
 
 			eventLockService.lockByEvent(customerId, customerProfile.getMobile(), LockEventType.KYC_REJECTED);
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
-			Map<String, Object> map = new HashMap<>();
+
 			map.put(ApplicationConstants.REJECTION_REASON, agentActionDto.getApproveReason());
 			map.put(EngagementConstants.BRAND_NAME, brandName);
+
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
 
 			notificationService.sendInAppNotification(customerId, ClickAction.KYC_REJECTED.name(), map,
 					ClickAction.KYC_REJECTED.name());
+			notificationService.sendEmailAndSmsToTopic(customerId, EngagementConstants.UPDATE_ORG_KYC_FAILURE_CODE,
+					map);
 		} else {
 			log.info("approvedStatus is neither Success not Failure");
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);

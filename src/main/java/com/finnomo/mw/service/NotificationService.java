@@ -22,4 +22,10 @@ public class NotificationService {
 		producer.sendMsgToTopic(queueDTO);
 	}
 
+	public void sendEmailAndSmsToTopic(Long customerId, String code, Map<String, Object> map) {
+		QueueDTO queueDTO = QueueDTO.builder().additionalFields(map).customerId(customerId).codeConstant(code).build();
+		producer.sendEmailAndSmsToTopic(queueDTO);
+
+	}
+
 }

@@ -18,8 +18,9 @@ public class EngagementConstants {
 	public static final String ORG_KYC_APPROVED = "4061";
 	public static final String DATE_TIME = "dateTime";
 	public static final String REJECTION_REASON = "rejectionReason";
-	
+
 	public static final String CUSTOMER_KYC_REJECT = "370";
 	public static final String CUSTOMER_KYC_APPROVED = "300";
-
+	public static final String UPDATE_ORG_KYC_FAILURE_CODE = "4082";
+	public static final String UPDATE_ORG_KYC_SUCCESS_CODE = "4083";
 }
