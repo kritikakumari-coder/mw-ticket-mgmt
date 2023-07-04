@@ -41,6 +41,7 @@ public class UpdateOrgFunctionalityTicketRequest implements TicketRequest {
 
 	@Autowired
 	OrganizationDetailsRepository organizationDetailsRepo;
+
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		if (!ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
@@ -57,10 +58,11 @@ public class UpdateOrgFunctionalityTicketRequest implements TicketRequest {
 		log.info("customer profile found for customerId: {}", customerId);
 
 		log.info("checking ticket Data");
-		ValidatorUtility.isNotNull(agentActionDto.getTicket().getTicketData(), ResponseCodeConstants.EXCEPTION_CODE);
+		String ticketData = getTicketData(agentActionDto.getTicket());
+		ValidatorUtility.isNotNull(ticketData, ResponseCodeConstants.INVALID_REQUEST_CODE);
 
-		OrgUpdateFunctionalityDto orgUpdateFunctionalityDto = Utility
-				.getObjectFromTicketData(agentActionDto.getTicket().getTicketData(), OrgUpdateFunctionalityDto.class);
+		OrgUpdateFunctionalityDto orgUpdateFunctionalityDto = Utility.getObjectFromTicketData(ticketData,
+				OrgUpdateFunctionalityDto.class);
 		ValidatorUtility.isNotNull(orgUpdateFunctionalityDto, ResponseCodeConstants.NO_DATA_FOUND_CODE);
 
 		RolesAccessMapping rolesAccessMapping = rolesAccessMappingRepository
@@ -74,10 +76,11 @@ public class UpdateOrgFunctionalityTicketRequest implements TicketRequest {
 
 		NonNullBeanUtil.copyProperties(orgUpdateFunctionalityDto.getFunctionality(), rolesAccessMapping);
 		rolesAccessMappingRepository.save(rolesAccessMapping);
-		if(orgUpdateFunctionalityDto.getFunctionality()!=null && orgUpdateFunctionalityDto.getFunctionality().getDigitalCapabilities()!=null) {
+		if (orgUpdateFunctionalityDto.getFunctionality() != null
+				&& orgUpdateFunctionalityDto.getFunctionality().getDigitalCapabilities() != null) {
 			Map<String, Object> map = new HashMap<>();
 			map.put("digitalCapabilities", orgUpdateFunctionalityDto.getFunctionality().getDigitalCapabilities());
-			organizationDetailsRepo.update(String.valueOf(customerId),map);
+			organizationDetailsRepo.update(String.valueOf(customerId), map);
 		}
 
 		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);

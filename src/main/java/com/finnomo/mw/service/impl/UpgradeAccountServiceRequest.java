@@ -2,7 +2,6 @@ package com.finnomo.mw.service.impl;
 
 import javax.servlet.http.HttpServletRequest;
 
-import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -12,21 +11,18 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.Ticket;
-import com.finnomo.mw.core.repo.AgentDetailRepository;
 import com.finnomo.mw.dto.AgentActionDto;
-import com.finnomo.mw.dto.RemarksDTO;
+import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
-import com.finnomo.mw.dto.TicketAttachment;
 import com.finnomo.mw.dto.UpdateAccountStatusDTO;
-import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.grpc.config.UpdateAccountService.MessageResponse;
 import com.finnomo.mw.grpc.config.UpdateAccountService.UserAccountStatusUpdateRequest;
 import com.finnomo.mw.grpc.config.UserAccountServiceGrpc;
 import com.finnomo.mw.grpc.config.UserAccountServiceGrpc.UserAccountServiceBlockingStub;
-import com.finnomo.mw.service.CoreTicketService;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.Utility;
+import com.finnomo.mw.utility.ValidatorUtility;
 
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
@@ -54,7 +50,9 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 			}
 			AgentDetail l2AgentProfile = agentActionDto.getAgentDetail();
 			Ticket ticket = agentActionDto.getTicket();
-			UpdateAccountStatusDTO updateAccountDTO = getDto(ticket);
+			String ticketData = getTicketData(agentActionDto.getTicket());
+			ValidatorUtility.isNotNull(ticketData, ResponseCodeConstants.INVALID_REQUEST_CODE);
+			UpdateAccountStatusDTO updateAccountDTO = Utility.getTicketData(ticketData, UpdateAccountStatusDTO.class);
 			if (updateAccountDTO == null) {
 				log.error("No existing L1 agent request found for ticketId : {}", agentActionDto.getTicketId());
 				return responseDTOBuilder.build(ResponseCodeConstants.NO_DATA_FOUND_CODE);
@@ -95,19 +93,4 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 	public String getAgentModule() {
 		return "change_account_status";
 	}
-
-	private UpdateAccountStatusDTO getDto(Ticket ticket) {
-		if (ticket.getUserTicketRemarks() != null
-				&& CollectionUtils.isNotEmpty(ticket.getUserTicketRemarks().getRemarks())) {
-			for (RemarksDTO remarksDTO : ticket.getUserTicketRemarks().getRemarks()) {
-				for (TicketAttachment attachment : remarksDTO.getTicketAttachments()) {
-					if (attachment.getTicketData() != null) {
-						return Utility.getTicketData(attachment.getTicketData(), UpdateAccountStatusDTO.class);
-					}
-				}
-			}
-		}
-		return null;
-	}
-
 }

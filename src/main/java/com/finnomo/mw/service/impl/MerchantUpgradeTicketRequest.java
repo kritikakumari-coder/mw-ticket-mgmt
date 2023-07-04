@@ -72,12 +72,12 @@ public class MerchantUpgradeTicketRequest implements TicketRequest {
 			log.info("request rejected successfully for ticketId: {}", agentActionDto.getTicketId());
 
 		} else if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
-
+			
 			log.info("request is success for updating ");
-			ValidatorUtility.isNotNull(agentActionDto.getTicket().getTicketData(),
-					ResponseCodeConstants.INVALID_REQUEST_CODE);
-			MerchantUpgradeDto merchantUpgradeDto = Utility
-					.getObjectFromTicketData(agentActionDto.getTicket().getTicketData(), MerchantUpgradeDto.class);
+			String ticketData = getTicketData(agentActionDto.getTicket());
+			ValidatorUtility.isNotNull(ticketData, ResponseCodeConstants.INVALID_REQUEST_CODE);
+			MerchantUpgradeDto merchantUpgradeDto = Utility.getObjectFromTicketData(ticketData,
+					MerchantUpgradeDto.class);
 			merchantUpgradeDto.setCustomerId(customerId);
 
 			log.info("saving details after changing subType");

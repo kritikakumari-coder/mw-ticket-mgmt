@@ -76,7 +76,7 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 
 	@Autowired
 	private SignatoryModelRepository signatoryModelRepository;
-	
+
 	@Autowired
 	OrgCommissionRepository orgCommissionRepository;
 
@@ -98,10 +98,10 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		ValidatorUtility.isNotNull(customerProfile, ResponseCodeConstants.NO_ACTIVE_CUSTOMER_FOUND_CODE);
 
 		log.info("checking ticket Data");
-		ValidatorUtility.isNotNull(agentActionDto.getTicket().getTicketData(), ResponseCodeConstants.EXCEPTION_CODE);
+		String ticketData = getTicketData(agentActionDto.getTicket());
+		ValidatorUtility.isNotNull(ticketData, ResponseCodeConstants.INVALID_REQUEST_CODE);
 
-		OrgUpdateDetailDto orgUpdateDetailDto = Utility
-				.getObjectFromTicketData(agentActionDto.getTicket().getTicketData(), OrgUpdateDetailDto.class);
+		OrgUpdateDetailDto orgUpdateDetailDto = Utility.getObjectFromTicketData(ticketData, OrgUpdateDetailDto.class);
 
 		OrgUpdateRequestDto updateDetails = orgUpdateDetailDto.getUpdateDetails();
 		List<OrganisationServiceChargeDTO> orgServiceCharge = orgUpdateDetailDto.getOrganisationServiceCharge();
@@ -130,27 +130,29 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 						.setDateOfEst(DateUtility.getDateFromLong(updateDetails.getEstDate(), DateUtility.DD_MM_YYYY));
 			masterData.setOrganizationDetails(orgDetails);
 		}
-		
+
 		if (orgUpdateDetailDto.getAddressOfEst() != null) {
 			Address address = addressRepository.findFirstByCustomerIdAndCustomerAddressTypeAndUserType(customerId,
-					AddressTypeEnum.PRIMARY,AddressUserType.ORGANIZATION);
+					AddressTypeEnum.PRIMARY, AddressUserType.ORGANIZATION);
 			if (address == null)
-				address = Address.builder().customerId(customerId).addressType(AddressTypeEnum.PRIMARY).userType(AddressUserType.ORGANIZATION).build();
+				address = Address.builder().customerId(customerId).addressType(AddressTypeEnum.PRIMARY)
+						.userType(AddressUserType.ORGANIZATION).build();
 
-				log.info("updating primary address");
-				updateAddressFields(orgUpdateDetailDto.getAddressOfEst(), address);
-				masterData.addOrgAddress(address);
+			log.info("updating primary address");
+			updateAddressFields(orgUpdateDetailDto.getAddressOfEst(), address);
+			masterData.addOrgAddress(address);
 		}
 
 		if (orgUpdateDetailDto.getAddressOfHq() != null) {
 			Address address = addressRepository.findFirstByCustomerIdAndCustomerAddressTypeAndUserType(customerId,
-					AddressTypeEnum.SECONDARY,AddressUserType.ORGANIZATION);
+					AddressTypeEnum.SECONDARY, AddressUserType.ORGANIZATION);
 			if (address == null)
-				address = Address.builder().customerId(customerId).addressType(AddressTypeEnum.SECONDARY).userType(AddressUserType.ORGANIZATION).build();
+				address = Address.builder().customerId(customerId).addressType(AddressTypeEnum.SECONDARY)
+						.userType(AddressUserType.ORGANIZATION).build();
 
-				log.info("updating secondary address");
-				updateAddressFields(orgUpdateDetailDto.getAddressOfHq(), address);
-				masterData.addOrgAddress(address);
+			log.info("updating secondary address");
+			updateAddressFields(orgUpdateDetailDto.getAddressOfHq(), address);
+			masterData.addOrgAddress(address);
 		}
 
 		List<SignatoryUpdateModel> signatories = orgUpdateDetailDto.getSignatories();
@@ -326,29 +328,30 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 				addressType, userType);
 		if (address == null)
 			address = Address.builder().customerId(customerId).addressType(addressType).userType(userType).build();
-		updateAddressFields(addressDTO,address);
+		updateAddressFields(addressDTO, address);
 		return address;
-		
+
 	}
 
 	@Override
 	public String getAgentModule() {
 		return "org_update_profile";
 	}
-	
+
 	private void updateAddressFields(CustomerAddressDTO addressOrg, Address address) {
-		address.setCity(StringUtils.defaultIfBlank(addressOrg.getCustomerCity(),address.getCity()));
-		address.setHouseNo(StringUtils.defaultIfBlank(addressOrg.getCustomerBuildingName(),address.getHouseNo()));
-		address.setPinCode(StringUtils.defaultIfBlank(addressOrg.getCustomerPinCode(),address.getPinCode()));
-		address.setTown(StringUtils.defaultIfBlank(addressOrg.getCustomerTown(),address.getTown()));
-		address.setZoneNumber(StringUtils.defaultIfBlank(addressOrg.getZoneNumber(),address.getZoneNumber()));
-		address.setStreetNumber(StringUtils.defaultIfBlank(addressOrg.getCustomerStreet(),address.getStreetNumber()));
-		address.setUnitNumber(StringUtils.defaultIfBlank(addressOrg.getUnitNumber(),address.getUnitNumber()));
-		address.setCountry(StringUtils.defaultIfBlank(addressOrg.getCountry(),address.getCountry()));
-		address.setBuildingNumber(StringUtils.defaultIfBlank(addressOrg.getBuildingNumber(),address.getBuildingNumber()));
-		
+		address.setCity(StringUtils.defaultIfBlank(addressOrg.getCustomerCity(), address.getCity()));
+		address.setHouseNo(StringUtils.defaultIfBlank(addressOrg.getCustomerBuildingName(), address.getHouseNo()));
+		address.setPinCode(StringUtils.defaultIfBlank(addressOrg.getCustomerPinCode(), address.getPinCode()));
+		address.setTown(StringUtils.defaultIfBlank(addressOrg.getCustomerTown(), address.getTown()));
+		address.setZoneNumber(StringUtils.defaultIfBlank(addressOrg.getZoneNumber(), address.getZoneNumber()));
+		address.setStreetNumber(StringUtils.defaultIfBlank(addressOrg.getCustomerStreet(), address.getStreetNumber()));
+		address.setUnitNumber(StringUtils.defaultIfBlank(addressOrg.getUnitNumber(), address.getUnitNumber()));
+		address.setCountry(StringUtils.defaultIfBlank(addressOrg.getCountry(), address.getCountry()));
+		address.setBuildingNumber(
+				StringUtils.defaultIfBlank(addressOrg.getBuildingNumber(), address.getBuildingNumber()));
+
 	}
-	
+
 	private void updateOrgServiceCharge(List<OrganisationServiceChargeDTO> orgServiceCharge, Long customerId,
 			MerchantCoreMasterData masterData) {
 		List<OrgCommission> serviceCharge = orgCommissionRepository.findAllByOrgCode(String.valueOf(customerId));
@@ -375,6 +378,5 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		masterData.setOrgServiceCharge(updatedServiceCharge);
 
 	}
-
 
 }
