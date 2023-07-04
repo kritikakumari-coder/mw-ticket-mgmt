@@ -18,6 +18,7 @@ import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.repo.CustomerKycRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.dto.AgentActionDto;
+import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
@@ -26,6 +27,7 @@ import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.service.NotificationService;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.utility.DateUtility;
 import com.finnomo.mw.utility.ValidatorUtility;
 
 import lombok.extern.slf4j.Slf4j;
@@ -46,6 +48,8 @@ public class RegistrationTicketRequest implements TicketRequest {
 	private NotificationService notificationService;
 	@Value("${brand.name}")
 	private String brandName;
+	@Autowired
+	private Producer producer;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -60,7 +64,11 @@ public class RegistrationTicketRequest implements TicketRequest {
 
 		Map<String, Object> kycUpdates = new HashMap<>();
 		ResponseDTO responseDTO = null;
-
+		
+		Map<String, Object> additionalFields = new HashMap<>();
+		additionalFields.put(EngagementConstants.DATE_TIME, DateUtility.notificationDateTime());
+		
+		QueueDTO queueDTO = QueueDTO.builder().customerId(customerId).lang(customerProfile.getAppLanguage()).build();
 		if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 			log.info("approvedStatus is Success");
 			kycUpdates.put(CustomerKycRepository.KYC_STATUS, KycStatus.SUCCESS);
@@ -70,7 +78,7 @@ public class RegistrationTicketRequest implements TicketRequest {
 			eventLockService.unlockByEvent(customerId, customerProfile.getMobile(), LockEventType.QID_EXTENDED);
 			
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
-
+			queueDTO.setCodeConstant(EngagementConstants.ORG_KYC_APPROVED);
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 
 			log.info("approvedStatus is Failure");
@@ -83,10 +91,15 @@ public class RegistrationTicketRequest implements TicketRequest {
 
 			notificationService.sendInAppNotification(customerId, ClickAction.KYC_REJECTED.name(), map,
 					ClickAction.KYC_REJECTED.name());
+			queueDTO.setCodeConstant(EngagementConstants.ORG_KYC_REJECT);
+			additionalFields.put(EngagementConstants.REJECTION_REASON, agentActionDto.getApproveReason());
 		} else {
 			log.info("approvedStatus is neither Success not Failure");
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
 		}
+		
+		queueDTO.setAdditionalFields(additionalFields);
+		producer.sendEmailAndSmsToTopic(queueDTO);
 
 		customerKycRepository.updateCustomerKyc(customerKyc, kycUpdates);
 
