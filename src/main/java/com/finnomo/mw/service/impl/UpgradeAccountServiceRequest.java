@@ -19,6 +19,7 @@ import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.TicketAttachment;
 import com.finnomo.mw.dto.UpdateAccountStatusDTO;
+import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.grpc.config.UpdateAccountService.MessageResponse;
 import com.finnomo.mw.grpc.config.UpdateAccountService.UserAccountStatusUpdateRequest;
 import com.finnomo.mw.grpc.config.UserAccountServiceGrpc;
@@ -53,6 +54,10 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		try {
+			if (!ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
+				log.info("status is not success, so returning back");
+				return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
+			}
 			UpdateAccountStatusDTO updateAccountDTO = null;
 			AgentDetail l2AgentProfile = agentDetailRepo.findByAgentId(Long.valueOf(agentActionDto.getAgentId()));
 			Ticket ticket = coreTicketService.getTicket(agentActionDto.getTicketId());
