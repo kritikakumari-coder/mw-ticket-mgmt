@@ -15,10 +15,12 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
+import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.CustomerKyc;
 import com.finnomo.mw.core.model.CustomerKyc.KycStatus;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.OrgSubKYC;
+import com.finnomo.mw.core.repo.AgentDetailRepository;
 import com.finnomo.mw.core.repo.CustomerKycRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.core.repo.OrgSubKycRepository;
@@ -62,6 +64,8 @@ public class OrgKycTicketRequest implements TicketRequest {
 	private EventLockService eventLockService;
 	@Autowired
 	private NotificationService notificationService;
+	@Autowired
+	private AgentDetailRepository agentDetailRepository;
 
 	@Autowired
 	private CustomerProfileRepository customerProfileRepository;
@@ -91,15 +95,23 @@ public class OrgKycTicketRequest implements TicketRequest {
 		ValidatorUtility.isNotNull(orgSubKYCs, ResponseCodeConstants.INVALID_REQUEST_CODE);
 		Map<String, Object> map = new HashMap<>();
 		map.put(EngagementConstants.DATE_TIME, DateUtility.notificationDateTime());
+		map.put(EngagementConstants.MOBILE, customerProfile.getMobile());
+		map.put(EngagementConstants.EMAIL, customerProfile.getEmail());
 		customerKyc.setKycTicketId(String.valueOf(agentActionDto.getTicketId()));
 		ResponseDTO responseDTO = null;
+		AgentDetail agentDetail = agentDetailRepository
+				.findFirstByOrganizationIdAndAgentRoleLike(String.valueOf(customerId), "admin");
+
 		if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 			customerKyc.setKycStatus(KycStatus.SUCCESS);
 			orgSubKYCs.forEach(s -> s.setSubKycStatus(KycStatus.SUCCESS));
 
 			eventLockService.unlockByEvent(customerId, customerProfile.getMobile(), LockEventType.KYC_APPROVED);
-			notificationService.sendEmailAndSmsToTopic(customerId, EngagementConstants.UPDATE_ORG_KYC_SUCCESS_CODE,
+
+			notificationService.sendEmailAndSmsToCustomer(customerId, EngagementConstants.UPDATE_ORG_KYC_SUCCESS_CODE,
 					map);
+			notificationService.sendEmailAndSmsToAgent(agentDetail.getAgentDetailId(),
+					EngagementConstants.UPDATE_ORG_KYC_SUCCESS_CODE, map);
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 			customerKyc.setKycStatus(KycStatus.FAILURE);
@@ -122,7 +134,9 @@ public class OrgKycTicketRequest implements TicketRequest {
 
 			notificationService.sendInAppNotification(customerId, ClickAction.KYC_REJECTED.name(), map,
 					ClickAction.KYC_REJECTED.name());
-			notificationService.sendEmailAndSmsToTopic(customerId, EngagementConstants.UPDATE_ORG_KYC_FAILURE_CODE,
+			notificationService.sendEmailAndSmsToCustomer(customerId, EngagementConstants.UPDATE_ORG_KYC_FAILURE_CODE,
+					map);
+			notificationService.sendEmailAndSmsToAgent(customerId, EngagementConstants.UPDATE_ORG_KYC_FAILURE_CODE,
 					map);
 		} else {
 			log.info("approvedStatus is neither Success not Failure");
