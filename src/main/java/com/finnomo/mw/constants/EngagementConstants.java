@@ -6,6 +6,9 @@ package com.finnomo.mw.constants;
 
 public class EngagementConstants {
 
+	public static String MOBILE = "mobile";
+	public static String EMAIL = "email";
+
 	private EngagementConstants() {
 	}
 
