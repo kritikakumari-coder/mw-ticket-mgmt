@@ -49,6 +49,9 @@ public class MerchantUpgradeTicketRequest implements TicketRequest {
 
 	@Value("${brand.name}")
 	private String brandName;
+	
+	@Value("${call.center.help.details}")
+	private String customerCareHelp;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -62,6 +65,7 @@ public class MerchantUpgradeTicketRequest implements TicketRequest {
 		Map<String, Object> map = new HashMap<>();
 		map.put(EngagementConstants.BRAND_NAME, brandName);
 		map.put(EngagementConstants.MODULE, "Upgrade Merchant");
+		map.put(EngagementConstants.CUSTOMER_CARE_HELP, customerCareHelp);
 		QueueDTO queueDTO = QueueDTO.builder().customerId(customerId).codeConstant(EngagementConstants.UPGRADE_MERCHANT)
 				.lang(customerProfile.getAppLanguage()).additionalFields(map).build();
 		ResponseDTO responseDTO = null;
