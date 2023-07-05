@@ -12,7 +12,7 @@ public final class DelinkAccountServiceGrpc {
 
   private DelinkAccountServiceGrpc() {}
 
-  public static final String SERVICE_NAME = "com.finnomo.mw.grpc.DelinkAccountService";
+  public static final String SERVICE_NAME = "com.finnomo.mw.grpc.config.DelinkAccountService";
 
   // Static method descriptors that strictly reflect the proto.
   private static volatile io.grpc.MethodDescriptor<com.finnomo.mw.grpc.config.DelinkAccountServiceOuterClass.DelinkRequest,
