@@ -136,7 +136,7 @@ public class OrgKycTicketRequest implements TicketRequest {
 					ClickAction.KYC_REJECTED.name());
 			notificationService.sendEmailAndSmsToCustomer(customerId, EngagementConstants.UPDATE_ORG_KYC_FAILURE_CODE,
 					map);
-			notificationService.sendEmailAndSmsToAgent(customerId, EngagementConstants.UPDATE_ORG_KYC_FAILURE_CODE,
+			notificationService.sendEmailAndSmsToAgent(agentDetail.getAgentDetailId(), EngagementConstants.UPDATE_ORG_KYC_FAILURE_CODE,
 					map);
 		} else {
 			log.info("approvedStatus is neither Success not Failure");
