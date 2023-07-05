@@ -103,7 +103,7 @@ public class TicketRequestFactory {
 		case CLAIM_ACCOUNT:
 			ticketRequest = claimAccountServiceRequest;
 			break;
-		case QUESTION_ANSWER:
+		case DELINK_ACCOUNT:
 			ticketRequest = delinkAccountServiceRequest;
 			break;
 		case ORG_KYC: 
