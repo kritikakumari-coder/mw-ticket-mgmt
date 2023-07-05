@@ -12,7 +12,9 @@ import org.springframework.stereotype.Service;
 import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
+import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.CustomerProfile;
+import com.finnomo.mw.core.repo.AgentDetailRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
@@ -49,9 +51,12 @@ public class MerchantUpgradeTicketRequest implements TicketRequest {
 
 	@Value("${brand.name}")
 	private String brandName;
-	
+
 	@Value("${call.center.help.details}")
 	private String customerCareHelp;
+
+	@Autowired
+	private AgentDetailRepository agentDetailRepository;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -63,10 +68,12 @@ public class MerchantUpgradeTicketRequest implements TicketRequest {
 		log.info("profile exists for customerId: {}", customerId);
 
 		Map<String, Object> map = new HashMap<>();
+		map.put(EngagementConstants.FIRST_NAME, customerProfile.getFirstName());
+		map.put(EngagementConstants.MOBILE, customerProfile.getMobile());
 		map.put(EngagementConstants.BRAND_NAME, brandName);
 		map.put(EngagementConstants.MODULE, "Upgrade Merchant");
 		map.put(EngagementConstants.CUSTOMER_CARE_HELP, customerCareHelp);
-		QueueDTO queueDTO = QueueDTO.builder().customerId(customerId).codeConstant(EngagementConstants.UPGRADE_MERCHANT)
+		QueueDTO queueDTO = QueueDTO.builder().codeConstant(EngagementConstants.UPGRADE_MERCHANT)
 				.lang(customerProfile.getAppLanguage()).additionalFields(map).build();
 		ResponseDTO responseDTO = null;
 
@@ -76,7 +83,7 @@ public class MerchantUpgradeTicketRequest implements TicketRequest {
 			log.info("request rejected successfully for ticketId: {}", agentActionDto.getTicketId());
 
 		} else if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
-			
+
 			log.info("request is success for updating ");
 			String ticketData = getTicketData(agentActionDto.getTicket());
 			ValidatorUtility.isNotNull(ticketData, ResponseCodeConstants.INVALID_REQUEST_CODE);
@@ -92,6 +99,12 @@ public class MerchantUpgradeTicketRequest implements TicketRequest {
 		} else {
 			log.info("approvedStatus is neither Success not Failure");
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
+		}
+
+		AgentDetail agentDetail = agentDetailRepository.findAdminAgent(customerId);
+		if (agentDetail != null) {
+			log.info("admin agent found for customerId: {}", customerId);
+			queueDTO.setAgentId(agentDetail.getAgentDetailId());
 		}
 
 		producer.sendEmailAndSmsToTopic(queueDTO);
