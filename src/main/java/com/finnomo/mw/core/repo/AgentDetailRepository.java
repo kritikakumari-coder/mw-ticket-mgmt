@@ -44,7 +44,6 @@ public class AgentDetailRepository {
 				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, orgId, SearchOperation.EQUAL),
 				new SearchCriteria(ApplicationConstants.IS_DELETED, false, SearchOperation.EQUAL));
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(URL, criterias, null);
-
 		return webClient.getFirstInstance(responseDto, AgentDetail.class);
 	}
 

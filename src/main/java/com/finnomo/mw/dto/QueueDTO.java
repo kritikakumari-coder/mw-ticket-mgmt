@@ -29,7 +29,6 @@ public class QueueDTO {
 	private String txnId;
 	private String txnType;
 	private String lang;
-
 	private Long requestId;
 
 	private String codeConstant;
