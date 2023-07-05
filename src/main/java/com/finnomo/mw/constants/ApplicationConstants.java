@@ -40,5 +40,6 @@ public class ApplicationConstants {
 
 	public static final String SYSTEM_APPROVED = "SYSTEM APPROVED";
 	public static final String SYSTEM_REJECTED = "SYSTEM REJECTED";
-
+	public static final String IS_DELETED = "isDeleted";
+	
 }

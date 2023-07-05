@@ -13,10 +13,12 @@ import org.springframework.util.CollectionUtils;
 import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
+import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.CustomerKyc;
 import com.finnomo.mw.core.model.CustomerKyc.KycStatus;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.OrgSubKYC;
+import com.finnomo.mw.core.repo.AgentDetailRepository;
 import com.finnomo.mw.core.repo.CustomerKycRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.core.repo.OrgSubKycRepository;
@@ -58,6 +60,9 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 	private CustomerProfileRepository customerProfileRepository;
 
 	@Autowired
+	private AgentDetailRepository agentDetailRepository;
+
+	@Autowired
 	private Producer producer;
 
 	@Override
@@ -86,8 +91,9 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 
 		Map<String, Object> additionalFields = new HashMap<>();
 		additionalFields.put(EngagementConstants.DATE_TIME, DateUtility.notificationDateTime());
-
-		QueueDTO queueDTO = QueueDTO.builder().customerId(customerId).lang(customerProfile.getAppLanguage()).build();
+		additionalFields.put(EngagementConstants.FIRST_NAME, customerProfile.getFirstName());
+		
+		QueueDTO queueDTO = QueueDTO.builder().lang(customerProfile.getAppLanguage()).build();
 
 		if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 			customerKyc.setKycStatus(KycStatus.SUCCESS);
@@ -123,6 +129,13 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
 
 		queueDTO.setAdditionalFields(additionalFields);
+
+		AgentDetail agentDetail = agentDetailRepository.findAdminAgent(customerId);
+		if (agentDetail != null) {
+			log.info("admin agent found for customerId: {}", customerId);
+			queueDTO.setAgentId(agentDetail.getAgentDetailId());
+		}
+
 		producer.sendEmailAndSmsToTopic(queueDTO);
 		return responseDTO;
 	}

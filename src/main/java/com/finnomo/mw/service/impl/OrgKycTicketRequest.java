@@ -99,8 +99,7 @@ public class OrgKycTicketRequest implements TicketRequest {
 		map.put(EngagementConstants.EMAIL, customerProfile.getEmail());
 		customerKyc.setKycTicketId(String.valueOf(agentActionDto.getTicketId()));
 		ResponseDTO responseDTO = null;
-		AgentDetail agentDetail = agentDetailRepository
-				.findFirstByOrganizationIdAndAgentRoleLike(String.valueOf(customerId), "admin");
+		AgentDetail agentDetail = agentDetailRepository.findAdminAgent(customerId);
 
 		if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 			customerKyc.setKycStatus(KycStatus.SUCCESS);
@@ -136,7 +135,7 @@ public class OrgKycTicketRequest implements TicketRequest {
 					ClickAction.KYC_REJECTED.name());
 			notificationService.sendEmailAndSmsToCustomer(customerId, EngagementConstants.UPDATE_ORG_KYC_FAILURE_CODE,
 					map);
-			notificationService.sendEmailAndSmsToAgent(customerId, EngagementConstants.UPDATE_ORG_KYC_FAILURE_CODE,
+			notificationService.sendEmailAndSmsToAgent(agentDetail.getAgentDetailId(), EngagementConstants.UPDATE_ORG_KYC_FAILURE_CODE,
 					map);
 		} else {
 			log.info("approvedStatus is neither Success not Failure");

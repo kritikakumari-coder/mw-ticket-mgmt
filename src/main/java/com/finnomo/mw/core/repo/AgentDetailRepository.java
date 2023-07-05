@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.dto.ResponseDTO;
@@ -26,7 +27,6 @@ public class AgentDetailRepository {
 	private static final String URL = CoreConstants.AGENT_DETAIL;
 	private static final Class<AgentDetail> CLASS = AgentDetail.class;
 	private static final String AGENT_DETAIL_ID = "agentDetailId";
-	private static final String ORGANIZATION_ID = "organizationId";
 	private static final String AGENT_ROLE = "agentRole";
 
 	public AgentDetail findByAgentId(Long agentId) {
@@ -37,13 +37,13 @@ public class AgentDetailRepository {
 		return webClient.getFirstInstance(responseDto, CLASS);
 	}
 
-	public AgentDetail findFirstByOrganizationIdAndAgentRoleLike(String orgId, String agentRole) {
+	public AgentDetail findAdminAgent(Long orgId) {
 		List<SearchCriteria> criterias = Arrays.asList(
-				new SearchCriteria(true, AGENT_ROLE, agentRole, SearchOperation.MATCH_IGNORE_CASE),
+				new SearchCriteria(true, AGENT_ROLE, "admin", SearchOperation.MATCH_IGNORE_CASE),
 				new SearchCriteria(true, AGENT_ROLE, "super_user", SearchOperation.MATCH_IGNORE_CASE),
-				new SearchCriteria(ORGANIZATION_ID, orgId, SearchOperation.EQUAL));
-		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreConstants.AGENT_DETAIL, criterias, null);
-
+				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, orgId, SearchOperation.EQUAL),
+				new SearchCriteria(ApplicationConstants.IS_DELETED, false, SearchOperation.EQUAL));
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(URL, criterias, null);
 		return webClient.getFirstInstance(responseDto, AgentDetail.class);
 	}
 
