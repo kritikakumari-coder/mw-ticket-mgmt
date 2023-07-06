@@ -111,7 +111,7 @@ public class CustomerProfile implements Serializable {
 	private String ipAddress;
 	private String qcbStatus;
 	private Timestamp qcbCheckDateTime;
-	private boolean isActive;
+	private Boolean isActive;
 	private String mobileNumber;
 	private String customerDeviceId;
 	private Timestamp createdTimestamp;
