@@ -34,7 +34,7 @@ public class UpdateOrgBankTicketRequest implements TicketRequest {
 
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
-	
+
 	@Autowired
 	private ImageService imageService;
 
@@ -51,11 +51,11 @@ public class UpdateOrgBankTicketRequest implements TicketRequest {
 		log.info("taking action for ticket: {}, customerId: {}", agentActionDto.getTicketId(), customerId);
 
 		log.info("checking ticket Data");
-		ValidatorUtility.isNotNull(agentActionDto.getTicket().getTicketData(), ResponseCodeConstants.EXCEPTION_CODE);
+		String ticketData = getTicketData(agentActionDto.getTicket());
+		ValidatorUtility.isNotNull(ticketData, ResponseCodeConstants.INVALID_REQUEST_CODE);
 
-		OrgUpdateBankDto orgUpdateBankDto = Utility.getObjectFromTicketData(agentActionDto.getTicket().getTicketData(),
-				OrgUpdateBankDto.class);
-		
+		OrgUpdateBankDto orgUpdateBankDto = Utility.getObjectFromTicketData(ticketData, OrgUpdateBankDto.class);
+
 		if (CollectionUtils.isNotEmpty(orgUpdateBankDto.getImageIds())) {
 			log.info("mapping imageIds");
 			imageService.saveCustomerImages(customerId, orgUpdateBankDto.getImageIds());

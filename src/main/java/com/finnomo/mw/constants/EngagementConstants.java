@@ -6,6 +6,9 @@ package com.finnomo.mw.constants;
 
 public class EngagementConstants {
 
+	public static final String MOBILE = "mobile";
+	public static final String EMAIL = "email";
+
 	private EngagementConstants() {
 	}
 
@@ -19,4 +22,11 @@ public class EngagementConstants {
 	public static final String DATE_TIME = "dateTime";
 	public static final String REJECTION_REASON = "rejectionReason";
 
+	public static final String CUSTOMER_KYC_REJECT = "370";
+	public static final String CUSTOMER_KYC_APPROVED = "300";
+	public static final String UPDATE_ORG_KYC_FAILURE_CODE = "4082";
+	public static final String UPDATE_ORG_KYC_SUCCESS_CODE = "4083";
+	public static final String CUSTOMER_CARE_HELP = "customerCareHelp";
+	public static final String FIRST_NAME = "firstName";
+	
 }

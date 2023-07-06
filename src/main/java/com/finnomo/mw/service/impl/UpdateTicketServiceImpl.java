@@ -179,9 +179,9 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			updateTicketRequest.setL2Status(ApplicationConstants.APPROVED_STATUS);
 			updateTicketRequest.setTicketStatus(ApplicationConstants.CLOSED_STATUS);
 		} else {
-			updateTicketRequest.setL1Status(ApplicationConstants.PENDING_STATUS);
-			updateTicketRequest.setL2Status(ApplicationConstants.PENDING_STATUS);
-			updateTicketRequest.setTicketStatus(ApplicationConstants.PENDING_STATUS);
+			updateTicketRequest.setL1Status(ticket.getL1Status());
+			updateTicketRequest.setL2Status(ticket.getL2Status());
+			updateTicketRequest.setTicketStatus(ticket.getTicketStatus());
 		}
 
 		if (updateTicketDetailsDto.getAssignTo() != null) {

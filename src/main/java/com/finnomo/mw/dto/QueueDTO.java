@@ -24,11 +24,11 @@ public class QueueDTO {
 	}
 
 	private Long customerId;
+	private Long agentId;
 
 	private String txnId;
 	private String txnType;
 	private String lang;
-
 	private Long requestId;
 
 	private String codeConstant;

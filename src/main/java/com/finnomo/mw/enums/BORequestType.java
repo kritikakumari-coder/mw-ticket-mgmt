@@ -1,5 +1,8 @@
 package com.finnomo.mw.enums;
 
+// if any extra constant added 
+// add in these 4 MS: ticket-mgmt, core-profile, core-onboard, profile-mgmt
+// add ticket category as well with categoryType as SYSTEMGENERATED
 public enum BORequestType {
 	ACCTXNNOTIFICATION, UPD_TXN_STS, UPD_TXN_STS_LOCK, UPD_TXN_STS_UNLOCK, UPD_ACCT_STS, UPD_TXN_ACT_STS,
 	UPD_TXN_ACT_STS_LOCK, UPD_TXN_ACT_STS_UNLOCK, UPD_FRD_STS, UPD_PERM_BLACKLIST, CLAIM_ACCT, CHANGE_KYC, UPDATE_KYC,
