@@ -98,6 +98,15 @@ public class TicketRequestFactory {
 		case UPD_TXN_ACT_STS_UNLOCK:
 		case UPD_TXN_STS_UNLOCK:
 		case FRAUD_UNLOCK:
+		case ORG_FRAUD_LOCK:
+		case ORG_FRAUD_UNLOCK:
+		case ORG_TRANSACTION_LOCK:
+		case ORG_TRANSACTION_UNLOCK:
+		case ORG_TRANSACTION_AND_PROFILE_LOCK:
+		case ORG_TRANSACTION_AND_PROFILE_UNLOCK:
+		case ORG_DEACTIVATE:
+		case ORG_ACTIVE:
+		case ORG_DORMAT_UNLOCK:
 			ticketRequest = upgradeAccountServiceRequest;
 			break;
 		case CLAIM_ACCOUNT:

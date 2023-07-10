@@ -48,8 +48,6 @@ public class RegistrationTicketRequest implements TicketRequest {
 	private NotificationService notificationService;
 	@Value("${brand.name}")
 	private String brandName;
-	@Autowired
-	private Producer producer;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -65,10 +63,11 @@ public class RegistrationTicketRequest implements TicketRequest {
 		Map<String, Object> kycUpdates = new HashMap<>();
 		ResponseDTO responseDTO = null;
 		
-		Map<String, Object> additionalFields = new HashMap<>();
-		additionalFields.put(EngagementConstants.DATE_TIME, DateUtility.notificationDateTime());
+		Map<String, Object> map = new HashMap<>();
+		map.put(EngagementConstants.DATE_TIME, DateUtility.notificationDateTime());
+		map.put(EngagementConstants.MOBILE, customerProfile.getMobile());
+		map.put(EngagementConstants.EMAIL, customerProfile.getEmail());			
 		
-		QueueDTO queueDTO = QueueDTO.builder().customerId(customerId).lang(customerProfile.getAppLanguage()).build();
 		if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 			log.info("approvedStatus is Success");
 			kycUpdates.put(CustomerKycRepository.KYC_STATUS, KycStatus.SUCCESS);
@@ -78,28 +77,25 @@ public class RegistrationTicketRequest implements TicketRequest {
 			eventLockService.unlockByEvent(customerId, customerProfile.getMobile(), LockEventType.QID_EXTENDED);
 			
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
-			queueDTO.setCodeConstant(EngagementConstants.CUSTOMER_KYC_APPROVED);
+			notificationService.sendEmailAndSmsToCustomer(customerId, EngagementConstants.CUSTOMER_KYC_APPROVED,
+					map);
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 
 			log.info("approvedStatus is Failure");
 			kycUpdates.put(CustomerKycRepository.KYC_STATUS, KycStatus.FAILURE);
-			eventLockService.lockByEvent(customerId, customerProfile.getMobile(), LockEventType.KYC_REJECTED);
-			Map<String, Object> map = new HashMap<>();
+			eventLockService.lockByEvent(customerId, customerProfile.getMobile(), LockEventType.KYC_REJECTED);			
 			map.put(ApplicationConstants.REJECTION_REASON, agentActionDto.getApproveReason());
 			map.put(EngagementConstants.BRAND_NAME, brandName);
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
 
 			notificationService.sendInAppNotification(customerId, ClickAction.KYC_REJECTED.name(), map,
 					ClickAction.KYC_REJECTED.name());
-			queueDTO.setCodeConstant(EngagementConstants.CUSTOMER_KYC_REJECT);
-			additionalFields.put(EngagementConstants.REJECTION_REASON, agentActionDto.getApproveReason());
+			notificationService.sendEmailAndSmsToCustomer(customerId, EngagementConstants.CUSTOMER_KYC_REJECT,
+					map);
 		} else {
 			log.info("approvedStatus is neither Success not Failure");
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
 		}
-		
-		queueDTO.setAdditionalFields(additionalFields);
-		producer.sendEmailAndSmsToTopic(queueDTO);
 
 		customerKycRepository.updateCustomerKyc(customerKyc, kycUpdates);
 
