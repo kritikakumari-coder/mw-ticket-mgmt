@@ -5,7 +5,7 @@ package com.finnomo.mw.constants;
  */
 
 public class EngagementConstants {
-
+	public static final String WAIT_TIME = "waitTime";
 	public static final String MOBILE = "mobile";
 	public static final String EMAIL = "email";
 
@@ -28,5 +28,5 @@ public class EngagementConstants {
 	public static final String UPDATE_ORG_KYC_SUCCESS_CODE = "4083";
 	public static final String CUSTOMER_CARE_HELP = "customerCareHelp";
 	public static final String FIRST_NAME = "firstName";
-	
+
 }
