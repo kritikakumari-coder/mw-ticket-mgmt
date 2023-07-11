@@ -28,5 +28,6 @@ public class EngagementConstants {
 	public static final String UPDATE_ORG_KYC_SUCCESS_CODE = "4083";
 	public static final String CUSTOMER_CARE_HELP = "customerCareHelp";
 	public static final String FIRST_NAME = "firstName";
-
+	public static final String KYC_TYPE = "kycType";
+	public static final String WALLET_LIMIT = "walletLimit";
 }

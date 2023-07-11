@@ -86,7 +86,6 @@ public class TicketController {
 	@Operation(summary = "This API is used to save a Ticket")
 	public ResponseEntity<Object> saveTicket(HttpServletRequest request, @RequestBody Ticket ticket) {
 
-		ValidatorUtility.isNotBlank(ticket.getComment(), INVALID_REQUEST_CODE);
 		ValidatorUtility.isNotBlank(ticket.getNationality(), INVALID_REQUEST_CODE);
 		ValidatorUtility.isNotBlank(ticket.getRequestDescription(), INVALID_REQUEST_CODE);
 		ValidatorUtility.isNotBlank(ticket.getRequestSubject(), INVALID_REQUEST_CODE);
