@@ -342,7 +342,7 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		address.setCity(StringUtils.defaultIfBlank(addressOrg.getCustomerTown(), address.getCity()));
 		address.setHouseNo(StringUtils.defaultIfBlank(addressOrg.getCustomerBuildingName(), address.getHouseNo()));
 		address.setPinCode(StringUtils.defaultIfBlank(addressOrg.getCustomerPinCode(), address.getPinCode()));
-		address.setTown(StringUtils.defaultIfBlank(addressOrg.getCustomerTown(), address.getTown()));
+		address.setTown(StringUtils.defaultIfBlank(addressOrg.getCustomerTown(), address.getCity()));
 		address.setZoneNumber(StringUtils.defaultIfBlank(addressOrg.getZoneNumber(), address.getZoneNumber()));
 		address.setStreetNumber(StringUtils.defaultIfBlank(addressOrg.getCustomerStreet(), address.getStreetNumber()));
 		address.setUnitNumber(StringUtils.defaultIfBlank(addressOrg.getUnitNumber(), address.getUnitNumber()));
