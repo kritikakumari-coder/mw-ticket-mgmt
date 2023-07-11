@@ -306,6 +306,7 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		if (signatory.getIdDetails() != null) {
 			signatoryModel.setIdType(signatory.getIdDetails().getIdType());
 			signatoryModel.setIdNumber(signatory.getIdDetails().getIdNumber());
+			signatoryModel.setVisaNumber(StringUtils.defaultIfBlank(signatory.getIdDetails().getVisaNumber(), signatoryModel.getVisaNumber()));
 			if (signatory.getIdDetails().getVisaExpiry() != null
 					&& DateUtility.isLongDateValid(signatory.getIdDetails().getVisaExpiry()))
 				signatoryModel
