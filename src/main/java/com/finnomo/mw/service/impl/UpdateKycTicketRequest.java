@@ -76,6 +76,7 @@ public class UpdateKycTicketRequest implements TicketRequest {
 		if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 			log.info("approvedStatus is Success");
 			kycUpdates.put(CustomerKycRepository.IS_ENABLED, true);
+			kycUpdates.put(CustomerKycRepository.KYC_STATUS,KycStatus.SUCCESS);
 
 			IdDetail idDetail = resubmitKycDto.getIdDetail();
 			profileUpdates(profileUpdates, idDetail);
