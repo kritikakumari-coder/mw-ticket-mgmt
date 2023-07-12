@@ -177,6 +177,9 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		}
 
 		updateCustomerProfile(orgUpdateDetailDto, customerProfile, masterData);
+		
+		updateCrDetailsInKyc(customerId, orgUpdateDetailDto, masterData);
+		
 		if (CollectionUtils.isNotEmpty(orgServiceCharge))
 			updateOrgServiceCharge(orgServiceCharge, customerId, masterData);
 		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
@@ -391,7 +394,7 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 
 	}
 
-	private void updateCrDetails(Long customerId, OrgUpdateDetailDto orgUpdateDetailDto,
+	private void updateCrDetailsInKyc(Long customerId, OrgUpdateDetailDto orgUpdateDetailDto,
 			MerchantCoreMasterData masterData) {
 		log.info("updateCRDetails for customerId: {}", customerId);
 		if (orgUpdateDetailDto.getUpdateDetails() == null)
@@ -407,7 +410,7 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 					log.info("no Kyc for customerId: {}", customerId);
 					return;
 				}
-				Date crExpiryDate = DateUtility.getDateFromString(updateDetails.getCrExpiry());
+				Date crExpiryDate = getDate(updateDetails.getCrExpiry());
 				if (crExpiryDate == null) {
 					log.info("invalid date format crExpiry: {}", updateDetails.getCrExpiry());
 					return;
@@ -423,6 +426,15 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 			}
 		}
 
+	}
+
+	private Date getDate(String crExpiry) {
+		int index = crExpiry.indexOf('-');
+		if (index == 2)
+			return DateUtility.getDateFromString(crExpiry, DateUtility.DD_MM_YYYY);
+		else if (index == 4)
+			return DateUtility.getDateFromString(crExpiry, DateUtility.YYYY_MM_DD);
+		return null;
 	}
 
 }

@@ -17,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 public class DateUtility {
 
 	public static final String DD_MM_YYYY = "dd-MM-yyyy";
+	public static final String YYYY_MM_DD = "yyyy-MM-dd";
 	public static final String DD_MM_YYYY_HH_MM_SS_AA = "dd-MM-yyyy hh:mm:ss aa";
 
 	public static String getDateFromLong(Long longDate, String pattern) {
@@ -68,6 +69,15 @@ public class DateUtility {
 	public static Date getDateFromString(String dateString) {
 		try {
 			return new SimpleDateFormat(DD_MM_YYYY).parse(dateString);
+		} catch (Exception e) {
+			log.info("Unable to Parse getDateFromString :{}", dateString);
+		}
+		return null;
+	}
+	
+	public static Date getDateFromString(String dateString, String pattern) {
+		try {
+			return new SimpleDateFormat(pattern).parse(dateString);
 		} catch (Exception e) {
 			log.info("Unable to Parse getDateFromString :{}", dateString);
 		}
