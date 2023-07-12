@@ -159,7 +159,7 @@ public class UpdateKycTicketRequest implements TicketRequest {
 
 	@Override
 	public String getAgentModule() {
-		return "update_kyc";
+		return "view_and_approve_customer_kyc_requests_tickets";
 	}
 
 }
