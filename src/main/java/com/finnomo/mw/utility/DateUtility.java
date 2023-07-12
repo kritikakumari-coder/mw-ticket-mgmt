@@ -64,5 +64,18 @@ public class DateUtility {
 		java.sql.Date currentDate = new java.sql.Date(System.currentTimeMillis());
 		return new Timestamp(currentDate.getTime());
 	}
+	
+	public static Date getDateFromString(String dateString) {
+		try {
+			return new SimpleDateFormat(DD_MM_YYYY).parse(dateString);
+		} catch (Exception e) {
+			log.info("Unable to Parse getDateFromString :{}", dateString);
+		}
+		return null;
+	}
+	
+	public static java.sql.Date getSqlDateFromUtilDate(Date date) {
+		return new java.sql.Date(date.getTime());
+	}
 
 }
