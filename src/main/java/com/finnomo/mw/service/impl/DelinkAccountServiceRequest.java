@@ -57,7 +57,7 @@ public class DelinkAccountServiceRequest implements TicketRequest {
 			log.info("Fetching ticket attachment for ticket id : {}", agentActionDto.getTicketId());
 			Ticket ticket = agentActionDto.getTicket();
 			log.info("Ticket data fetch successful");
-			String ticketData = getTicketData(ticket);
+			String ticketData = ticket.getTicketData();
 			delinkAccountDTO = Utility.getTicketData(ticketData, DelinkRequestDTO.class);
 			if (delinkAccountDTO == null) {
 				log.error("No existing L1 agent request found for ticketId : {}", agentActionDto.getTicketId());

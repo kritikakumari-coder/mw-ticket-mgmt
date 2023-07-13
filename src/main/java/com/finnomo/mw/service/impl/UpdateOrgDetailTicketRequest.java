@@ -105,7 +105,7 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		ValidatorUtility.isNotNull(customerProfile, ResponseCodeConstants.NO_ACTIVE_CUSTOMER_FOUND_CODE);
 
 		log.info("checking ticket Data");
-		String ticketData = getTicketData(agentActionDto.getTicket());
+		String ticketData = agentActionDto.getTicket().getTicketData();
 		ValidatorUtility.isNotNull(ticketData, ResponseCodeConstants.INVALID_REQUEST_CODE);
 
 		OrgUpdateDetailDto orgUpdateDetailDto = Utility.getObjectFromTicketData(ticketData, OrgUpdateDetailDto.class);

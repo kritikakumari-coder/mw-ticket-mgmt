@@ -50,7 +50,7 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 			}
 			AgentDetail l2AgentProfile = agentActionDto.getAgentDetail();
 			Ticket ticket = agentActionDto.getTicket();
-			String ticketData = getTicketData(agentActionDto.getTicket());
+			String ticketData = agentActionDto.getTicket().getTicketData();
 			ValidatorUtility.isNotNull(ticketData, ResponseCodeConstants.INVALID_REQUEST_CODE);
 			UpdateAccountStatusDTO updateAccountDTO = Utility.getTicketData(ticketData, UpdateAccountStatusDTO.class);
 			if (updateAccountDTO == null) {

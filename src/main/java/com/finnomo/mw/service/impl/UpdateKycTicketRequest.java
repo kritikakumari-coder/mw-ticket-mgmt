@@ -57,7 +57,7 @@ public class UpdateKycTicketRequest implements TicketRequest {
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		Long customerId = getCustomerId(agentActionDto);
-		String ticketData = getTicketData(agentActionDto.getTicket());
+		String ticketData = agentActionDto.getTicket().getTicketData();
 		ValidatorUtility.isNotNull(ticketData, ResponseCodeConstants.INVALID_REQUEST_CODE);
 		ResubmitKycDto resubmitKycDto = Utility.getObjectFromTicketData(ticketData, ResubmitKycDto.class);
 		CustomerKyc customerKyc = customerKycRepository
