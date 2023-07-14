@@ -11,6 +11,7 @@ public class ApplicationConstants {
 	public static final String APPROVED_STATUS = "SUCCESS";
 	public static final String PENDING_STATUS = "PENDING";
 	public static final String REJECTED_STATUS = "REJECTED";
+	public static final String CLOSED_STATUS = "CLOSED";
 
 	public static final String NO_MC = "no_mc";
 	public static final String CHECKER = "checker";
@@ -19,6 +20,26 @@ public class ApplicationConstants {
 
 	public static final String IS_MAKER = "is_maker";
 	public static final String CUSTOMER_ID = "customerId";
-	
+	public static final String IS_ACTIVE = "isActive";
+	public static final String REJECTION_REASON = "rejectionReason";
 
+	public static final String APP_LANG = "appLanguage";
+	public static final String ENGLISH = "ENGLISH";
+	public static final String HINDI = "HINDI";
+	public static final String ARABIC = "ARABIC";
+
+	public static final String CUSTOMER = "CUSTOMER";
+	public static final String GRPC_RESPONSE_STATUS = "Received status from grpc as : {}";
+
+	public static final String EN = "en";
+	public static final String HI = "hi";
+	public static final String AR = "ar";
+	public static final String CUST = "CUST";
+	public static final String USER_TYPE = "userType";
+	public static final String FAQ = "FAQ";
+
+	public static final String SYSTEM_APPROVED = "SYSTEM APPROVED";
+	public static final String SYSTEM_REJECTED = "SYSTEM REJECTED";
+	public static final String IS_DELETED = "isDeleted";
+	
 }

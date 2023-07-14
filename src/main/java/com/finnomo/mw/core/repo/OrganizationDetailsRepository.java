@@ -1,7 +1,9 @@
 package com.finnomo.mw.core.repo;
 
+
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -13,7 +15,10 @@ import com.finnomo.mw.utility.SearchCriteria;
 import com.finnomo.mw.utility.SearchCriteria.SearchOperation;
 import com.finnomo.mw.utility.WebClientUtility;
 
+import lombok.extern.slf4j.Slf4j;
+
 @Service
+@Slf4j
 public class OrganizationDetailsRepository {
 
 	@Autowired
@@ -26,6 +31,15 @@ public class OrganizationDetailsRepository {
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreConstants.ORGANIZATION_DETAILS, criterias,
 				null);
 		return webClient.getFirstInstance(responseDto, OrganizationDetails.class);
+	}
+	
+	public OrganizationDetails update(String id, Map<String, Object> orgDetailsUpdates) {
+		if (orgDetailsUpdates == null || orgDetailsUpdates.isEmpty()) {
+			log.info("No orgDetails Updates");
+			return null;
+		}
+		return webClient.updateCore(CoreConstants.ORGANIZATION_DETAILS + id,
+				orgDetailsUpdates, OrganizationDetails.class);
 	}
 
 }

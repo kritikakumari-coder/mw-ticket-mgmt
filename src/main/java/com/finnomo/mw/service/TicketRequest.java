@@ -10,7 +10,7 @@ public interface TicketRequest {
 
 //	handle both success and rejected case 
 	ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto);
-	
+
 	String getAgentModule();
 
 	default Long getCustomerId(AgentActionDto agentActionDto) {

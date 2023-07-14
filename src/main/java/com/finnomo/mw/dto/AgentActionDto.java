@@ -4,12 +4,15 @@ import java.util.List;
 
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Positive;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.AgentLevelData;
 import com.finnomo.mw.core.model.OrgSubKYC.OrgSubKYCTypes;
 import com.finnomo.mw.core.model.Ticket;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -31,16 +34,33 @@ public class AgentActionDto {
 	}
 
 	@NotBlank
+	@NotNull
+	@Schema(description = "This is approve reason field")
 	private String approveReason;
-	@NotBlank
+	
+	@NotNull
+	@Schema(description = "This is approve status field")
 	private ApprovalStatus approveStatus;
 	@NotBlank
+	@NotNull
+	@Schema(description = "This is approve comment field")
 	private String approveComment;
 	@NotNull
+	@Positive
+	@Schema(description = "This is ticket Id field")
 	private Long ticketId;
 
+	@Schema(description = "This is imageIds field")
+	private List<String> imageIds;
+
+	@Schema(description = "This is failed org sub types field in org kyc rejection")
 	private List<OrgSubKYCTypes> failedOrgSubTypes;
+
+	@JsonIgnore
 	private String agentId;
+
+	@JsonIgnore
+	private AgentDetail agentDetail;
 
 	@JsonIgnore
 	private Ticket ticket;

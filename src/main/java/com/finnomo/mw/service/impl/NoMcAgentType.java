@@ -4,9 +4,11 @@ import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.core.model.AgentLevelData;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.AgentActionDto;
+import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.service.AgentType;
 
 import lombok.extern.slf4j.Slf4j;
@@ -25,12 +27,19 @@ public class NoMcAgentType extends AgentType {
 		}
 
 		if (agentLevelData == null) {
+			log.info("taking action on L1 and L2 auto fields");
 			agentLevelData = AgentLevelData.builder().build();
 			agentLevelData.setL1Fields(agentActionDto);
-		}
-
-		if (isRequestCompleted(request, agentActionDto))
+			agentLevelData.setAutoL2Fields(agentActionDto);
+		} else if (agentLevelData.getL1ApproveStatus() == null
+				|| ApprovalStatus.PENDING.name().equals(agentLevelData.getL1ApproveStatus())) {
+			log.info("taking action on L1 and L2 auto fields");
+			agentLevelData.setL1Fields(agentActionDto);
+			agentLevelData.setAutoL2Fields(agentActionDto);
+		} else {
+			log.info("taking action on L2 fields");
 			agentLevelData.setL2Fields(agentActionDto);
+		}
 
 		return agentLevelData;
 	}
@@ -43,13 +52,9 @@ public class NoMcAgentType extends AgentType {
 	@Override
 	public void setUpdateTicketFields(HttpServletRequest request, AgentActionDto agentActionDto,
 			Ticket updateTicketRequest) {
-		if(agentActionDto.getAgentLevelData().getL1ApproveStatus()==null)
-			updateTicketRequest.setL1Status(agentActionDto.getApproveStatus().name());
-		if (isRequestCompleted(request, agentActionDto)) {
-			updateTicketRequest.setL2Status(agentActionDto.getApproveStatus().name());
-			updateTicketRequest.setTicketStatus(agentActionDto.getApproveStatus().name());
-		}
-
+		updateTicketRequest.setL1Status(agentActionDto.getAgentLevelData().getL1ApproveStatus());
+		updateTicketRequest.setL2Status(agentActionDto.getApproveStatus().name());
+		updateTicketRequest.setTicketStatus(ApplicationConstants.CLOSED_STATUS);
 	}
 
 }

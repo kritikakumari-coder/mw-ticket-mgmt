@@ -30,11 +30,13 @@ public class CustomerProfileRepository {
 	public static final String VISA_EXPIRY = "qatarVisaExpiryDate";
 	public static final String PASSPORT_EXPIRY_DATE = "passPortExpiryDate";
 	public static final String PASSPORT_NUM = "passPortNum";
+	public static final String IS_DELETED = "isDeleted";
 
 	public CustomerProfile findByCustomerId(Long customerId) {
 
-		List<SearchCriteria> criterias = Arrays
-				.asList(new SearchCriteria(CUSTOMER_ID, customerId, SearchOperation.EQUAL));
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+				new SearchCriteria(IS_DELETED, false, SearchOperation.EQUAL));
 
 		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(URL, criterias, null);
 

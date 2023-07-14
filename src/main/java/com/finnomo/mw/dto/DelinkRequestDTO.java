@@ -4,7 +4,7 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 
-import com.finnomo.mw.core.model.AgentLevelData.BORequestType;
+import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.enums.Channel;
 

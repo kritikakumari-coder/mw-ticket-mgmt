@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.dto.ResponseDTO;
-import com.finnomo.mw.mw.model.AgentAccessRights;
+import com.finnomo.mw.model.AgentAccessRights;
 import com.finnomo.mw.utility.SearchCriteria;
 import com.finnomo.mw.utility.SearchCriteria.SearchOperation;
 import com.finnomo.mw.utility.WebClientUtility;

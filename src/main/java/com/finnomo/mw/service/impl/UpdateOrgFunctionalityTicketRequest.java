@@ -1,13 +1,18 @@
 package com.finnomo.mw.service.impl;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ResponseCodeConstants;
+import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.RolesAccessMapping;
-import com.finnomo.mw.core.model.RolesAccessMapping.TicketStatus;
+import com.finnomo.mw.core.repo.CustomerProfileRepository;
+import com.finnomo.mw.core.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.core.repo.RolesAccessMappingRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
@@ -31,6 +36,12 @@ public class UpdateOrgFunctionalityTicketRequest implements TicketRequest {
 	@Autowired
 	private RolesAccessMappingRepository rolesAccessMappingRepository;
 
+	@Autowired
+	private CustomerProfileRepository customerProfileRepository;
+
+	@Autowired
+	OrganizationDetailsRepository organizationDetailsRepo;
+
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		if (!ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
@@ -42,19 +53,35 @@ public class UpdateOrgFunctionalityTicketRequest implements TicketRequest {
 		ValidatorUtility.isNotNull(customerId, ResponseCodeConstants.INVALID_REQUEST_CODE);
 		log.info("taking action for ticket: {}, customerId: {}", agentActionDto.getTicketId(), customerId);
 
-		log.info("checking ticket Data");
-		ValidatorUtility.isNotNull(agentActionDto.getTicket().getTicketData(), ResponseCodeConstants.EXCEPTION_CODE);
+		CustomerProfile customerProfile = customerProfileRepository.findByCustomerId(customerId);
+		ValidatorUtility.isNotNull(customerProfile, ResponseCodeConstants.NO_DATA_FOUND_CODE);
+		log.info("customer profile found for customerId: {}", customerId);
 
-		OrgUpdateFunctionalityDto orgUpdateFunctionalityDto = Utility
-				.getObjectFromTicketData(agentActionDto.getTicket().getTicketData(), OrgUpdateFunctionalityDto.class);
+		log.info("checking ticket Data");
+		String ticketData = agentActionDto.getTicket().getTicketData();
+		ValidatorUtility.isNotNull(ticketData, ResponseCodeConstants.INVALID_REQUEST_CODE);
+
+		OrgUpdateFunctionalityDto orgUpdateFunctionalityDto = Utility.getObjectFromTicketData(ticketData,
+				OrgUpdateFunctionalityDto.class);
+		ValidatorUtility.isNotNull(orgUpdateFunctionalityDto, ResponseCodeConstants.NO_DATA_FOUND_CODE);
 
 		RolesAccessMapping rolesAccessMapping = rolesAccessMappingRepository
-				.findByOrganizationCodeAndTicketStatus(customerId, TicketStatus.PENDING);
-		ValidatorUtility.isNotNull(rolesAccessMapping, ResponseCodeConstants.NO_DATA_FOUND_CODE);
-		log.info("rolesAccessMapping found for customerId: {}", customerId);
+				.findByOrganizationCodeAndIsActive(customerId, true);
+
+		if (rolesAccessMapping == null)
+			rolesAccessMapping = RolesAccessMapping.builder().organizationCode(customerId).isActive(true)
+					.isAllowed(true).isAppLoginEnabled(true).channel(Utility.getChannel(request))
+					.userType(customerProfile.getUserType())
+					.orgSubType(Utility.valueOf(customerProfile.getUserSubType())).build();
 
 		NonNullBeanUtil.copyProperties(orgUpdateFunctionalityDto.getFunctionality(), rolesAccessMapping);
 		rolesAccessMappingRepository.save(rolesAccessMapping);
+		if (orgUpdateFunctionalityDto.getFunctionality() != null
+				&& orgUpdateFunctionalityDto.getFunctionality().getDigitalCapabilities() != null) {
+			Map<String, Object> map = new HashMap<>();
+			map.put("digitalCapabilities", orgUpdateFunctionalityDto.getFunctionality().getDigitalCapabilities());
+			organizationDetailsRepo.update(String.valueOf(customerId), map);
+		}
 
 		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
 	}

@@ -1,4 +1,4 @@
-package com.finnomo.mw.mw.model;
+package com.finnomo.mw.model;
 
 import java.sql.Timestamp;
 

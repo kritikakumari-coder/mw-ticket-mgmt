@@ -5,6 +5,9 @@ package com.finnomo.mw.constants;
  */
 
 public class EngagementConstants {
+	public static final String WAIT_TIME = "waitTime";
+	public static final String MOBILE = "mobile";
+	public static final String EMAIL = "email";
 
 	private EngagementConstants() {
 	}
@@ -14,4 +17,17 @@ public class EngagementConstants {
 	public static final String MODULE = "module";
 	public static final String UPGRADE_MERCHANT_FAILURE = "12345";
 
+	public static final String ORG_KYC_REJECT = "4060";
+	public static final String ORG_KYC_APPROVED = "4061";
+	public static final String DATE_TIME = "dateTime";
+	public static final String REJECTION_REASON = "rejectionReason";
+
+	public static final String CUSTOMER_KYC_REJECT = "370";
+	public static final String CUSTOMER_KYC_APPROVED = "300";
+	public static final String UPDATE_ORG_KYC_FAILURE_CODE = "4082";
+	public static final String UPDATE_ORG_KYC_SUCCESS_CODE = "4083";
+	public static final String CUSTOMER_CARE_HELP = "customerCareHelp";
+	public static final String FIRST_NAME = "firstName";
+	public static final String KYC_TYPE = "kycType";
+	public static final String WALLET_LIMIT = "walletLimit";
 }

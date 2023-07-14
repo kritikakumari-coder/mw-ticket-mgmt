@@ -1,5 +1,7 @@
 package com.finnomo.mw.dto;
 
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.finnomo.mw.core.model.OrganizationBeneficiaryBank;
 
@@ -20,5 +22,6 @@ import lombok.ToString;
 public class OrgUpdateBankDto {
 
 	private OrganizationBeneficiaryBank updateBank;
+	private List<String> imageIds;
 
 }

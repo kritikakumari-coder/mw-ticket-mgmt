@@ -18,11 +18,12 @@ import com.finnomo.mw.dto.DelinkRequestDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.TicketAttachment;
+import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.enums.Channel;
-import com.finnomo.mw.grpc.DelinkAccountServiceGrpc;
-import com.finnomo.mw.grpc.DelinkAccountServiceGrpc.DelinkAccountServiceBlockingStub;
-import com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkMessageResponse;
-import com.finnomo.mw.grpc.DelinkAccountServiceOuterClass.DelinkRequest;
+import com.finnomo.mw.grpc.config.DelinkAccountServiceGrpc;
+import com.finnomo.mw.grpc.config.DelinkAccountServiceGrpc.DelinkAccountServiceBlockingStub;
+import com.finnomo.mw.grpc.config.DelinkAccountServiceOuterClass.DelinkMessageResponse;
+import com.finnomo.mw.grpc.config.DelinkAccountServiceOuterClass.DelinkRequest;
 import com.finnomo.mw.service.CoreTicketService;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.Utility;
@@ -48,21 +49,16 @@ public class DelinkAccountServiceRequest implements TicketRequest {
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		DelinkRequestDTO delinkAccountDTO = null;
-		ObjectMapper mapper = new ObjectMapper();
-	    mapper.setVisibility(PropertyAccessor.FIELD, Visibility.ANY);
 		try {
-			log.info("Fetching ticket attachment for ticket id : {}", agentActionDto.getTicketId());
-			Ticket ticket = coreTicketService.getTicket(agentActionDto.getTicketId());
-			log.info("Ticket data fetch successful");
-			Set<TicketAttachment> ticketSet = ticket.getUserTicketRemarks().getRemarks().get(0).getTicketAttachments();
-			for (TicketAttachment element : ticketSet) {
-				if (element instanceof TicketAttachment) {
-					TicketAttachment ticketDataElement = element;
-					delinkAccountDTO = Utility.getTicketData(ticketDataElement.getTicketData(), DelinkRequestDTO.class);
-					log.info("Ticket attachment values for ticket ID : {} id : {}", agentActionDto.getTicketId(),
-							mapper.writeValueAsString(delinkAccountDTO));
-				}
+			if (!ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
+				log.info("status is not success, so returning back");
+				return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
 			}
+			log.info("Fetching ticket attachment for ticket id : {}", agentActionDto.getTicketId());
+			Ticket ticket = agentActionDto.getTicket();
+			log.info("Ticket data fetch successful");
+			String ticketData = ticket.getTicketData();
+			delinkAccountDTO = Utility.getTicketData(ticketData, DelinkRequestDTO.class);
 			if (delinkAccountDTO == null) {
 				log.error("No existing L1 agent request found for ticketId : {}", agentActionDto.getTicketId());
 				return responseDTOBuilder.build(ResponseCodeConstants.NO_DATA_FOUND_CODE);
@@ -86,7 +82,7 @@ public class DelinkAccountServiceRequest implements TicketRequest {
 			return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, response.getMessage());
 		} catch (Exception e) {
 			log.error("Exception occurred: {}", e.getMessage());
-			return null;
+			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
 		}
 
 	}

@@ -11,6 +11,7 @@ import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
+import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.exception.ValidationException;
@@ -30,6 +31,8 @@ public class DeregisterTicketRequest implements TicketRequest {
 	private ResponseDTOBuilder responseDTOBuilder;
 	@Autowired
 	private WebClientUtility webClient;
+	@Autowired
+	private EventLockService eventLockService;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -57,6 +60,8 @@ public class DeregisterTicketRequest implements TicketRequest {
 				break;
 			}
 			webClient.deleteCore(url + customerId);
+			eventLockService.lockByEvent(customerId, customerProfile.getMobile(), LockEventType.DEREGISTER);
+			
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 			log.info("approvedStatus is Failure");

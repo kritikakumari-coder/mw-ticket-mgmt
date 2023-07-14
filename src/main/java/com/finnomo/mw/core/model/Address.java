@@ -1,5 +1,7 @@
 package com.finnomo.mw.core.model;
 
+import com.finnomo.mw.enums.AddressUserType;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -38,4 +40,8 @@ public class Address {
 	private String cityId;
 	private Long customerId;
 	private Boolean isDeleted;
+	private AddressUserType userType;
+	private String town;
+	private String buildingNumber;
+	private Long signatoryId;
 }

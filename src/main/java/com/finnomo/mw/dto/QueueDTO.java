@@ -20,15 +20,15 @@ import lombok.Setter;
 public class QueueDTO {
 
 	public enum NotificationChannels {
-		EMAIL, MESSAGE, INAPP, SMS
+		EMAIL, MESSAGE, INAPP
 	}
 
 	private Long customerId;
+	private Long agentId;
 
 	private String txnId;
-
+	private String txnType;
 	private String lang;
-
 	private Long requestId;
 
 	private String codeConstant;
@@ -40,5 +40,6 @@ public class QueueDTO {
 	private Map<String, Object> additionalFields;
 
 	private byte[] emailAttachment;
+	private String notificationType;
 
 }

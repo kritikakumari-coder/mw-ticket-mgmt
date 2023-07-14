@@ -9,6 +9,9 @@ public class CoreConstants {
 
 	public static final String TICKET_ID = "/view/{ticketId}";
 	public static final String UPDATE = "/update";
+	public static final String SAVE_TICKET = "/create";
+	public static final String CATEGORY = "Category";
+	public static final String GET = "/get";
 
 	public static final String AGENT_LEVEL_DATA = "/agent-level-data/";
 	public static final String CUSTOMER_KYC = "/customer/kyc/";
@@ -28,5 +31,13 @@ public class CoreConstants {
 	public static final String MERCHANT_UPGRADE = "/organization/upgrade";
 
 	public static final String AGENT_ACCESS = "/agent-access/";
+	public static final String IMAGES = "/images/";
+	
+	public static final String CUSTOMER_IMAGE_MAPPING = "/customer-images";
+	public static final String CUSTOMER_RFI_FIELD = "/customer/rfi-field/";
+	public static final String CUSTOMER_RFI_FIELD_SAVE_ALL = "/customer/rfi-field/all/";
+	
+	public static final String AGENT_DETAIL = "/agent-detail/";
+	public static final String SIGNATORY_MODEL = "/agent/";
 
 }
