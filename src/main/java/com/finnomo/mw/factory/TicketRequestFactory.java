@@ -97,6 +97,8 @@ public class TicketRequestFactory {
 		case DEACTIVATE:
 		case ACTIVE:
 		case DORMAT_UNLOCK:
+		case PERMANENT_LOCK:
+		case PERMANENT_UNLOCK:
 		case ORG_FRAUD_LOCK:
 		case ORG_FRAUD_UNLOCK:
 		case ORG_TRANSACTION_LOCK:
@@ -106,6 +108,8 @@ public class TicketRequestFactory {
 		case ORG_DEACTIVATE:
 		case ORG_ACTIVE:
 		case ORG_DORMAT_UNLOCK:
+		case ORG_PERMANENT_LOCK:
+		case ORG_PERMANENT_UNLOCK:
 			ticketRequest = upgradeAccountServiceRequest;
 			break;
 		case CLAIM_ACCOUNT:
