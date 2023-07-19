@@ -51,7 +51,7 @@ public class UpdateOrgBankTicketRequest implements TicketRequest {
 		log.info("taking action for ticket: {}, customerId: {}", agentActionDto.getTicketId(), customerId);
 
 		log.info("checking ticket Data");
-		String ticketData = getTicketData(agentActionDto.getTicket());
+		String ticketData = agentActionDto.getTicket().getTicketData();
 		ValidatorUtility.isNotNull(ticketData, ResponseCodeConstants.INVALID_REQUEST_CODE);
 
 		OrgUpdateBankDto orgUpdateBankDto = Utility.getObjectFromTicketData(ticketData, OrgUpdateBankDto.class);

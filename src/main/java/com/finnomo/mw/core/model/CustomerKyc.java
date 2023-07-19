@@ -1,8 +1,8 @@
 package com.finnomo.mw.core.model;
 
 import java.io.Serializable;
+import java.sql.Date;
 import java.sql.Timestamp;
-import java.util.Date;
 
 import com.finnomo.mw.core.model.CustomerProfile.UserType;
 

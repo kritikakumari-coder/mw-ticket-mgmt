@@ -2,6 +2,7 @@ package com.finnomo.mw.service.impl;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -19,11 +20,13 @@ import com.finnomo.mw.core.repo.CustomerKycRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
+import com.finnomo.mw.dto.KycLimitMaster;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.enums.ClickAction;
 import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.exception.ValidationException;
+import com.finnomo.mw.mw.repo.KycLimitMasterRepository;
 import com.finnomo.mw.service.NotificationService;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.ValidatorUtility;
@@ -48,6 +51,8 @@ public class RegistrationTicketRequest implements TicketRequest {
 	private String brandName;
 	@Value("${wait.time}")
 	protected String waitTime;
+	@Autowired
+	private KycLimitMasterRepository kycLimitMasterRepository;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -72,7 +77,14 @@ public class RegistrationTicketRequest implements TicketRequest {
 			kycUpdates.put(CustomerKycRepository.IS_ENABLED, Boolean.TRUE);
 			eventLockService.unlockByEvent(customerId, customerProfile.getMobile(), LockEventType.KYC_APPROVED);
 			eventLockService.unlockByEvent(customerId, customerProfile.getMobile(), LockEventType.QID_EXTENDED);
+			String balanceLimit = Optional
+					.ofNullable(kycLimitMasterRepository.findByUserTypeAndUserSubTypeAndKycType(
+							customerProfile.getUserType(), customerProfile.getUserSubType(), customerKyc.getKycType()))
+					.map(KycLimitMaster::getMaxWalletBalanceLimit).map(Object::toString).orElse("0");
 
+			Map<String, String> additionalFields = new HashMap<>();
+			additionalFields.put(EngagementConstants.KYC_TYPE, customerKyc.getKycType().name());
+			additionalFields.put(EngagementConstants.WALLET_LIMIT, balanceLimit);
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
 			notificationService.sendEmailAndSmsToCustomer(customerId, EngagementConstants.CUSTOMER_KYC_APPROVED, map);
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {

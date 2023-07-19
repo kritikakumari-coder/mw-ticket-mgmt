@@ -12,6 +12,7 @@ import lombok.ToString;
 @Getter
 @Setter
 @ToString
+// now we will get the ticket Data in ticketData field not in attachments
 public class Ticket {
 
 	private Long ticketId;

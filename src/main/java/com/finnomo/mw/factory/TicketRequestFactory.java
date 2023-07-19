@@ -91,16 +91,17 @@ public class TicketRequestFactory {
 		case MERCHANT_UPGRADE:
 			ticketRequest = merchantUpgradeTicketRequest;
 			break;
-		case PERMANENT_LOCK:
-		case PERMANENT_BLACKLIST_LOCK:
-		case UPD_TXN_ACT_STS_LOCK:
-		case UPD_TXN_STS_LOCK:
 		case FRAUD_LOCK:
-		case PERMANENT_UNLOCK:
-		case PERMANENT_BLACKLIST_UNLOCK:
-		case UPD_TXN_ACT_STS_UNLOCK:
-		case UPD_TXN_STS_UNLOCK:
 		case FRAUD_UNLOCK:
+		case UPD_TXN_STS_LOCK:
+		case UPD_TXN_STS_UNLOCK:
+		case UPD_TXN_ACT_STS_LOCK:
+		case UPD_TXN_ACT_STS_UNLOCK:
+		case DEACTIVATE:
+		case ACTIVE:
+		case DORMAT_UNLOCK:
+		case PERMANENT_LOCK:
+		case PERMANENT_UNLOCK:
 		case ORG_FRAUD_LOCK:
 		case ORG_FRAUD_UNLOCK:
 		case ORG_TRANSACTION_LOCK:
@@ -110,6 +111,8 @@ public class TicketRequestFactory {
 		case ORG_DEACTIVATE:
 		case ORG_ACTIVE:
 		case ORG_DORMAT_UNLOCK:
+		case ORG_PERMANENT_LOCK:
+		case ORG_PERMANENT_UNLOCK:
 			ticketRequest = upgradeAccountServiceRequest;
 			break;
 		case CLAIM_ACCOUNT:

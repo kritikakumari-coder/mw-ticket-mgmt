@@ -58,7 +58,7 @@ public class UpdateOrgFunctionalityTicketRequest implements TicketRequest {
 		log.info("customer profile found for customerId: {}", customerId);
 
 		log.info("checking ticket Data");
-		String ticketData = getTicketData(agentActionDto.getTicket());
+		String ticketData = agentActionDto.getTicket().getTicketData();
 		ValidatorUtility.isNotNull(ticketData, ResponseCodeConstants.INVALID_REQUEST_CODE);
 
 		OrgUpdateFunctionalityDto orgUpdateFunctionalityDto = Utility.getObjectFromTicketData(ticketData,

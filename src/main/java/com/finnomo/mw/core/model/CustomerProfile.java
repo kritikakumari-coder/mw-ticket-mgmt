@@ -135,6 +135,7 @@ public class CustomerProfile implements Serializable {
 	private String expectedIncome;
 	private String additionalName;
 	private Boolean isTxnEmailNotificationEnabled;
+	private Boolean isBiometricPopUp;
 
 	public String getFullName() {
 		return this.firstName + (!StringUtils.isBlank(this.middelName) ? " " + this.middelName : "")

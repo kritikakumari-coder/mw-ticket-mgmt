@@ -1,5 +1,6 @@
 package com.finnomo.mw.service.impl;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -9,7 +10,9 @@ import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.MapUtils;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -17,12 +20,14 @@ import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.Address;
 import com.finnomo.mw.core.model.Address.AddressTypeEnum;
+import com.finnomo.mw.core.model.CustomerKyc;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.CustomerRFIFields.RFIField;
 import com.finnomo.mw.core.model.OrganizationDetails;
 import com.finnomo.mw.core.model.SignatoryModel;
 import com.finnomo.mw.core.model.SignatoryModel.SignatoryUserType;
 import com.finnomo.mw.core.repo.AddressRepository;
+import com.finnomo.mw.core.repo.CustomerKycRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.core.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.core.repo.SignatoryModelRepository;
@@ -78,7 +83,10 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 	private SignatoryModelRepository signatoryModelRepository;
 
 	@Autowired
-	OrgCommissionRepository orgCommissionRepository;
+	private OrgCommissionRepository orgCommissionRepository;
+
+	@Autowired
+	private CustomerKycRepository customerKycRepository;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -98,7 +106,7 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		ValidatorUtility.isNotNull(customerProfile, ResponseCodeConstants.NO_ACTIVE_CUSTOMER_FOUND_CODE);
 
 		log.info("checking ticket Data");
-		String ticketData = getTicketData(agentActionDto.getTicket());
+		String ticketData = agentActionDto.getTicket().getTicketData();
 		ValidatorUtility.isNotNull(ticketData, ResponseCodeConstants.INVALID_REQUEST_CODE);
 
 		OrgUpdateDetailDto orgUpdateDetailDto = Utility.getObjectFromTicketData(ticketData, OrgUpdateDetailDto.class);
@@ -170,6 +178,9 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		}
 
 		updateCustomerProfile(orgUpdateDetailDto, customerProfile, masterData);
+		
+		updateCrDetailsInKyc(customerId, orgUpdateDetailDto, masterData);
+		
 		if (CollectionUtils.isNotEmpty(orgServiceCharge))
 			updateOrgServiceCharge(orgServiceCharge, customerId, masterData);
 		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
@@ -275,6 +286,7 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 				profile.setIsTxnEmailNotificationEnabled(updateDetails.getIsTxnEmailNotificationEnabled());
 			if (updateDetails.getIsNotificationEnabled() != null)
 				profile.setIsNotificationEnabled(updateDetails.getIsNotificationEnabled());
+			profile.setIsBiometricPopUp(ObjectUtils.defaultIfNull(updateDetails.getIsBiometricPopUp(), profile.getIsBiometricPopUp()));
 			masterData.setCustomerProfile(profile);
 		}
 	}
@@ -295,17 +307,21 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 			signatoryModel.setImageIds(signatory.getSignatoryImageIds());
 
 		if (signatory.getCurrentAddress() != null) {
-			signatoryModel.addAddress(updateSignatoryAddress(customerId,signatory.getAuthSignId(), signatory.getCurrentAddress(),
-					AddressTypeEnum.SECONDARY, AddressUserType.valueOf(userType.name())));
+			signatoryModel.addAddress(
+					updateSignatoryAddress(customerId, signatory.getAuthSignId(), signatory.getCurrentAddress(),
+							AddressTypeEnum.SECONDARY, AddressUserType.valueOf(userType.name())));
 		}
 		if (signatory.getPermanentAddress() != null) {
-			signatoryModel.addAddress(updateSignatoryAddress(customerId,signatory.getAuthSignId(), signatory.getPermanentAddress(),
-					AddressTypeEnum.PRIMARY, AddressUserType.valueOf(userType.name())));
+			signatoryModel.addAddress(
+					updateSignatoryAddress(customerId, signatory.getAuthSignId(), signatory.getPermanentAddress(),
+							AddressTypeEnum.PRIMARY, AddressUserType.valueOf(userType.name())));
 		}
 
 		if (signatory.getIdDetails() != null) {
 			signatoryModel.setIdType(signatory.getIdDetails().getIdType());
 			signatoryModel.setIdNumber(signatory.getIdDetails().getIdNumber());
+			signatoryModel.setVisaNumber(StringUtils.defaultIfBlank(signatory.getIdDetails().getVisaNumber(),
+					signatoryModel.getVisaNumber()));
 			if (signatory.getIdDetails().getVisaExpiry() != null
 					&& DateUtility.isLongDateValid(signatory.getIdDetails().getVisaExpiry()))
 				signatoryModel
@@ -322,12 +338,13 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 
 	}
 
-	private Address updateSignatoryAddress(Long customerId, Long signatoryId , CustomerAddressDTO addressDTO, AddressTypeEnum addressType,
-			AddressUserType userType) {
+	private Address updateSignatoryAddress(Long customerId, Long signatoryId, CustomerAddressDTO addressDTO,
+			AddressTypeEnum addressType, AddressUserType userType) {
 		Address address = addressRepository.findFirstBySignatoryIdAndCustomerAddressTypeAndUserType(signatoryId,
 				addressType, userType);
 		if (address == null)
-			address = Address.builder().customerId(customerId).addressType(addressType).userType(userType).signatoryId(signatoryId).build();
+			address = Address.builder().customerId(customerId).addressType(addressType).userType(userType)
+					.signatoryId(signatoryId).build();
 		updateAddressFields(addressDTO, address);
 		return address;
 
@@ -377,6 +394,49 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		).collect(Collectors.toList());
 		masterData.setOrgServiceCharge(updatedServiceCharge);
 
+	}
+
+	private void updateCrDetailsInKyc(Long customerId, OrgUpdateDetailDto orgUpdateDetailDto,
+			MerchantCoreMasterData masterData) {
+		log.info("updateCRDetails for customerId: {}", customerId);
+		if (orgUpdateDetailDto.getUpdateDetails() == null)
+			return;
+		OrgUpdateRequestDto updateDetails = orgUpdateDetailDto.getUpdateDetails();
+		if (StringUtils.isNotBlank(updateDetails.getCrNo()) && StringUtils.isNotBlank(updateDetails.getCrExpiry())) {
+			try {
+				log.info("Both CR no and CR expiry is present: {}", updateDetails.getCrNo(),
+						updateDetails.getCrExpiry());
+				CustomerKyc customerKyc = customerKycRepository
+						.findFirstByCustomerIdAndIsEnabledOrderByCreationDateTimeDesc(customerId, true);
+				if (customerKyc == null) {
+					log.info("no Kyc for customerId: {}", customerId);
+					return;
+				}
+				Date crExpiryDate = getDate(updateDetails.getCrExpiry());
+				if (crExpiryDate == null) {
+					log.info("invalid date format crExpiry: {}", updateDetails.getCrExpiry());
+					return;
+				}
+
+				customerKyc.setResidentId(updateDetails.getCrNo());
+				customerKyc.setRidExpiryDate(DateUtility.getSqlDateFromUtilDate(crExpiryDate));
+
+				masterData.setCustomerKyc(customerKyc);
+			} catch (Exception e) {
+				log.info("error in updateCrDetails: {}, stackTrace: {}", e.getMessage(),
+						ExceptionUtils.getStackTrace(e));
+			}
+		}
+
+	}
+
+	private Date getDate(String crExpiry) {
+		int index = crExpiry.indexOf('-');
+		if (index == 2)
+			return DateUtility.getDateFromString(crExpiry, DateUtility.DD_MM_YYYY);
+		else if (index == 4)
+			return DateUtility.getDateFromString(crExpiry, DateUtility.YYYY_MM_DD);
+		return null;
 	}
 
 }

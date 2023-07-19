@@ -85,7 +85,7 @@ public class MerchantUpgradeTicketRequest implements TicketRequest {
 		} else if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 
 			log.info("request is success for updating ");
-			String ticketData = getTicketData(agentActionDto.getTicket());
+			String ticketData = agentActionDto.getTicket().getTicketData();
 			ValidatorUtility.isNotNull(ticketData, ResponseCodeConstants.INVALID_REQUEST_CODE);
 			MerchantUpgradeDto merchantUpgradeDto = Utility.getObjectFromTicketData(ticketData,
 					MerchantUpgradeDto.class);
