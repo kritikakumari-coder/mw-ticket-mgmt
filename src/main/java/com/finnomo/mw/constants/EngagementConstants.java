@@ -12,6 +12,8 @@ public class EngagementConstants {
 	private EngagementConstants() {
 	}
 
+	public static final String UPDATE_BANK_SUCCESS = "1001";
+	public static final String UPDATE_BANK_REJECTED = "1000";
 	public static final String BRAND_NAME = "brandName";
 	public static final String UPGRADE_MERCHANT = "1234";
 	public static final String MODULE = "module";
@@ -33,4 +35,5 @@ public class EngagementConstants {
 	public static final String FIRST_NAME = "firstName";
 	public static final String KYC_TYPE = "kycType";
 	public static final String WALLET_LIMIT = "walletLimit";
+	public static final String TICKET_ID = "ticketNum";
 }
