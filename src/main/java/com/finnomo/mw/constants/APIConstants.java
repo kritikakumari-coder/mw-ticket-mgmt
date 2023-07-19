@@ -10,6 +10,8 @@ public class APIConstants {
 	public static final String TICKET = "/ticket";
 	public static final String SEARCH_TICKET = "/searchTicket";
 	public static final String VIEW = "/view/{ticketId}";
+	public static final String AML_RFI_TICKET = "/amlRfiForTicket";
+
 
 	public static final String UPDATE = "/update";
 	public static final String BULK = "/bulk";

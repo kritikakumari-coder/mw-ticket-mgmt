@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.service.impl.AmlUpdateTicketRequest;
 import com.finnomo.mw.service.impl.ClaimAccountServiceRequest;
 import com.finnomo.mw.service.impl.DelinkAccountServiceRequest;
 import com.finnomo.mw.service.impl.DeregisterTicketRequest;
@@ -53,6 +54,8 @@ public class TicketRequestFactory {
 	private DelinkAccountServiceRequest delinkAccountServiceRequest;
 	@Autowired
 	private OrgKycTicketRequest orgKycTicketRequest;
+	@Autowired
+	private AmlUpdateTicketRequest amlUpdateTicketRequest;
 
 	@Autowired
 	private MerchantUpgradeTicketRequest merchantUpgradeTicketRequest;
@@ -117,6 +120,10 @@ public class TicketRequestFactory {
 			break;
 		case ORG_KYC: 
 			ticketRequest= orgKycTicketRequest;
+			break;
+		case AML_PENDING_FOR_CUSTOMER_ON_BOARD:
+		case AML_PENDING_FOR_ORGANIZATION_ON_BOARD:
+			ticketRequest= amlUpdateTicketRequest;
 			break;
 		default:
 			break;
