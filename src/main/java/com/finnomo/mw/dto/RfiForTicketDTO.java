@@ -20,7 +20,4 @@ public class RfiForTicketDTO{
 	private String rfiTags;
 
 	private String entityType;
-
-	private String entityCode;
-
 }
