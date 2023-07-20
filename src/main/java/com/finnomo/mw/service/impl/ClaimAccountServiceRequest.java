@@ -1,7 +1,5 @@
 package com.finnomo.mw.service.impl;
 
-import java.util.Set;
-
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,7 +13,6 @@ import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.ClaimAccountDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
-import com.finnomo.mw.dto.TicketAttachment;
 import com.finnomo.mw.grpc.config.ClaimAccountServiceGrpc;
 import com.finnomo.mw.grpc.config.ClaimAccountServiceGrpc.ClaimAccountServiceBlockingStub;
 import com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse;
@@ -52,18 +49,15 @@ public class ClaimAccountServiceRequest implements TicketRequest {
 				return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
 			}
 			log.info("Fetching ticket attachment for ticket id : {}", agentActionDto.getTicketId());
-			Ticket ticket = coreTicketService.getTicket(agentActionDto.getTicketId());
-			Set<TicketAttachment> ticketSet = ticket.getUserTicketRemarks().getRemarks().get(0).getTicketAttachments();
-			for (TicketAttachment element : ticketSet) {
-				if (element instanceof TicketAttachment) {
-					TicketAttachment ticketDataElement = element;
-					claimAccountDTO = Utility.getTicketData(ticketDataElement.getTicketData(), ClaimAccountDTO.class);
-				}
-			}
+			Ticket ticket = agentActionDto.getTicket();
+			log.info("Ticket data fetch successful");
+			String ticketData = ticket.getTicketData();
+			claimAccountDTO = Utility.getTicketData(ticketData, ClaimAccountDTO.class);
 			if (claimAccountDTO == null) {
 				log.error("No existing L1 agent request found for ticketId : {}", agentActionDto.getTicketId());
 				return responseDTOBuilder.build(ResponseCodeConstants.NO_DATA_FOUND_CODE);
 			}
+
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(registrationUrl, Integer.valueOf(grpcPort))
 					.usePlaintext().build();
 
