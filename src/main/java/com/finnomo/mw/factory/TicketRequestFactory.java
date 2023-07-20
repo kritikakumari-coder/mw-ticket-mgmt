@@ -97,7 +97,7 @@ public class TicketRequestFactory {
 		case UPD_TXN_STS_UNLOCK:
 		case UPD_TXN_ACT_STS_LOCK:
 		case UPD_TXN_ACT_STS_UNLOCK:
-		case DEACTIVATE:
+		case PERMANENT_BLACKLIST:
 		case ACTIVE:
 		case DORMAT_UNLOCK:
 		case PERMANENT_LOCK:
@@ -108,7 +108,7 @@ public class TicketRequestFactory {
 		case ORG_TRANSACTION_UNLOCK:
 		case ORG_TRANSACTION_AND_PROFILE_LOCK:
 		case ORG_TRANSACTION_AND_PROFILE_UNLOCK:
-		case ORG_DEACTIVATE:
+		case ORG_PERMANENT_BLACKLIST:
 		case ORG_ACTIVE:
 		case ORG_DORMAT_UNLOCK:
 		case ORG_PERMANENT_LOCK:
