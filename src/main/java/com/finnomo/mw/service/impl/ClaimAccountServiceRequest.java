@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.AgentActionDto;
+import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.ClaimAccountDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
@@ -46,8 +47,11 @@ public class ClaimAccountServiceRequest implements TicketRequest {
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		ClaimAccountDTO claimAccountDTO = null;
 		try {
-			
-			log.info("Fetching ticket attachment for ticket id : {}",agentActionDto.getTicketId());
+			if (!ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
+				log.info("status is not success, so returning back");
+				return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
+			}
+			log.info("Fetching ticket attachment for ticket id : {}", agentActionDto.getTicketId());
 			Ticket ticket = coreTicketService.getTicket(agentActionDto.getTicketId());
 			Set<TicketAttachment> ticketSet = ticket.getUserTicketRemarks().getRemarks().get(0).getTicketAttachments();
 			for (TicketAttachment element : ticketSet) {
