@@ -18,7 +18,6 @@ import com.finnomo.mw.grpc.config.ClaimAccountServiceGrpc.ClaimAccountServiceBlo
 import com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse;
 import com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountRequest;
 import com.finnomo.mw.grpc.config.UpdateAccountService.MessageResponse;
-import com.finnomo.mw.service.CoreTicketService;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.Utility;
 
@@ -30,8 +29,6 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 public class ClaimAccountServiceRequest implements TicketRequest {
 
-	@Autowired
-	private CoreTicketService coreTicketService;
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
 	@Value("${mw.profile.url}")
@@ -76,9 +73,7 @@ public class ClaimAccountServiceRequest implements TicketRequest {
 							.setUserSubType(claimAccountDTO.getUserSubType().name()).build());
 			channel.shutdown();
 			log.info("Response from profile grpc service : {}", grpcResponse.getMessageCode());
-			MessageResponse response = MessageResponse.newBuilder().setMessageCode(grpcResponse.getMessageCode())
-					.build();
-			return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, response.getMessage());
+			return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, grpcResponse.getMessage());
 		} catch (Exception e) {
 			log.error("Exception occurred: {}", e);
 			return null;
