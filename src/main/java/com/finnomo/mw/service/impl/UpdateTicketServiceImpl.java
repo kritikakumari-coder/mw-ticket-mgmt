@@ -141,7 +141,12 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 		}
 		if (responseDTO == null || responseDTO.getStatusCode() < ResponseCodeConstants.SUCCESS_CODE) {
 			log.error("Error while performing action for ticket id : {}", agentActionDto.getTicketId());
-			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
+			if(responseDTO != null) {
+				return responseDTO;
+			}
+			else {
+				return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
+			}
 		}
 		agentType.setUpdateTicketFields(request, agentActionDto, updateTicketRequest);
 
