@@ -19,8 +19,8 @@ public class EngagementConstants {
 	public static final String MODULE = "module";
 	public static final String UPGRADE_MERCHANT_FAILURE = "12345";
 
-	public static final String ORG_KYC_REJECT = "4060";
-	public static final String ORG_KYC_APPROVED = "4061";
+	public static final String ORG_KYC_REJECT = "1003";
+	public static final String ORG_KYC_APPROVED = "1004";
 	public static final String DATE_TIME = "dateTime";
 	public static final String REJECTION_REASON = "rejectionReason";
 
@@ -36,4 +36,5 @@ public class EngagementConstants {
 	public static final String KYC_TYPE = "kycType";
 	public static final String WALLET_LIMIT = "walletLimit";
 	public static final String TICKET_ID = "ticketNum";
+	public static final String AGENT_NAME = "agentName";
 }
