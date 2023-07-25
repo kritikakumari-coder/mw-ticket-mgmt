@@ -92,7 +92,7 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 		Map<String, Object> additionalFields = new HashMap<>();
 		additionalFields.put(EngagementConstants.DATE_TIME, DateUtility.notificationDateTime());
 		additionalFields.put(EngagementConstants.FIRST_NAME, customerProfile.getFirstName());
-		
+
 		QueueDTO queueDTO = QueueDTO.builder().lang(customerProfile.getAppLanguage()).build();
 
 		if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
@@ -135,7 +135,7 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 			log.info("admin agent found for customerId: {}", customerId);
 			queueDTO.setAgentId(agentDetail.getAgentDetailId());
 		}
-
+		additionalFields.put(EngagementConstants.AGENT_NAME, agentDetail.getAgentName());
 		producer.sendEmailAndSmsToTopic(queueDTO);
 		return responseDTO;
 	}

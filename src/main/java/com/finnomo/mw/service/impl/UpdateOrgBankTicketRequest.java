@@ -12,8 +12,10 @@ import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
+import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.OrganizationBeneficiaryBank;
+import com.finnomo.mw.core.repo.AgentDetailRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.core.repo.OrganizationBankRepository;
 import com.finnomo.mw.dto.AgentActionDto;
@@ -51,6 +53,10 @@ public class UpdateOrgBankTicketRequest implements TicketRequest {
 
 	@Autowired
 	private CustomerProfileRepository customerProfileRepository;
+
+	@Autowired
+	private AgentDetailRepository agentDetailRepository;
+
 	@Value("${call.center.help.details}")
 	private String customerCareHelp;
 
@@ -58,6 +64,7 @@ public class UpdateOrgBankTicketRequest implements TicketRequest {
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		Long customerId = getCustomerId(agentActionDto);
 		CustomerProfile custProfile = customerProfileRepository.findByCustomerId(customerId);
+		AgentDetail adminAgent = agentDetailRepository.findAdminAgent(customerId);
 		Map<String, Object> map = new HashMap<>();
 		map.put(EngagementConstants.FIRST_NAME, custProfile.getFirstName());
 		map.put(EngagementConstants.TICKET_ID, agentActionDto.getTicketId());
@@ -65,8 +72,9 @@ public class UpdateOrgBankTicketRequest implements TicketRequest {
 		if (!ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 			log.info("status is not success, so returning back");
 			notificationService.sendEmailAndSmsToCustomer(customerId, EngagementConstants.UPDATE_BANK_REJECTED, map);
-			notificationService.sendEmailAndSmsToAgent(Long.valueOf(agentActionDto.getAgentId()),
-					EngagementConstants.UPDATE_BANK_REJECTED, map);
+			if (adminAgent != null)
+				notificationService.sendEmailAndSmsToAgent(adminAgent.getAgentDetailId(),
+						EngagementConstants.UPDATE_BANK_REJECTED, map);
 			return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
 		}
 		log.info("approves status is success");
@@ -94,8 +102,9 @@ public class UpdateOrgBankTicketRequest implements TicketRequest {
 		NonNullBeanUtil.copyProperties(orgUpdateBankDto.getUpdateBank(), orgBank);
 		organizationBankRepository.save(orgBank);
 		notificationService.sendEmailAndSmsToCustomer(customerId, EngagementConstants.UPDATE_BANK_SUCCESS, map);
-		notificationService.sendEmailAndSmsToAgent(Long.valueOf(agentActionDto.getAgentId()),
-				EngagementConstants.UPDATE_BANK_SUCCESS, map);
+		if (adminAgent != null)
+			notificationService.sendEmailAndSmsToAgent(adminAgent.getAgentDetailId(),
+					EngagementConstants.UPDATE_BANK_SUCCESS, map);
 		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
 	}
 

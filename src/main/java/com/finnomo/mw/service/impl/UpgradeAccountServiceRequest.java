@@ -82,7 +82,7 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 			log.info("Response from registration grpc service : {}", grpcResponse.getMessage());
 			MessageResponse response = MessageResponse.newBuilder().setMessageCode(grpcResponse.getMessageCode())
 					.setMessage(grpcResponse.getMessage()).setStatus(grpcResponse.getStatus()).build();
-			return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, response.getMessage());
+			return responseDTOBuilder.build(response.getMessageCode(), response.getMessage());
 		} catch (Exception e) {
 			log.error("Error while performing take action for update account status : {}", e.getMessage());
 			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);

@@ -20,8 +20,11 @@ import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.MerchantUpgradeDto;
 import com.finnomo.mw.dto.QueueDTO;
+import com.finnomo.mw.dto.QueueDTO.NotificationChannels;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
+import com.finnomo.mw.enums.ClickAction;
+import com.finnomo.mw.enums.NotificationType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.Utility;
@@ -108,6 +111,7 @@ public class MerchantUpgradeTicketRequest implements TicketRequest {
 		}
 
 		producer.sendEmailAndSmsToTopic(queueDTO);
+		sendInAppNotification(queueDTO, agentActionDto);
 
 		return responseDTO;
 	}
@@ -115,6 +119,19 @@ public class MerchantUpgradeTicketRequest implements TicketRequest {
 	@Override
 	public String getAgentModule() {
 		return "view_approve_merchant_functionality";
+	}
+
+	private void sendInAppNotification(QueueDTO queueDTO, AgentActionDto agentActionDto) {
+		String actionType = null;
+		if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus()))
+			actionType = ClickAction.UPGRADE_MERCHANT_FAILURE.name();
+		else if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus()))
+			actionType = ClickAction.UPGRADE_MERCHANT.name();
+		
+		queueDTO.setActionType(actionType);
+		queueDTO.setNotificationType(NotificationType.INAPP.name());
+		queueDTO.setNotificationChannel(NotificationChannels.INAPP);
+		producer.sendMsgToTopic(queueDTO);
 	}
 
 }

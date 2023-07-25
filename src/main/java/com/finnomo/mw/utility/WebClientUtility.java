@@ -11,6 +11,7 @@ import java.util.Map.Entry;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -342,6 +343,19 @@ public class WebClientUtility {
 
 	public ResponseDTO coreServiceFallback(String url) {
 		return null;
+	}
+
+	public ResponseEntity<InputStreamResource> downlaodAllTickets(Object data, String url) {
+
+		try {
+			URI uri = new DefaultUriBuilderFactory(ticketingSystemUrl).builder().path(url).build();
+			log.info("downlaodAllTickets(), uri: {}", uri);
+			return webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
+					.toEntity(InputStreamResource.class).block();
+		} catch (Exception e) {
+			log.error("Exception cought in downlaodAllTickets(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
 	}
 
 }
