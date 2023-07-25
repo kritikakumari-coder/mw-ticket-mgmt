@@ -4,6 +4,7 @@ import java.util.Arrays;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -13,8 +14,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import com.finnomo.mw.constants.APIConstants;
+import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.dto.AgentActionDto;
+import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.RfiForTicketDTO;
 import com.finnomo.mw.service.TicketRequest;
 
@@ -26,10 +30,16 @@ public class AmlUpdateTicketRequest implements TicketRequest {
 
 	@Value("${registration.url}")
 	String registrationUrl;
+	
+	@Autowired
+	ResponseDTOBuilder responseDTOBuilder;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		try {
+			if(agentActionDto.getApproveStatus() != ApprovalStatus.APPROVED) {
+				return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
+			}
 			RfiForTicketDTO amlDTO = agentActionDto.getAmlForTicketDTO();
 			RestTemplate restTemplate = new RestTemplate();
 			HttpHeaders headers = new HttpHeaders();
