@@ -25,11 +25,14 @@ import com.finnomo.mw.core.repo.OrgSubKycRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.MerchantCoreMasterData;
+import com.finnomo.mw.dto.NotificationMessageLogger;
 import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
+import com.finnomo.mw.enums.ClickAction;
 import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.exception.ValidationException;
+import com.finnomo.mw.mw.repo.NotificationMessageLoggerRepository;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.DateUtility;
 import com.finnomo.mw.utility.ValidatorUtility;
@@ -61,6 +64,9 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 
 	@Autowired
 	private AgentDetailRepository agentDetailRepository;
+	
+	@Autowired
+	private NotificationMessageLoggerRepository notificationMessageRepo;
 
 	@Autowired
 	private Producer producer;
@@ -82,7 +88,6 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 					agentActionDto.getTicketId());
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
 		}
-
 		List<OrgSubKYC> orgSubKYCs = orgSubKycRepository.findAllByCustomerKycId(customerKyc.getKycDetailsId());
 		ValidatorUtility.isNotNull(orgSubKYCs, ResponseCodeConstants.INVALID_REQUEST_CODE);
 
@@ -122,12 +127,15 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 			log.info("approvedStatus is neither Success not Failure");
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
 		}
-
+		
 		MerchantCoreMasterData masterData = MerchantCoreMasterData.builder().customerKyc(customerKyc)
 				.orgSubKycList(orgSubKYCs).build();
 
 		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
-
+		NotificationMessageLogger message = notificationMessageRepo.findByCustomerIdAndTxnTypeAndStatusAndIsActive(
+				String.valueOf(customerId), ClickAction.KYC_REJECTED.name(), ResponseCodeConstants.SUCCESS_STATUS,
+				true);
+		notificationMessageRepo.update(message, false);
 		queueDTO.setAdditionalFields(additionalFields);
 
 		AgentDetail agentDetail = agentDetailRepository.findAdminAgent(customerId);

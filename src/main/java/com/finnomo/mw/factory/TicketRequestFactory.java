@@ -12,6 +12,7 @@ import com.finnomo.mw.service.impl.MerchantUpgradeTicketRequest;
 import com.finnomo.mw.service.impl.OrgKycTicketRequest;
 import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.RegistrationTicketRequest;
+import com.finnomo.mw.service.impl.ResetPasswordRequestService;
 import com.finnomo.mw.service.impl.ResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.UpdateKycTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgBankTicketRequest;
@@ -59,6 +60,9 @@ public class TicketRequestFactory {
 
 	@Autowired
 	private MerchantUpgradeTicketRequest merchantUpgradeTicketRequest;
+	
+	@Autowired
+	private ResetPasswordRequestService resetPassword;
 
 	public TicketRequest getInstance(com.finnomo.mw.enums.BORequestType requestType) {
 		TicketRequest ticketRequest = null;
@@ -127,6 +131,9 @@ public class TicketRequestFactory {
 		case AML_PENDING_FOR_CUSTOMER_ON_BOARD:
 		case AML_PENDING_FOR_ORGANIZATION_ON_BOARD:
 			ticketRequest= amlUpdateTicketRequest;
+			break;
+		case RESET_PASSWORD:
+			ticketRequest= resetPassword;
 			break;
 		default:
 			break;
