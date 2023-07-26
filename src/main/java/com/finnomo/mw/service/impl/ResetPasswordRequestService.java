@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ResponseCodeConstants;
+import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.ResetPasscodeDTO;
@@ -19,7 +20,6 @@ import com.finnomo.mw.grpc.config.ResetPasswordServiceOuterClass.ResetPasswordRe
 import com.finnomo.mw.grpc.config.ResetPasswordServiceOuterClass.ResetPasswordResponse;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.Utility;
-import com.finnomo.mw.utility.ValidatorUtility;
 
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
@@ -41,32 +41,31 @@ public class ResetPasswordRequestService implements TicketRequest{
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		try {
+			ResetPasscodeDTO resetPass = null;
 			ObjectMapper mapper = new ObjectMapper();
 			if (!ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 				log.info("status is not success, so returning back");
 				return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
 			}
-			String ticketData = agentActionDto.getTicket().getTicketData();
-			ValidatorUtility.isNotNull(ticketData, ResponseCodeConstants.INVALID_REQUEST_CODE);
-			ResetPasscodeDTO updateTicketDTO = Utility.getTicketData(ticketData, ResetPasscodeDTO.class);
-			if (updateTicketDTO == null) {
+
+			log.info("Fetching ticket attachment for ticket id : {}", agentActionDto.getTicketId());
+			Ticket ticket = agentActionDto.getTicket();
+			log.info("Ticket data fetch successful");
+			String ticketData = ticket.getTicketData();
+			resetPass = Utility.getTicketData(ticketData, ResetPasscodeDTO.class);
+			if (resetPass == null) {
 				log.error("No existing L1 agent request found for ticketId : {}", agentActionDto.getTicketId());
 				return responseDTOBuilder.build(ResponseCodeConstants.NO_DATA_FOUND_CODE);
 			}
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(registrationUrl, Integer.valueOf(grpcPort))
 					.usePlaintext().build();
-			
 			ResetPasswordServiceBlockingStub stub = ResetPasswordServiceGrpc.newBlockingStub(channel);
-
 			ResetPasswordResponse grpcResponse = stub.processUpdateRequest(ResetPasswordRequest.newBuilder()
-					.setRequestId("111").setCustomerMobile(updateTicketDTO.getMobile())
-					.setResetPasscodeDTO(mapper.writeValueAsString(updateTicketDTO)).build());
-			
-			
-			
+					.setRequestId("111").setCustomerMobile(resetPass.getMobile())
+					.setResetPasscodeDTO(mapper.writeValueAsString(resetPass)).build());
 			channel.shutdown();
 			log.info("Response from GRPC update call", grpcResponse.getStatus());
-			return null;
+			return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, ResponseCodeConstants.SUCCESS_STATUS);
 		}
 		catch(Exception e) {
 			log.error("Error while performing take action for update account status : {}", e.getMessage());
