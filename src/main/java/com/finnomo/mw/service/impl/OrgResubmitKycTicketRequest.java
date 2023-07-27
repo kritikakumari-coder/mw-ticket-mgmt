@@ -64,7 +64,7 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 
 	@Autowired
 	private AgentDetailRepository agentDetailRepository;
-	
+
 	@Autowired
 	private NotificationMessageLoggerRepository notificationMessageRepo;
 
@@ -127,15 +127,10 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 			log.info("approvedStatus is neither Success not Failure");
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
 		}
-		
+
 		MerchantCoreMasterData masterData = MerchantCoreMasterData.builder().customerKyc(customerKyc)
 				.orgSubKycList(orgSubKYCs).build();
 
-		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
-		NotificationMessageLogger message = notificationMessageRepo.findByCustomerIdAndTxnTypeAndStatusAndIsActive(
-				String.valueOf(customerId), ClickAction.KYC_REJECTED.name(), ResponseCodeConstants.SUCCESS_STATUS,
-				true);
-		notificationMessageRepo.update(message, false);
 		queueDTO.setAdditionalFields(additionalFields);
 
 		AgentDetail agentDetail = agentDetailRepository.findAdminAgent(customerId);
@@ -143,6 +138,11 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 			log.info("admin agent found for customerId: {}", customerId);
 			queueDTO.setAgentId(agentDetail.getAgentDetailId());
 		}
+		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
+		NotificationMessageLogger message = notificationMessageRepo.findByCustomerIdAndTxnTypeAndStatusAndIsActive(
+				String.valueOf(agentDetail.getAgentDetailId()), ClickAction.KYC_REJECTED.name(),
+				ResponseCodeConstants.SUCCESS_STATUS, true);
+		notificationMessageRepo.update(message, false);
 		additionalFields.put(EngagementConstants.AGENT_NAME, agentDetail.getAgentName());
 		producer.sendEmailAndSmsToTopic(queueDTO);
 		return responseDTO;
