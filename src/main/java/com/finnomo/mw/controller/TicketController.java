@@ -92,7 +92,6 @@ public class TicketController {
 		ValidatorUtility.isNotBlank(ticket.getRequestDescription(), INVALID_REQUEST_CODE);
 		ValidatorUtility.isNotBlank(ticket.getRequestSubject(), INVALID_REQUEST_CODE);
 		ValidatorUtility.isNotBlank(ticket.getTicketCategory(), INVALID_REQUEST_CODE);
-		ValidatorUtility.isNotNull(ticket.getTicketCategoryId(), INVALID_REQUEST_CODE);
 
 		if (Channel.APP.equals(Utility.getChannel(request))) {
 			Long customerId = Utility.getCustomerId(request);
