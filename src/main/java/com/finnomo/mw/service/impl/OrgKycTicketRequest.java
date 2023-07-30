@@ -134,7 +134,7 @@ public class OrgKycTicketRequest implements TicketRequest {
 			map.put(EngagementConstants.CC_DETAILS, customerCareHelp);
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
 
-			notificationService.sendInAppNotification(agentDetail.getAgentDetailId(), ClickAction.KYC_REJECTED.name(),
+			notificationService.sendInAppNotificationToAgent(agentDetail.getAgentDetailId(), ClickAction.KYC_REJECTED.name(),
 					map, ClickAction.KYC_REJECTED.name());
 			if (customerProfile.getUserSubType().equals(UserSubType.SMALL_SHOP_MERCHANT)) {
 				notificationService.sendEmailAndSmsToCustomer(customerId,
