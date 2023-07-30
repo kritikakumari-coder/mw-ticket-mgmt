@@ -155,7 +155,7 @@ public class TicketRequestFactory {
 		case AML_PENDING_FOR_ORGANIZATION_ON_BOARD:
 			ticketRequest= amlUpdateTicketRequest;
 			break;
-		case B2B_Money_Movement:
+		case B2B_MONEY_MOVEMENT:
 			ticketRequest= b2bMoneyMovementServiceImpl;
 			break;
 		case CASHOUT_ATM:
@@ -170,9 +170,9 @@ public class TicketRequestFactory {
 			ticketRequest = ssmCustomerCashinReversal;
 		case REFUND:
 			ticketRequest = refund;
-		case Extend_Cashback:
+		case EXTEND_CASHBACK:
 			ticketRequest = extendCashback;
-		case Cashback:
+		case CASHBACK:
 			ticketRequest  = cashback;
 		case RESET_PASSWORD:
 			ticketRequest= resetPassword;
