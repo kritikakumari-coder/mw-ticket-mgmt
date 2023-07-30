@@ -5,14 +5,22 @@ import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.service.impl.AmlUpdateTicketRequest;
+import com.finnomo.mw.service.impl.B2BMoneyMovementServiceImpl;
+import com.finnomo.mw.service.impl.CashInATM;
+import com.finnomo.mw.service.impl.Cashback;
+import com.finnomo.mw.service.impl.CashoutAtm;
 import com.finnomo.mw.service.impl.ClaimAccountServiceRequest;
 import com.finnomo.mw.service.impl.DelinkAccountServiceRequest;
 import com.finnomo.mw.service.impl.DeregisterTicketRequest;
+import com.finnomo.mw.service.impl.ExtendCashback;
 import com.finnomo.mw.service.impl.MerchantUpgradeTicketRequest;
 import com.finnomo.mw.service.impl.OrgKycTicketRequest;
 import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
+import com.finnomo.mw.service.impl.Refund;
 import com.finnomo.mw.service.impl.RegistrationTicketRequest;
 import com.finnomo.mw.service.impl.ResubmitKycTicketRequest;
+import com.finnomo.mw.service.impl.SalaryReversal;
+import com.finnomo.mw.service.impl.SsmCustomerCashinReversal;
 import com.finnomo.mw.service.impl.UpdateKycTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgBankTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgDetailTicketRequest;
@@ -56,10 +64,26 @@ public class TicketRequestFactory {
 	private OrgKycTicketRequest orgKycTicketRequest;
 	@Autowired
 	private AmlUpdateTicketRequest amlUpdateTicketRequest;
+	@Autowired
+	private B2BMoneyMovementServiceImpl b2bMoneyMovementServiceImpl;
 
 	@Autowired
 	private MerchantUpgradeTicketRequest merchantUpgradeTicketRequest;
-
+	@Autowired
+	private CashoutAtm cashoutAtm;
+	@Autowired
+	private CashInATM cashInATM;
+	@Autowired
+	private SalaryReversal salaryReversal;
+	@Autowired
+	private SsmCustomerCashinReversal ssmCustomerCashinReversal;
+	@Autowired
+	private Refund refund;
+	@Autowired
+	private ExtendCashback extendCashback;
+	@Autowired
+	private Cashback cashback;
+	
 	public TicketRequest getInstance(com.finnomo.mw.enums.BORequestType requestType) {
 		TicketRequest ticketRequest = null;
 		switch (requestType) {
@@ -128,6 +152,25 @@ public class TicketRequestFactory {
 		case AML_PENDING_FOR_ORGANIZATION_ON_BOARD:
 			ticketRequest= amlUpdateTicketRequest;
 			break;
+		case B2B_Money_Movement:
+			ticketRequest= b2bMoneyMovementServiceImpl;
+			break;
+		case CASHOUT_ATM:
+			ticketRequest= cashoutAtm;
+			break;
+		case CASHIN_ATM:
+			ticketRequest= cashInATM;
+			break;
+		case SALARY_REVERSAL:
+			ticketRequest = salaryReversal;
+		case SSM_CUSTOMER_CASHIN_REVERSAL:
+			ticketRequest = ssmCustomerCashinReversal;
+		case REFUND:
+			ticketRequest = refund;
+		case Extend_Cashback:
+			ticketRequest = extendCashback;
+		case Cashback:
+			ticketRequest  = cashback;
 		default:
 			break;
 		}
