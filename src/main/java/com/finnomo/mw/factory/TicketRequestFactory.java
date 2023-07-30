@@ -18,6 +18,7 @@ import com.finnomo.mw.service.impl.OrgKycTicketRequest;
 import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.Refund;
 import com.finnomo.mw.service.impl.RegistrationTicketRequest;
+import com.finnomo.mw.service.impl.ResetPasswordRequestService;
 import com.finnomo.mw.service.impl.ResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.SalaryReversal;
 import com.finnomo.mw.service.impl.SsmCustomerCashinReversal;
@@ -82,8 +83,10 @@ public class TicketRequestFactory {
 	@Autowired
 	private ExtendCashback extendCashback;
 	@Autowired
-	private Cashback cashback;
-	
+	private Cashback cashback;	
+	@Autowired
+	private ResetPasswordRequestService resetPassword;
+
 	public TicketRequest getInstance(com.finnomo.mw.enums.BORequestType requestType) {
 		TicketRequest ticketRequest = null;
 		switch (requestType) {
@@ -171,6 +174,9 @@ public class TicketRequestFactory {
 			ticketRequest = extendCashback;
 		case Cashback:
 			ticketRequest  = cashback;
+		case RESET_PASSWORD:
+			ticketRequest= resetPassword;
+			break;
 		default:
 			break;
 		}
