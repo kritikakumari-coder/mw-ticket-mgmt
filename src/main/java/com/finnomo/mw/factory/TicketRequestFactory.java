@@ -166,14 +166,19 @@ public class TicketRequestFactory {
 			break;
 		case SALARY_REVERSAL:
 			ticketRequest = salaryReversal;
+			break;
 		case SSM_CUSTOMER_CASHIN_REVERSAL:
 			ticketRequest = ssmCustomerCashinReversal;
+			break;
 		case REFUND:
 			ticketRequest = refund;
+			break;
 		case EXTEND_CASHBACK:
 			ticketRequest = extendCashback;
+			break;
 		case CASHBACK:
 			ticketRequest  = cashback;
+			break;
 		case RESET_PASSWORD:
 			ticketRequest= resetPassword;
 			break;
