@@ -19,6 +19,7 @@ import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.CustomerKyc;
 import com.finnomo.mw.core.model.CustomerKyc.KycStatus;
 import com.finnomo.mw.core.model.CustomerProfile;
+import com.finnomo.mw.core.model.CustomerProfile.UserSubType;
 import com.finnomo.mw.core.model.OrgSubKYC;
 import com.finnomo.mw.core.repo.AgentDetailRepository;
 import com.finnomo.mw.core.repo.CustomerKycRepository;
@@ -72,6 +73,8 @@ public class OrgKycTicketRequest implements TicketRequest {
 
 	@Value("${brand.name}")
 	private String brandName;
+	@Value("${call.center.help.details}")
+	private String customerCareHelp;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -128,15 +131,22 @@ public class OrgKycTicketRequest implements TicketRequest {
 
 			map.put(ApplicationConstants.REJECTION_REASON, agentActionDto.getApproveReason());
 			map.put(EngagementConstants.BRAND_NAME, brandName);
-
+			map.put(EngagementConstants.CC_DETAILS, customerCareHelp);
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
 
-			notificationService.sendInAppNotification(customerId, ClickAction.KYC_REJECTED.name(), map,
-					ClickAction.KYC_REJECTED.name());
-			notificationService.sendEmailAndSmsToCustomer(customerId, EngagementConstants.UPDATE_ORG_KYC_FAILURE_CODE,
-					map);
-			notificationService.sendEmailAndSmsToAgent(agentDetail.getAgentDetailId(), EngagementConstants.UPDATE_ORG_KYC_FAILURE_CODE,
-					map);
+			notificationService.sendInAppNotificationToAgent(agentDetail.getAgentDetailId(), ClickAction.KYC_REJECTED.name(),
+					map, ClickAction.KYC_REJECTED.name());
+			if (customerProfile.getUserSubType().equals(UserSubType.SMALL_SHOP_MERCHANT)) {
+				notificationService.sendEmailAndSmsToCustomer(customerId,
+						EngagementConstants.SMALL_SHOP_MERCHANT_KYC_FAILURE_CODE, map);
+				notificationService.sendEmailAndSmsToAgent(agentDetail.getAgentDetailId(),
+						EngagementConstants.SMALL_SHOP_MERCHANT_KYC_FAILURE_CODE, map);
+			} else {
+				notificationService.sendEmailAndSmsToCustomer(customerId,
+						EngagementConstants.UPDATE_ORG_KYC_FAILURE_CODE, map);
+				notificationService.sendEmailAndSmsToAgent(agentDetail.getAgentDetailId(),
+						EngagementConstants.UPDATE_ORG_KYC_FAILURE_CODE, map);
+			}
 		} else {
 			log.info("approvedStatus is neither Success not Failure");
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);

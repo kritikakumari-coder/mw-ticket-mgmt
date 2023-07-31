@@ -22,6 +22,13 @@ public class NotificationService {
 		producer.sendMsgToTopic(queueDTO);
 	}
 
+	public void sendInAppNotificationToAgent(Long agentId, String actionType, Map<String, Object> map, String txnType) {
+		QueueDTO queueDTO = QueueDTO.builder().additionalFields(map).agentId(agentId)
+				.notificationType(NotificationType.INAPP.name()).actionType(actionType)
+				.notificationChannel(NotificationChannels.INAPP).txnType(txnType).build();
+		producer.sendMsgToTopic(queueDTO);
+	}
+
 	public void sendEmailAndSmsToCustomer(Long customerId, String code, Map<String, Object> map) {
 		QueueDTO queueDTO = QueueDTO.builder().additionalFields(map).customerId(customerId).codeConstant(code).build();
 		producer.sendEmailAndSmsToTopic(queueDTO);

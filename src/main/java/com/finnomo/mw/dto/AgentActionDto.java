@@ -56,6 +56,10 @@ public class AgentActionDto {
 	@Schema(description = "This is failed org sub types field in org kyc rejection")
 	private List<OrgSubKYCTypes> failedOrgSubTypes;
 
+	@Schema(description = "This is failed org sub types field in org kyc rejection")
+	private RfiForTicketDTO amlForTicketDTO;
+
+	// for internal use
 	@JsonIgnore
 	private String agentId;
 
@@ -66,5 +70,6 @@ public class AgentActionDto {
 	private Ticket ticket;
 	@JsonIgnore
 	private AgentLevelData agentLevelData;
+	
 
 }

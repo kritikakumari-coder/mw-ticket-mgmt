@@ -82,7 +82,6 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 					agentActionDto.getTicketId());
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
 		}
-
 		List<OrgSubKYC> orgSubKYCs = orgSubKycRepository.findAllByCustomerKycId(customerKyc.getKycDetailsId());
 		ValidatorUtility.isNotNull(orgSubKYCs, ResponseCodeConstants.INVALID_REQUEST_CODE);
 
@@ -92,7 +91,7 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 		Map<String, Object> additionalFields = new HashMap<>();
 		additionalFields.put(EngagementConstants.DATE_TIME, DateUtility.notificationDateTime());
 		additionalFields.put(EngagementConstants.FIRST_NAME, customerProfile.getFirstName());
-		
+
 		QueueDTO queueDTO = QueueDTO.builder().lang(customerProfile.getAppLanguage()).build();
 
 		if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
@@ -126,8 +125,6 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 		MerchantCoreMasterData masterData = MerchantCoreMasterData.builder().customerKyc(customerKyc)
 				.orgSubKycList(orgSubKYCs).build();
 
-		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
-
 		queueDTO.setAdditionalFields(additionalFields);
 
 		AgentDetail agentDetail = agentDetailRepository.findAdminAgent(customerId);
@@ -135,7 +132,9 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 			log.info("admin agent found for customerId: {}", customerId);
 			queueDTO.setAgentId(agentDetail.getAgentDetailId());
 		}
+		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
 
+		additionalFields.put(EngagementConstants.AGENT_NAME, agentDetail.getAgentName());
 		producer.sendEmailAndSmsToTopic(queueDTO);
 		return responseDTO;
 	}

@@ -14,6 +14,7 @@ import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -29,6 +30,7 @@ import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.SearchTicketCategoryDto;
 import com.finnomo.mw.dto.SearchTicketDto;
+import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.dto.ViewTicketCategoryDto;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.utility.Utility;
@@ -90,7 +92,6 @@ public class TicketController {
 		ValidatorUtility.isNotBlank(ticket.getRequestDescription(), INVALID_REQUEST_CODE);
 		ValidatorUtility.isNotBlank(ticket.getRequestSubject(), INVALID_REQUEST_CODE);
 		ValidatorUtility.isNotBlank(ticket.getTicketCategory(), INVALID_REQUEST_CODE);
-		ValidatorUtility.isNotNull(ticket.getTicketCategoryId(), INVALID_REQUEST_CODE);
 
 		if (Channel.APP.equals(Utility.getChannel(request))) {
 			Long customerId = Utility.getCustomerId(request);
@@ -109,6 +110,15 @@ public class TicketController {
 		log.info("ticket: {}", ticket);
 
 		return webClientUtility.saveTicketDetails(CoreConstants.SAVE_TICKET, ticket);
+	}
+	
+	@PostMapping(value = APIConstants.DOWNLOAD)
+	@Operation(summary = "This API is used to download all categories")
+	public ResponseEntity<InputStreamResource> downloadTickets(HttpServletRequest request,
+			@RequestBody SearchUserTicketDTO searchUserTicketEntity) {
+		log.info("downloadTickets: get {}", searchUserTicketEntity);
+
+		return webClientUtility.downlaodAllTickets(searchUserTicketEntity,APIConstants.DOWNLOAD);
 	}
 
 }

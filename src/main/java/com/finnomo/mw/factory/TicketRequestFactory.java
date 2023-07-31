@@ -4,14 +4,24 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.service.impl.AmlUpdateTicketRequest;
+import com.finnomo.mw.service.impl.B2BMoneyMovementServiceImpl;
+import com.finnomo.mw.service.impl.CashInATM;
+import com.finnomo.mw.service.impl.Cashback;
+import com.finnomo.mw.service.impl.CashoutAtm;
 import com.finnomo.mw.service.impl.ClaimAccountServiceRequest;
 import com.finnomo.mw.service.impl.DelinkAccountServiceRequest;
 import com.finnomo.mw.service.impl.DeregisterTicketRequest;
+import com.finnomo.mw.service.impl.ExtendCashback;
 import com.finnomo.mw.service.impl.MerchantUpgradeTicketRequest;
 import com.finnomo.mw.service.impl.OrgKycTicketRequest;
 import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
+import com.finnomo.mw.service.impl.Refund;
 import com.finnomo.mw.service.impl.RegistrationTicketRequest;
+import com.finnomo.mw.service.impl.ResetPasswordRequestService;
 import com.finnomo.mw.service.impl.ResubmitKycTicketRequest;
+import com.finnomo.mw.service.impl.SalaryReversal;
+import com.finnomo.mw.service.impl.SsmCustomerCashinReversal;
 import com.finnomo.mw.service.impl.UpdateKycTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgBankTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgDetailTicketRequest;
@@ -53,9 +63,29 @@ public class TicketRequestFactory {
 	private DelinkAccountServiceRequest delinkAccountServiceRequest;
 	@Autowired
 	private OrgKycTicketRequest orgKycTicketRequest;
+	@Autowired
+	private AmlUpdateTicketRequest amlUpdateTicketRequest;
+	@Autowired
+	private B2BMoneyMovementServiceImpl b2bMoneyMovementServiceImpl;
 
 	@Autowired
 	private MerchantUpgradeTicketRequest merchantUpgradeTicketRequest;
+	@Autowired
+	private CashoutAtm cashoutAtm;
+	@Autowired
+	private CashInATM cashInATM;
+	@Autowired
+	private SalaryReversal salaryReversal;
+	@Autowired
+	private SsmCustomerCashinReversal ssmCustomerCashinReversal;
+	@Autowired
+	private Refund refund;
+	@Autowired
+	private ExtendCashback extendCashback;
+	@Autowired
+	private Cashback cashback;	
+	@Autowired
+	private ResetPasswordRequestService resetPassword;
 
 	public TicketRequest getInstance(com.finnomo.mw.enums.BORequestType requestType) {
 		TicketRequest ticketRequest = null;
@@ -94,7 +124,7 @@ public class TicketRequestFactory {
 		case UPD_TXN_STS_UNLOCK:
 		case UPD_TXN_ACT_STS_LOCK:
 		case UPD_TXN_ACT_STS_UNLOCK:
-		case DEACTIVATE:
+		case PERMANENT_BLACKLIST:
 		case ACTIVE:
 		case DORMAT_UNLOCK:
 		case PERMANENT_LOCK:
@@ -105,7 +135,7 @@ public class TicketRequestFactory {
 		case ORG_TRANSACTION_UNLOCK:
 		case ORG_TRANSACTION_AND_PROFILE_LOCK:
 		case ORG_TRANSACTION_AND_PROFILE_UNLOCK:
-		case ORG_DEACTIVATE:
+		case ORG_PERMANENT_BLACKLIST:
 		case ORG_ACTIVE:
 		case ORG_DORMAT_UNLOCK:
 		case ORG_PERMANENT_LOCK:
@@ -120,6 +150,37 @@ public class TicketRequestFactory {
 			break;
 		case ORG_KYC: 
 			ticketRequest= orgKycTicketRequest;
+			break;
+		case AML_PENDING_FOR_CUSTOMER_ON_BOARD:
+		case AML_PENDING_FOR_ORGANIZATION_ON_BOARD:
+			ticketRequest= amlUpdateTicketRequest;
+			break;
+		case B2B_MONEY_MOVEMENT:
+			ticketRequest= b2bMoneyMovementServiceImpl;
+			break;
+		case CASHOUT_ATM:
+			ticketRequest= cashoutAtm;
+			break;
+		case CASHIN_ATM:
+			ticketRequest= cashInATM;
+			break;
+		case SALARY_REVERSAL:
+			ticketRequest = salaryReversal;
+			break;
+		case SSM_CUSTOMER_CASHIN_REVERSAL:
+			ticketRequest = ssmCustomerCashinReversal;
+			break;
+		case REFUND:
+			ticketRequest = refund;
+			break;
+		case EXTEND_CASHBACK:
+			ticketRequest = extendCashback;
+			break;
+		case CASHBACK:
+			ticketRequest  = cashback;
+			break;
+		case RESET_PASSWORD:
+			ticketRequest= resetPassword;
 			break;
 		default:
 			break;

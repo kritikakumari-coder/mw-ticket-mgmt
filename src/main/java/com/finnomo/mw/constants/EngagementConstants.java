@@ -12,22 +12,29 @@ public class EngagementConstants {
 	private EngagementConstants() {
 	}
 
+	public static final String UPDATE_BANK_SUCCESS = "1001";
+	public static final String UPDATE_BANK_REJECTED = "1000";
 	public static final String BRAND_NAME = "brandName";
 	public static final String UPGRADE_MERCHANT = "1234";
 	public static final String MODULE = "module";
 	public static final String UPGRADE_MERCHANT_FAILURE = "12345";
 
-	public static final String ORG_KYC_REJECT = "4060";
-	public static final String ORG_KYC_APPROVED = "4061";
+	public static final String ORG_KYC_REJECT = "1003";
+	public static final String ORG_KYC_APPROVED = "1004";
 	public static final String DATE_TIME = "dateTime";
 	public static final String REJECTION_REASON = "rejectionReason";
 
+	public static final String CC_DETAILS = "ccDetails";
 	public static final String CUSTOMER_KYC_REJECT = "370";
 	public static final String CUSTOMER_KYC_APPROVED = "300";
+
+	public static final String SMALL_SHOP_MERCHANT_KYC_FAILURE_CODE = "4084";
 	public static final String UPDATE_ORG_KYC_FAILURE_CODE = "4082";
 	public static final String UPDATE_ORG_KYC_SUCCESS_CODE = "4083";
 	public static final String CUSTOMER_CARE_HELP = "customerCareHelp";
 	public static final String FIRST_NAME = "firstName";
 	public static final String KYC_TYPE = "kycType";
 	public static final String WALLET_LIMIT = "walletLimit";
+	public static final String TICKET_ID = "ticketNum";
+	public static final String AGENT_NAME = "agentName";
 }
