@@ -57,11 +57,7 @@ public class UpdateOrgFunctionalityTicketRequest implements TicketRequest {
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
-		if (!ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
-			log.info("status is not success, so returning back");
-			return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
-		}
-		log.info("approves status is success");
+		log.info("taking action on upgrade merchant functionality ticket");
 		Long customerId = getCustomerId(agentActionDto);
 		ValidatorUtility.isNotNull(customerId, ResponseCodeConstants.INVALID_REQUEST_CODE);
 		log.info("taking action for ticket: {}, customerId: {}", agentActionDto.getTicketId(), customerId);
@@ -77,7 +73,12 @@ public class UpdateOrgFunctionalityTicketRequest implements TicketRequest {
 		OrgUpdateFunctionalityDto orgUpdateFunctionalityDto = Utility.getObjectFromTicketData(ticketData,
 				OrgUpdateFunctionalityDto.class);
 		ValidatorUtility.isNotNull(orgUpdateFunctionalityDto, ResponseCodeConstants.NO_DATA_FOUND_CODE);
-
+		Locale language = customerProfile.getAppLanguage() != null ? new Locale(customerProfile.getAppLanguage()) : new Locale("en");
+		if (!ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
+			log.info("status is not success, so returning back");
+			sendSuccessCommForUpdateFunctionality(111l,orgUpdateFunctionalityDto.getFunctionality(),customerProfile, "rejected", language);
+			return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
+		}
 		RolesAccessMapping rolesAccessMapping = rolesAccessMappingRepository
 				.findByOrganizationCodeAndIsActive(customerId, true);
 
@@ -95,7 +96,6 @@ public class UpdateOrgFunctionalityTicketRequest implements TicketRequest {
 			map.put("digitalCapabilities", orgUpdateFunctionalityDto.getFunctionality().getDigitalCapabilities());
 			organizationDetailsRepo.update(String.valueOf(customerId), map);
 		}
-		Locale language = customerProfile.getAppLanguage() != null ? new Locale(customerProfile.getAppLanguage()) : new Locale("en");
 		sendSuccessCommForUpdateFunctionality(111l,orgUpdateFunctionalityDto.getFunctionality(),customerProfile, "approved", language);
 		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
 	}
