@@ -1,7 +1,6 @@
 package com.finnomo.mw.service.impl;
 
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
@@ -15,12 +14,13 @@ import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.RolesAccessMapping;
+import com.finnomo.mw.core.repo.AgentDetailRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.core.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.core.repo.RolesAccessMappingRepository;
 import com.finnomo.mw.dto.AgentActionDto;
-import com.finnomo.mw.dto.MerchantFunctionalityDTO;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
+import com.finnomo.mw.dto.MerchantFunctionalityDTO;
 import com.finnomo.mw.dto.OrgUpdateFunctionalityDto;
 import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.QueueDTO.NotificationChannels;
@@ -48,10 +48,13 @@ public class UpdateOrgFunctionalityTicketRequest implements TicketRequest {
 
 	@Autowired
 	OrganizationDetailsRepository organizationDetailsRepo;
-	
+
+	@Autowired
+	private AgentDetailRepository agentDetailRepo;
+
 	@Autowired
 	private Producer producer;
-	
+
 	@Value("${brand.name}")
 	private String brandName;
 
@@ -73,10 +76,14 @@ public class UpdateOrgFunctionalityTicketRequest implements TicketRequest {
 		OrgUpdateFunctionalityDto orgUpdateFunctionalityDto = Utility.getObjectFromTicketData(ticketData,
 				OrgUpdateFunctionalityDto.class);
 		ValidatorUtility.isNotNull(orgUpdateFunctionalityDto, ResponseCodeConstants.NO_DATA_FOUND_CODE);
-		Locale language = customerProfile.getAppLanguage() != null ? new Locale(customerProfile.getAppLanguage()) : new Locale("en");
+		String adminAgentEmail = agentDetailRepo.findAdminAgent(customerId).getEmail() == null
+				? customerProfile.getEmail()
+				: agentDetailRepo.findAdminAgent(customerId).getEmail();
+		log.info("Sending mail to admin agent email id:{}",adminAgentEmail);
 		if (!ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 			log.info("status is not success, so returning back");
-			sendSuccessCommForUpdateFunctionality(111l,orgUpdateFunctionalityDto.getFunctionality(),customerProfile, "rejected", language);
+			sendSuccessCommForUpdateFunctionality(111l, orgUpdateFunctionalityDto.getFunctionality(), customerProfile,
+					"rejected", adminAgentEmail);
 			return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
 		}
 		RolesAccessMapping rolesAccessMapping = rolesAccessMappingRepository
@@ -96,42 +103,45 @@ public class UpdateOrgFunctionalityTicketRequest implements TicketRequest {
 			map.put("digitalCapabilities", orgUpdateFunctionalityDto.getFunctionality().getDigitalCapabilities());
 			organizationDetailsRepo.update(String.valueOf(customerId), map);
 		}
-		sendSuccessCommForUpdateFunctionality(111l,orgUpdateFunctionalityDto.getFunctionality(),customerProfile, "approved", language);
+		sendSuccessCommForUpdateFunctionality(111l, orgUpdateFunctionalityDto.getFunctionality(), customerProfile,
+				"approved", adminAgentEmail);
 		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
 	}
-	
-	private void sendSuccessCommForUpdateFunctionality(Long requestId,
-			MerchantFunctionalityDTO currentConfig, CustomerProfile customerProfile, String ticketAction, Locale appLang) {
+
+	private void sendSuccessCommForUpdateFunctionality(Long requestId, MerchantFunctionalityDTO currentConfig,
+			CustomerProfile customerProfile, String ticketAction, String email) {
 
 		try {
-		log.info(ApplicationConstants.LOG_PREFIX + "sendSuccessCommForUpdateFunctionality started", requestId);
+			log.info(ApplicationConstants.LOG_PREFIX + "sendSuccessCommForUpdateFunctionality started", requestId);
 
-		Map<String, Object> payerMap = new HashMap<>();
-		payerMap.put(EngagementConstants.ORGANIZATION_NAME, customerProfile.getFirstName());
-		payerMap.put(EngagementConstants.MOBILE, customerProfile.getMobile());
-		payerMap.put(EngagementConstants.BRAND_NAME, brandName);
-		payerMap.put(EngagementConstants.CASH_IN, getFunctionalityStatus(String.valueOf(currentConfig.getCashIn())));
-		payerMap.put(EngagementConstants.CASH_OUT, getFunctionalityStatus(String.valueOf(currentConfig.getCashOut())));
-		payerMap.put(EngagementConstants.ORG_REG,
-				getFunctionalityStatus(String.valueOf(currentConfig.getOrganizationRegistration())));
-		payerMap.put(EngagementConstants.CUST_REG,
-				getFunctionalityStatus(String.valueOf(currentConfig.getCustomerRegistration())));
-		payerMap.put(EngagementConstants.ACTION, ticketAction);
-		QueueDTO notification = QueueDTO.builder().email(customerProfile.getEmail())
-				.notificationChannel(NotificationChannels.EMAIL).additionalFields(payerMap)
-				.codeConstant(EngagementConstants.ORG_ACCESS_FUNCTIONALITY_STATUS_UPDATE).build();
-		producer.sendEmailAndSmsToTopic(notification);
-		notification.setNotificationChannel(NotificationChannels.MESSAGE);
-		log.info("Notification queued in kafka");
-		}
-		catch(Exception e) {
-			log.error("Error while putting notification in kafka : {}",e.getMessage());
+			Map<String, Object> payerMap = new HashMap<>();
+			payerMap.put(EngagementConstants.ORGANIZATION_NAME, customerProfile.getFirstName());
+			payerMap.put(EngagementConstants.MOBILE, customerProfile.getMobile());
+			payerMap.put(EngagementConstants.BRAND_NAME, brandName);
+			payerMap.put(EngagementConstants.CASH_IN,
+					getFunctionalityStatus(String.valueOf(currentConfig.getCashIn())));
+			payerMap.put(EngagementConstants.CASH_OUT,
+					getFunctionalityStatus(String.valueOf(currentConfig.getCashOut())));
+			payerMap.put(EngagementConstants.ORG_REG,
+					getFunctionalityStatus(String.valueOf(currentConfig.getOrganizationRegistration())));
+			payerMap.put(EngagementConstants.CUST_REG,
+					getFunctionalityStatus(String.valueOf(currentConfig.getCustomerRegistration())));
+			payerMap.put(EngagementConstants.ACTION, ticketAction);
+			QueueDTO notification = QueueDTO.builder().email(email)
+					.lang(customerProfile.getAppLanguage() != null ? customerProfile.getAppLanguage() : "en")
+					.notificationChannel(NotificationChannels.EMAIL).additionalFields(payerMap)
+					.codeConstant(EngagementConstants.ORG_ACCESS_FUNCTIONALITY_STATUS_UPDATE).build();
+			producer.sendEmailAndSmsToTopic(notification);
+			notification.setNotificationChannel(NotificationChannels.MESSAGE);
+			log.info("Notification queued in kafka");
+		} catch (Exception e) {
+			log.error("Error while putting notification in kafka : {}", e.getMessage());
 		}
 	}
-	
-	private String getFunctionalityStatus(String status){
-		return status.equals("true")?"enable":"disable";
-		
+
+	private String getFunctionalityStatus(String status) {
+		return status.equals("true") ? "enable" : "disable";
+
 	}
 
 	@Override
