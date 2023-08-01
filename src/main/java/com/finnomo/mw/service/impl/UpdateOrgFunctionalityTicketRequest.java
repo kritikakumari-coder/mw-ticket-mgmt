@@ -117,7 +117,7 @@ public class UpdateOrgFunctionalityTicketRequest implements TicketRequest {
 		payerMap.put(EngagementConstants.CUST_REG,
 				getFunctionalityStatus(String.valueOf(currentConfig.getCustomerRegistration())));
 		payerMap.put(EngagementConstants.ACTION, ticketAction);
-		QueueDTO notification = QueueDTO.builder().customerId(customerProfile.getCustomerId())
+		QueueDTO notification = QueueDTO.builder().email(customerProfile.getEmail())
 				.notificationChannel(NotificationChannels.EMAIL).additionalFields(payerMap)
 				.codeConstant(EngagementConstants.ORG_ACCESS_FUNCTIONALITY_STATUS_UPDATE).build();
 		producer.sendEmailAndSmsToTopic(notification);
