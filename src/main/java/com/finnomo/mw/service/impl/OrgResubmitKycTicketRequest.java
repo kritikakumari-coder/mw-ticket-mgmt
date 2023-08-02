@@ -25,14 +25,11 @@ import com.finnomo.mw.core.repo.OrgSubKycRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.MerchantCoreMasterData;
-import com.finnomo.mw.dto.NotificationMessageLogger;
 import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
-import com.finnomo.mw.enums.ClickAction;
 import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.exception.ValidationException;
-import com.finnomo.mw.mw.repo.NotificationMessageLoggerRepository;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.DateUtility;
 import com.finnomo.mw.utility.ValidatorUtility;
@@ -64,9 +61,6 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 
 	@Autowired
 	private AgentDetailRepository agentDetailRepository;
-
-	@Autowired
-	private NotificationMessageLoggerRepository notificationMessageRepo;
 
 	@Autowired
 	private Producer producer;
@@ -139,10 +133,7 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 			queueDTO.setAgentId(agentDetail.getAgentDetailId());
 		}
 		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
-		NotificationMessageLogger message = notificationMessageRepo.findByCustomerIdAndTxnTypeAndStatusAndIsActive(
-				String.valueOf(agentDetail.getAgentDetailId()), ClickAction.KYC_REJECTED.name(),
-				ResponseCodeConstants.SUCCESS_STATUS, true);
-		notificationMessageRepo.update(message, false);
+
 		additionalFields.put(EngagementConstants.AGENT_NAME, agentDetail.getAgentName());
 		producer.sendEmailAndSmsToTopic(queueDTO);
 		return responseDTO;

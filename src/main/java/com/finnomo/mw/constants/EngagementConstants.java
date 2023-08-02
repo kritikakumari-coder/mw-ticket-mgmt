@@ -37,4 +37,12 @@ public class EngagementConstants {
 	public static final String WALLET_LIMIT = "walletLimit";
 	public static final String TICKET_ID = "ticketNum";
 	public static final String AGENT_NAME = "agentName";
+	
+	public static final String ORGANIZATION_NAME = "organizationName";
+	public static final String CASH_IN = "cashIn";
+	public static final String CASH_OUT = "cashOut";
+	public static final String ORG_REG = "organizationRegistration";
+	public static final String CUST_REG = "customerRegistration";
+	public static final String ACTION = "action";
+	public static final String ORG_ACCESS_FUNCTIONALITY_STATUS_UPDATE = "20123";
 }
