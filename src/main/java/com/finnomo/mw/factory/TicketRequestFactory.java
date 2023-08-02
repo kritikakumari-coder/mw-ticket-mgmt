@@ -13,6 +13,7 @@ import com.finnomo.mw.service.impl.ClaimAccountServiceRequest;
 import com.finnomo.mw.service.impl.DelinkAccountServiceRequest;
 import com.finnomo.mw.service.impl.DeregisterTicketRequest;
 import com.finnomo.mw.service.impl.ExtendCashback;
+import com.finnomo.mw.service.impl.ManualRegistration;
 import com.finnomo.mw.service.impl.MerchantUpgradeTicketRequest;
 import com.finnomo.mw.service.impl.OrgKycTicketRequest;
 import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
@@ -67,6 +68,8 @@ public class TicketRequestFactory {
 	private AmlUpdateTicketRequest amlUpdateTicketRequest;
 	@Autowired
 	private B2BMoneyMovementServiceImpl b2bMoneyMovementServiceImpl;
+	@Autowired
+	private ManualRegistration manualRegistration;
 
 	@Autowired
 	private MerchantUpgradeTicketRequest merchantUpgradeTicketRequest;
@@ -182,6 +185,8 @@ public class TicketRequestFactory {
 		case RESET_PASSWORD:
 			ticketRequest= resetPassword;
 			break;
+		case MANUAL_REGISTRATION:
+			ticketRequest = manualRegistration;
 		default:
 			break;
 		}
