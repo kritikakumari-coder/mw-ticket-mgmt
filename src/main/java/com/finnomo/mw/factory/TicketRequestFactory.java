@@ -187,6 +187,7 @@ public class TicketRequestFactory {
 			break;
 		case COMPLETION:
 			ticketRequest = completion;
+			break;
 		default:
 			break;
 		}
