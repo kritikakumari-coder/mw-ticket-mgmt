@@ -37,7 +37,7 @@ public class AmlUpdateTicketRequest implements TicketRequest {
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		try {
-			if(agentActionDto.getApproveStatus() != ApprovalStatus.APPROVED) {
+			if(agentActionDto.getApproveStatus() != ApprovalStatus.SUCCESS) {
 				return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
 			}
 			RfiForTicketDTO amlDTO = agentActionDto.getAmlForTicketDTO();
