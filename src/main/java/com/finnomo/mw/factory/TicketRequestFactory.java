@@ -14,6 +14,7 @@ import com.finnomo.mw.service.impl.Completion;
 import com.finnomo.mw.service.impl.DelinkAccountServiceRequest;
 import com.finnomo.mw.service.impl.DeregisterTicketRequest;
 import com.finnomo.mw.service.impl.ExtendCashback;
+import com.finnomo.mw.service.impl.ManualRegistration;
 import com.finnomo.mw.service.impl.MerchantUpgradeTicketRequest;
 import com.finnomo.mw.service.impl.OrgKycTicketRequest;
 import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
@@ -89,6 +90,8 @@ public class TicketRequestFactory {
 	private Cashback cashback;	
 	@Autowired
 	private ResetPasswordRequestService resetPassword;
+	@Autowired
+	private ManualRegistration manualRegistration;
 
 	public TicketRequest getInstance(com.finnomo.mw.enums.BORequestType requestType) {
 		TicketRequest ticketRequest = null;
@@ -187,6 +190,9 @@ public class TicketRequestFactory {
 			break;
 		case COMPLETION:
 			ticketRequest = completion;
+			break;
+		case MANUAL_REGISTRATION:
+			ticketRequest = manualRegistration;
 			break;
 		default:
 			break;
