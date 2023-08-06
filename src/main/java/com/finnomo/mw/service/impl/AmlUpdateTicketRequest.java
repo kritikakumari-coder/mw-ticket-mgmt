@@ -45,6 +45,7 @@ public class AmlUpdateTicketRequest implements TicketRequest {
 			HttpHeaders headers = new HttpHeaders();
 			headers.setContentType(MediaType.APPLICATION_JSON);
 			headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+			headers.add("Channel", "WEB");
 			HttpEntity<Object> entity = new HttpEntity<>(amlDTO, headers);
 			ResponseEntity<ResponseDTO> qcbResponseEntity = restTemplate.postForEntity(
 					registrationUrl + APIConstants.API_VERSIONING + APIConstants.AML_RFI_TICKET, entity,
