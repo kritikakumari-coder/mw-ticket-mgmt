@@ -152,7 +152,7 @@ public class WebClientUtility {
 	private void checkCoreException(ResponseDTO responseDTO) {
 		if(responseDTO == null) {
 			log.info("response is null from CORE");
-			throw new RuntimeException("response is null from CORE");
+			throw new WebClientException("response is null from CORE");
 		}
 		if (responseDTO.getStatusCode() == ResponseCodeConstants.EXCEPTION_CODE || responseDTO.getStatusCode() == 500) {
 			log.info("Exception in CORE: {}", responseDTO.getMessage());
