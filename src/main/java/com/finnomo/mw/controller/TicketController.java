@@ -8,6 +8,7 @@ import static com.finnomo.mw.constants.APIConstants.TICKET;
 import static com.finnomo.mw.constants.APIConstants.VIEW;
 import static com.finnomo.mw.constants.ResponseCodeConstants.INVALID_REQUEST_CODE;
 
+import java.sql.Timestamp;
 import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
@@ -27,12 +28,20 @@ import org.springframework.web.bind.annotation.RestController;
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreConstants;
+import com.finnomo.mw.core.model.AgentLevelData;
+import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.Ticket;
+import com.finnomo.mw.core.repo.AgentLevelDataRepository;
+import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.dto.SearchTicketCategoryDto;
 import com.finnomo.mw.dto.SearchTicketDto;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.dto.ViewTicketCategoryDto;
+import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
+import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.Channel;
+import com.finnomo.mw.factory.TicketRequestFactory;
+import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.ValidatorUtility;
 import com.finnomo.mw.utility.WebClientUtility;
@@ -47,6 +56,15 @@ public class TicketController {
 
 	@Autowired
 	private WebClientUtility webClientUtility;
+	
+	@Autowired
+	private CustomerProfileRepository customerProfileRepository;
+	
+	@Autowired
+	private AgentLevelDataRepository agentLevelDataRepository;
+	
+	@Autowired
+	private TicketRequestFactory ticketRequestFactory;
 
 	@PostMapping(value = SEARCH_TICKET)
 	@Operation(summary = "This API is used to search Tickets from the system with a Search Ticket Filter")
@@ -88,6 +106,21 @@ public class TicketController {
 	@Operation(summary = "This API is used to save a Ticket")
 	public ResponseEntity<Object> saveTicket(HttpServletRequest request, @RequestBody Ticket ticket) {
 
+		if(Channel.WEB.equals(Utility.getChannel(request))) {
+			BORequestType requestType = BORequestType.valueOf(ticket.getTicketCategory());
+			CustomerProfile profile = customerProfileRepository.findByCustomerId(Long.valueOf(ticket.getCustomerId()));
+			AgentLevelData ald = AgentLevelData.builder().module(requestType).customerId(profile.getCustomerId())
+					.recordId(String.valueOf(profile.getCustomerProfileId())).build();
+			ald.setL1ApproveComment(ApplicationConstants.AUTO_APPROVED);
+			ald.setL1ApproveReason(ApplicationConstants.AUTO_APPROVED);
+			ald.setL1ApproveStatus(ApprovalStatus.SUCCESS.name());
+			ald.setL1ApproveDateTime(new Timestamp(System.currentTimeMillis()));
+			ald.setModule(requestType);
+			ald.setCustomerId(Long.valueOf(ticket.getCustomerId()));
+			AgentLevelData ald1 = agentLevelDataRepository.save(ald);
+			ticket.setAgentLevelDataId(ald1.getAgentLevelId().toString());
+			return webClientUtility.saveTicketDetails(CoreConstants.SAVE_TICKET, ticket);
+		}
 		ValidatorUtility.isNotBlank(ticket.getNationality(), INVALID_REQUEST_CODE);
 		ValidatorUtility.isNotBlank(ticket.getRequestDescription(), INVALID_REQUEST_CODE);
 		ValidatorUtility.isNotBlank(ticket.getRequestSubject(), INVALID_REQUEST_CODE);
