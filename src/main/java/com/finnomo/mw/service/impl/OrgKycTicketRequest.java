@@ -127,7 +127,6 @@ public class OrgKycTicketRequest implements TicketRequest {
 			});
 
 			eventLockService.lockByEvent(customerId, customerProfile.getMobile(), LockEventType.KYC_REJECTED);
-			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
 
 			map.put(ApplicationConstants.REJECTION_REASON, agentActionDto.getApproveReason());
 			map.put(EngagementConstants.BRAND_NAME, brandName);

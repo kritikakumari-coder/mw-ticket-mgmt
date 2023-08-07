@@ -22,6 +22,7 @@ import org.springframework.web.util.UriBuilder;
 
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.Ticket;
@@ -149,7 +150,7 @@ public class WebClientUtility {
 	}
 
 	private void checkCoreException(ResponseDTO responseDTO) {
-		if (responseDTO.getStatusCode() == ResponseCodeConstants.EXCEPTION_CODE || responseDTO.getStatusCode() == 500) {
+		if (responseDTO == null || responseDTO.getStatusCode() == ResponseCodeConstants.EXCEPTION_CODE || responseDTO.getStatusCode() == 500) {
 			log.info("Exception in CORE: {}", responseDTO.getMessage());
 			throw new WebClientException(responseDTO.getMessage());
 		}
@@ -298,50 +299,62 @@ public class WebClientUtility {
 
 	public ResponseEntity<Object> coreServiceFallback(String url, SearchUserTicketDTO data,
 			Map<String, String> urlParams) {
+		log.info(ApplicationConstants.FALLBACK_LOG, url,data,urlParams);
 		return null;
 	}
 
 	public ResponseEntity<Object> coreServiceFallback(SearchTicketCategoryDto searchTicketCategoryDto) {
+		log.info(ApplicationConstants.FALLBACK_LOG, searchTicketCategoryDto);
 		return null;
 	}
 
 	public ResponseEntity<Object> coreServiceFallback(ViewTicketCategoryDto viewTicketCategoryDto) {
+		log.info(ApplicationConstants.FALLBACK_LOG, viewTicketCategoryDto);
 		return null;
 	}
 
 	public ResponseEntity<Object> coreServiceFallback(String url, Long ticketId) {
+		log.info(ApplicationConstants.FALLBACK_LOG, url,ticketId);
 		return null;
 	}
 
 	public ResponseEntity<Object> coreServiceFallback(String url, Ticket ticket) {
+		log.info(ApplicationConstants.FALLBACK_LOG, url,ticket);
 		return null;
 	}
 
 	public <T> T coreServiceFallback(String url, Long ticketId, Class<T> elementClass) {
+		log.info(ApplicationConstants.FALLBACK_LOG, url,ticketId,elementClass);
 		return null;
 	}
 
 	public <T> T coreServiceFallback(String url, Ticket ticket, Class<T> elementClass) {
+		log.info(ApplicationConstants.FALLBACK_LOG, url,ticket,elementClass);
 		return null;
 	}
 
 	public ResponseDTO coreServiceFallback(String url, List<SearchCriteria> criteria, Map<String, Object> params) {
+		log.info(ApplicationConstants.FALLBACK_LOG, url,criteria,params);
 		return null;
 	}
 
 	public ResponseDTO coreServiceFallback(String url, Object data) {
+		log.info(ApplicationConstants.FALLBACK_LOG, url,data);
 		return null;
 	}
 
 	public <T> T coreServiceFallback(String url, Object data, Class<T> elementClass) {
+		log.info(ApplicationConstants.FALLBACK_LOG, url,data,elementClass);
 		return null;
 	}
 
 	public <T> T coreServiceFallback(String url, Map<String, Object> updateParams, Class<T> elementClass) {
+		log.info(ApplicationConstants.FALLBACK_LOG, url,updateParams,elementClass);
 		return null;
 	}
 
 	public ResponseDTO coreServiceFallback(String url) {
+		log.info(ApplicationConstants.FALLBACK_LOG, url);
 		return null;
 	}
 

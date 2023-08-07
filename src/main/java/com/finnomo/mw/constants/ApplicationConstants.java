@@ -42,5 +42,6 @@ public class ApplicationConstants {
 	public static final String SYSTEM_REJECTED = "SYSTEM REJECTED";
 	public static final String IS_DELETED = "isDeleted";
 	public static final String LOG_PREFIX = "ServiceAPIName : {} , Request ID:{}, Customer ID :{} -->>";
+	public static final String FALLBACK_LOG = "inside fallback for url, data : {}, {}";
 	
 }

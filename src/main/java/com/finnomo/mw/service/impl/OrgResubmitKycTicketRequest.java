@@ -131,10 +131,12 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 		if (agentDetail != null) {
 			log.info("admin agent found for customerId: {}", customerId);
 			queueDTO.setAgentId(agentDetail.getAgentDetailId());
+			additionalFields.put(EngagementConstants.AGENT_NAME, agentDetail.getAgentName());
+		} else {
+			additionalFields.put(EngagementConstants.AGENT_NAME, "");
 		}
-		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
 
-		additionalFields.put(EngagementConstants.AGENT_NAME, agentDetail.getAgentName());
+		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
 		producer.sendEmailAndSmsToTopic(queueDTO);
 		return responseDTO;
 	}
