@@ -45,4 +45,8 @@ public class EngagementConstants {
 	public static final String CUST_REG = "customerRegistration";
 	public static final String ACTION = "action";
 	public static final String ORG_ACCESS_FUNCTIONALITY_STATUS_UPDATE = "20123";
+	public static final String KYC_EXPIRY = "kycExpiry";
+	public static final String KYC_STATUS_REASON = "kycStatusReason";
+	public static final String KYC_RESUBMIT_APPROVED = "789050";
+	public static final String KYC_RESUBMIT_REJECTED = "789051";
 }
