@@ -107,7 +107,7 @@ public class TicketController {
 	public ResponseEntity<Object> saveTicket(HttpServletRequest request, @RequestBody Ticket ticket) {
 
 		if(Channel.WEB.equals(Utility.getChannel(request))) {
-			BORequestType requestType = BORequestType.valueOf(ticket.getTicketCategory());
+			BORequestType requestType = BORequestType.valueOf(ticket.getTicketCategory().toUpperCase());
 			CustomerProfile profile = customerProfileRepository.findByCustomerId(Long.valueOf(ticket.getCustomerId()));
 			AgentLevelData ald = AgentLevelData.builder().module(requestType).customerId(profile.getCustomerId())
 					.recordId(String.valueOf(profile.getCustomerProfileId())).build();
