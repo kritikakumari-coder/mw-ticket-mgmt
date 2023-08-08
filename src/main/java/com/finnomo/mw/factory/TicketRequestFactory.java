@@ -18,6 +18,7 @@ import com.finnomo.mw.service.impl.ManualRegistration;
 import com.finnomo.mw.service.impl.MerchantUpgradeTicketRequest;
 import com.finnomo.mw.service.impl.OrgKycTicketRequest;
 import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
+import com.finnomo.mw.service.impl.QcbTechTicketRequest;
 import com.finnomo.mw.service.impl.Refund;
 import com.finnomo.mw.service.impl.RegistrationTicketRequest;
 import com.finnomo.mw.service.impl.ResetPasswordRequestService;
@@ -92,6 +93,8 @@ public class TicketRequestFactory {
 	private ResetPasswordRequestService resetPassword;
 	@Autowired
 	private ManualRegistration manualRegistration;
+	@Autowired
+	private QcbTechTicketRequest qcbTechTicketRequest;
 
 	public TicketRequest getInstance(com.finnomo.mw.enums.BORequestType requestType) {
 		TicketRequest ticketRequest = null;
@@ -193,6 +196,9 @@ public class TicketRequestFactory {
 			break;
 		case MANUAL_REGISTRATION:
 			ticketRequest = manualRegistration;
+			break;
+		case QCB_TECH_TICKET:
+			ticketRequest = qcbTechTicketRequest;
 			break;
 		default:
 			break;

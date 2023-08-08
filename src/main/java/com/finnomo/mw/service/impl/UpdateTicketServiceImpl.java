@@ -1,6 +1,7 @@
 package com.finnomo.mw.service.impl;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
@@ -99,6 +100,21 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			throw new ValidationException(ResponseCodeConstants.INVALID_TICKET_CATEGORY);
 		}
 
+		List<BORequestType> qcbTicketList = Arrays.asList(BORequestType.QCB_DELINK_ACCOUNT,
+				BORequestType.CUSTOMER_DEREGISTRATION,
+				BORequestType.QCB_CLAIM_ACCOUNT,
+				BORequestType.TECHNICAL_REGISTRATION,
+				BORequestType.CUSTOMER_UPDATION,
+				BORequestType.STORE_CREATION,
+				BORequestType.STORE_DELETION,
+				BORequestType.STORE_UPDATION
+				);
+		
+
+		if (qcbTicketList.contains(EnumUtils.getEnum(BORequestType.class, ticket.getTicketCategory().toUpperCase()))) {
+			requestType = BORequestType.QCB_TECH_TICKET;
+		}
+
 		TicketRequest ticketRequest = ticketRequestFactory.getInstance(requestType);
 		ValidatorUtility.isNotNull(ticketRequest, ResponseCodeConstants.INVALID_TICKET_CATEGORY);
 
@@ -141,10 +157,9 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 		}
 		if (responseDTO == null || responseDTO.getStatusCode() < ResponseCodeConstants.SUCCESS_CODE) {
 			log.error("Error while performing action for ticket id : {}", agentActionDto.getTicketId());
-			if(responseDTO != null) {
+			if (responseDTO != null) {
 				return responseDTO;
-			}
-			else {
+			} else {
 				return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
 			}
 		}
@@ -194,7 +209,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			if (!updateTicketDetailsDto.getAssignTo().equals(techUserId))
 				updateTicketRequest.setAssignTo(updateTicketDetailsDto.getAssignTo());
 		}
-		if(StringUtils.isNotBlank(updateTicketDetailsDto.getComment()))
+		if (StringUtils.isNotBlank(updateTicketDetailsDto.getComment()))
 			updateTicketRequest.setComment(updateTicketDetailsDto.getComment());
 
 		if (updateTicketDetailsDto.getTicketCategoryId() != null)
