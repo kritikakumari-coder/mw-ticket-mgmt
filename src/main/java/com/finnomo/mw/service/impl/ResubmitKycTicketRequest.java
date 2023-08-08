@@ -95,7 +95,7 @@ public class ResubmitKycTicketRequest implements TicketRequest {
 			notificationMap.put(EngagementConstants.ORGANIZATION_NAME, customerProfile.getFirstName());
 			notificationMap.put(EngagementConstants.KYC_EXPIRY, customerKyc.getRidExpiryDate());
 			notificationMap.put(EngagementConstants.KYC_STATUS_REASON, agentActionDto.getApproveReason());
-			QueueDTO notification = QueueDTO.builder()
+			QueueDTO notification = QueueDTO.builder().customerId(customerProfile.getCustomerId())
 					.lang(customerProfile.getAppLanguage() != null ? customerProfile.getAppLanguage() : "en")
 					.notificationChannel(NotificationChannels.INAPP).additionalFields(notificationMap)
 					.build();
