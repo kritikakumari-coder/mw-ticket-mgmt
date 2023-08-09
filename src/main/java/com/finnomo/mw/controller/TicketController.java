@@ -117,6 +117,12 @@ public class TicketController {
 			ald.setL1ApproveDateTime(new Timestamp(System.currentTimeMillis()));
 			ald.setModule(requestType);
 			ald.setCustomerId(Long.valueOf(ticket.getCustomerId()));
+			if(ticket.getL2Status() != null && ticket.getL2Status().equals(ApprovalStatus.SUCCESS)) {
+				ald.setL2ApproveComment(ApplicationConstants.AUTO_APPROVED);
+				ald.setL2ApproveReason(ApplicationConstants.AUTO_APPROVED);
+				ald.setL2ApproveStatus(ApprovalStatus.SUCCESS.name());
+				ald.setL2ApproveDateTime(new Timestamp(System.currentTimeMillis()));
+			}
 			AgentLevelData ald1 = agentLevelDataRepository.save(ald);
 			ticket.setAgentLevelDataId(ald1.getAgentLevelId().toString());
 			return webClientUtility.saveTicketDetails(CoreConstants.SAVE_TICKET, ticket);
