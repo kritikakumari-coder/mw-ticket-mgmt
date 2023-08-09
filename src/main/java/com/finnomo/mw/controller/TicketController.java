@@ -31,6 +31,7 @@ import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.core.model.AgentLevelData;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.Ticket;
+import com.finnomo.mw.core.model.RolesAccessMapping.TicketStatus;
 import com.finnomo.mw.core.repo.AgentLevelDataRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.dto.SearchTicketCategoryDto;
@@ -122,6 +123,7 @@ public class TicketController {
 				ald.setL2ApproveReason(ApplicationConstants.AUTO_APPROVED);
 				ald.setL2ApproveStatus(ApprovalStatus.SUCCESS.name());
 				ald.setL2ApproveDateTime(new Timestamp(System.currentTimeMillis()));
+				ticket.setTicketStatus(TicketStatus.CLOSED.name());
 			}
 			AgentLevelData ald1 = agentLevelDataRepository.save(ald);
 			ticket.setAgentLevelDataId(ald1.getAgentLevelId().toString());
