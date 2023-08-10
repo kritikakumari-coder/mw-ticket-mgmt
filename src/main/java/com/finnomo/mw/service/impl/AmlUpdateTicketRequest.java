@@ -37,9 +37,6 @@ public class AmlUpdateTicketRequest implements TicketRequest {
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		try {
-			if(agentActionDto.getApproveStatus() != ApprovalStatus.SUCCESS) {
-				return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
-			}
 			RfiForTicketDTO amlDTO = agentActionDto.getAmlForTicketDTO();
 			RestTemplate restTemplate = new RestTemplate();
 			HttpHeaders headers = new HttpHeaders();
@@ -48,7 +45,7 @@ public class AmlUpdateTicketRequest implements TicketRequest {
 			headers.add("Channel", "WEB");
 			HttpEntity<Object> entity = new HttpEntity<>(amlDTO, headers);
 			ResponseEntity<ResponseDTO> qcbResponseEntity = restTemplate.postForEntity(
-					registrationUrl + APIConstants.API_VERSIONING + APIConstants.AML_RFI_TICKET, entity,
+					registrationUrl + APIConstants.API_VERSIONING + APIConstants.AML_RFI_TICKET + "/" + agentActionDto.getTicketId() + "/" + agentActionDto.getApproveStatus(), entity,
 					ResponseDTO.class);
 			log.info("response from registration : {}", qcbResponseEntity.getBody());
 			ResponseDTO resp = qcbResponseEntity.getBody();
