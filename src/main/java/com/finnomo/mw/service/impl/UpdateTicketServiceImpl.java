@@ -83,7 +83,6 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
 		}
 
-		amlUpdateTicketRequest.takeAction(request, agentActionDto);
 		Ticket ticket = coreTicketService.getTicket(agentActionDto.getTicketId());
 		ValidatorUtility.isNotNull(ticket, ResponseCodeConstants.TICKET_NOT_FOUND);
 
