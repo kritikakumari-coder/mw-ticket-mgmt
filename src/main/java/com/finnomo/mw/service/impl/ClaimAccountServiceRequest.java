@@ -17,8 +17,8 @@ import com.finnomo.mw.grpc.config.ClaimAccountServiceGrpc;
 import com.finnomo.mw.grpc.config.ClaimAccountServiceGrpc.ClaimAccountServiceBlockingStub;
 import com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse;
 import com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountRequest;
-import com.finnomo.mw.grpc.config.UpdateAccountService.MessageResponse;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.utility.One97PayWalletWebEncription;
 import com.finnomo.mw.utility.Utility;
 
 import io.grpc.ManagedChannel;
@@ -41,6 +41,7 @@ public class ClaimAccountServiceRequest implements TicketRequest {
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		ClaimAccountDTO claimAccountDTO = null;
 		try {
+			log.info("Taking action on ticket id : {}", agentActionDto.getTicketId());
 			if (!ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 				log.info("status is not success, so returning back");
 				return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
@@ -48,7 +49,8 @@ public class ClaimAccountServiceRequest implements TicketRequest {
 			log.info("Fetching ticket attachment for ticket id : {}", agentActionDto.getTicketId());
 			Ticket ticket = agentActionDto.getTicket();
 			log.info("Ticket data fetch successful");
-			String ticketData = ticket.getTicketData();
+			String ticketData = One97PayWalletWebEncription.decrypt(ticket.getTicketData());
+			log.info("Successfully decoded ticket data for ticket ID : {}", agentActionDto.getTicketId());
 			claimAccountDTO = Utility.getTicketData(ticketData, ClaimAccountDTO.class);
 			if (claimAccountDTO == null) {
 				log.error("No existing L1 agent request found for ticketId : {}", agentActionDto.getTicketId());

@@ -1,31 +1,25 @@
 package com.finnomo.mw.service.impl;
 
-import java.util.Set;
-
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility;
-import com.fasterxml.jackson.annotation.PropertyAccessor;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.AgentActionDto;
+import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.DelinkRequestDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
-import com.finnomo.mw.dto.TicketAttachment;
-import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.grpc.config.DelinkAccountServiceGrpc;
 import com.finnomo.mw.grpc.config.DelinkAccountServiceGrpc.DelinkAccountServiceBlockingStub;
 import com.finnomo.mw.grpc.config.DelinkAccountServiceOuterClass.DelinkMessageResponse;
 import com.finnomo.mw.grpc.config.DelinkAccountServiceOuterClass.DelinkRequest;
-import com.finnomo.mw.service.CoreTicketService;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.utility.One97PayWalletWebEncription;
 import com.finnomo.mw.utility.Utility;
 
 import io.grpc.ManagedChannel;
@@ -36,8 +30,7 @@ import lombok.extern.slf4j.Slf4j;
 @Component
 public class DelinkAccountServiceRequest implements TicketRequest {
 
-	@Autowired
-	private CoreTicketService coreTicketService;
+
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
 	@Value("${mw.profile.url}")
@@ -50,6 +43,7 @@ public class DelinkAccountServiceRequest implements TicketRequest {
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		DelinkRequestDTO delinkAccountDTO = null;
 		try {
+			log.info("Taking action on ticket id : {}", agentActionDto.getTicketId());
 			if (!ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 				log.info("status is not success, so returning back");
 				return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
@@ -57,7 +51,8 @@ public class DelinkAccountServiceRequest implements TicketRequest {
 			log.info("Fetching ticket attachment for ticket id : {}", agentActionDto.getTicketId());
 			Ticket ticket = agentActionDto.getTicket();
 			log.info("Ticket data fetch successful");
-			String ticketData = ticket.getTicketData();
+			String ticketData = One97PayWalletWebEncription.decrypt(ticket.getTicketData());
+			log.info("Successfully decoded ticket data for ticket ID : {}", agentActionDto.getTicketId());
 			delinkAccountDTO = Utility.getTicketData(ticketData, DelinkRequestDTO.class);
 			if (delinkAccountDTO == null) {
 				log.error("No existing L1 agent request found for ticketId : {}", agentActionDto.getTicketId());

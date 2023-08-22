@@ -21,6 +21,7 @@ import com.finnomo.mw.grpc.config.UpdateAccountService.UserAccountStatusUpdateRe
 import com.finnomo.mw.grpc.config.UserAccountServiceGrpc;
 import com.finnomo.mw.grpc.config.UserAccountServiceGrpc.UserAccountServiceBlockingStub;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.utility.One97PayWalletWebEncription;
 import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.ValidatorUtility;
 
@@ -44,13 +45,15 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		try {
+			log.info("Taking action on ticket id : {}", agentActionDto.getTicketId());
 			if (!ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 				log.info("status is not success, so returning back");
 				return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
 			}
 			AgentDetail l2AgentProfile = agentActionDto.getAgentDetail();
 			Ticket ticket = agentActionDto.getTicket();
-			String ticketData = agentActionDto.getTicket().getTicketData();
+			String ticketData = One97PayWalletWebEncription.decrypt(agentActionDto.getTicket().getTicketData());
+			log.info("Successfully decoded ticket data for ticket id : {}",agentActionDto.getTicketId());
 			ValidatorUtility.isNotNull(ticketData, ResponseCodeConstants.INVALID_REQUEST_CODE);
 			UpdateAccountStatusDTO updateAccountDTO = Utility.getTicketData(ticketData, UpdateAccountStatusDTO.class);
 			if (updateAccountDTO == null) {
