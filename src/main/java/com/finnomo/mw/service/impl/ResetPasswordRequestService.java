@@ -19,6 +19,7 @@ import com.finnomo.mw.grpc.config.ResetPasswordServiceGrpc.ResetPasswordServiceB
 import com.finnomo.mw.grpc.config.ResetPasswordServiceOuterClass.ResetPasswordRequest;
 import com.finnomo.mw.grpc.config.ResetPasswordServiceOuterClass.ResetPasswordResponse;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.utility.One97PayWalletWebEncription;
 import com.finnomo.mw.utility.Utility;
 
 import io.grpc.ManagedChannel;
@@ -52,7 +53,7 @@ public class ResetPasswordRequestService implements TicketRequest{
 			Ticket ticket = agentActionDto.getTicket();
 			log.info("Ticket data fetch successful");
 			String ticketData = ticket.getTicketData();
-			resetPass = Utility.getTicketData(ticketData, ResetPasscodeDTO.class);
+			resetPass = Utility.getTicketData(One97PayWalletWebEncription.decrypt(ticketData), ResetPasscodeDTO.class);
 			if (resetPass == null) {
 				log.error("No existing L1 agent request found for ticketId : {}", agentActionDto.getTicketId());
 				return responseDTOBuilder.build(ResponseCodeConstants.NO_DATA_FOUND_CODE);
