@@ -15,6 +15,7 @@ import com.finnomo.mw.service.impl.DelinkAccountServiceRequest;
 import com.finnomo.mw.service.impl.DeregisterTicketRequest;
 import com.finnomo.mw.service.impl.ExtendCashback;
 import com.finnomo.mw.service.impl.ManualRegistration;
+import com.finnomo.mw.service.impl.MerchantCRExpiryUpdateTicketRequest;
 import com.finnomo.mw.service.impl.MerchantUpgradeTicketRequest;
 import com.finnomo.mw.service.impl.OrgKycTicketRequest;
 import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
@@ -95,6 +96,8 @@ public class TicketRequestFactory {
 	private ManualRegistration manualRegistration;
 	@Autowired
 	private QcbTechTicketRequest qcbTechTicketRequest;
+	@Autowired
+	private MerchantCRExpiryUpdateTicketRequest merCrExpiryUpdateTicketRequest;
 
 	public TicketRequest getInstance(com.finnomo.mw.enums.BORequestType requestType) {
 		TicketRequest ticketRequest = null;
@@ -126,6 +129,9 @@ public class TicketRequestFactory {
 			break;
 		case MERCHANT_UPGRADE:
 			ticketRequest = merchantUpgradeTicketRequest;
+			break;
+		case MERCHANT_CR_EXPIRY_UPDATE:	
+			ticketRequest = merCrExpiryUpdateTicketRequest;
 			break;
 		case FRAUD_LOCK:
 		case FRAUD_UNLOCK:
