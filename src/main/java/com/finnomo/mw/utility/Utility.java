@@ -1,7 +1,6 @@
 package com.finnomo.mw.utility;
 
 import java.io.IOException;
-import java.util.Base64;
 import java.util.Optional;
 
 import javax.servlet.http.HttpServletRequest;
@@ -52,7 +51,7 @@ public class Utility {
 	public static <T> T getObjectFromTicketData(String data, Class<T> elementClass) {
 		try {
 			log.info("ticketData : {} , className : {}", data, elementClass.getSimpleName());
-			byte[] decordedData = Base64.getDecoder().decode(data);
+			byte[] decordedData = One97PayWalletWebEncription.decrypt(data).getBytes();
 			return objectMapper.readValue(decordedData, elementClass);
 		} catch (IOException e) {
 			log.info("error while converting String to Object, reason: {}", e.getMessage());
