@@ -113,4 +113,16 @@ public class Utility {
 		return null;
 	}
 
+	public static Long getRequestId(HttpServletRequest request) {
+		return (Long) request.getAttribute(ApplicationConstants.REQUEST_ID);
+	}
+	
+	public static void setRequestId(HttpServletRequest request, Long requestId) {
+		request.setAttribute(ApplicationConstants.REQUEST_ID, requestId);
+	}
+	
+	public static void setCustomrId(HttpServletRequest request, Long customerId) {
+		request.setAttribute(ApplicationConstants.CUSTOMER_ID, customerId);
+	}
+
 }

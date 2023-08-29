@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import org.apache.commons.collections.MapUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.InputStreamResource;
@@ -150,7 +151,7 @@ public class WebClientUtility {
 	}
 
 	private void checkCoreException(ResponseDTO responseDTO) {
-		if(responseDTO == null) {
+		if (responseDTO == null) {
 			log.info("response is null from CORE");
 			throw new WebClientException("response is null from CORE");
 		}
@@ -303,7 +304,7 @@ public class WebClientUtility {
 
 	public ResponseEntity<Object> coreServiceFallback(String url, SearchUserTicketDTO data,
 			Map<String, String> urlParams) {
-		log.info(ApplicationConstants.FALLBACK_LOG, url,data,urlParams);
+		log.info(ApplicationConstants.FALLBACK_LOG, url, data, urlParams);
 		return null;
 	}
 
@@ -318,42 +319,42 @@ public class WebClientUtility {
 	}
 
 	public ResponseEntity<Object> coreServiceFallback(String url, Long ticketId) {
-		log.info(ApplicationConstants.FALLBACK_LOG, url,ticketId);
+		log.info(ApplicationConstants.FALLBACK_LOG, url, ticketId);
 		return null;
 	}
 
 	public ResponseEntity<Object> coreServiceFallback(String url, Ticket ticket) {
-		log.info(ApplicationConstants.FALLBACK_LOG, url,ticket);
+		log.info(ApplicationConstants.FALLBACK_LOG, url, ticket);
 		return null;
 	}
 
 	public <T> T coreServiceFallback(String url, Long ticketId, Class<T> elementClass) {
-		log.info(ApplicationConstants.FALLBACK_LOG, url,ticketId,elementClass);
+		log.info(ApplicationConstants.FALLBACK_LOG, url, ticketId, elementClass);
 		return null;
 	}
 
 	public <T> T coreServiceFallback(String url, Ticket ticket, Class<T> elementClass) {
-		log.info(ApplicationConstants.FALLBACK_LOG, url,ticket,elementClass);
+		log.info(ApplicationConstants.FALLBACK_LOG, url, ticket, elementClass);
 		return null;
 	}
 
 	public ResponseDTO coreServiceFallback(String url, List<SearchCriteria> criteria, Map<String, Object> params) {
-		log.info(ApplicationConstants.FALLBACK_LOG, url,criteria,params);
+		log.info(ApplicationConstants.FALLBACK_LOG, url, criteria, params);
 		return null;
 	}
 
 	public ResponseDTO coreServiceFallback(String url, Object data) {
-		log.info(ApplicationConstants.FALLBACK_LOG, url,data);
+		log.info(ApplicationConstants.FALLBACK_LOG, url, data);
 		return null;
 	}
 
 	public <T> T coreServiceFallback(String url, Object data, Class<T> elementClass) {
-		log.info(ApplicationConstants.FALLBACK_LOG, url,data,elementClass);
+		log.info(ApplicationConstants.FALLBACK_LOG, url, data, elementClass);
 		return null;
 	}
 
 	public <T> T coreServiceFallback(String url, Map<String, Object> updateParams, Class<T> elementClass) {
-		log.info(ApplicationConstants.FALLBACK_LOG, url,updateParams,elementClass);
+		log.info(ApplicationConstants.FALLBACK_LOG, url, updateParams, elementClass);
 		return null;
 	}
 
@@ -373,6 +374,16 @@ public class WebClientUtility {
 			log.error("Exception cought in downlaodAllTickets(), exception: {}", e.getMessage());
 			throw new WebClientException(e.getMessage());
 		}
+	}
+
+	public ResponseDTO callCorePost(String fullUrl, Object bodyData, Map<String, String> passingheaders) {
+		return webClientBuilder.build().post().uri(fullUrl).bodyValue(bodyData).headers(httpHeaders -> {
+			if (MapUtils.isNotEmpty(passingheaders)) {
+				for (Entry<String, String> entry : passingheaders.entrySet()) {
+					httpHeaders.set(entry.getKey(), entry.getValue());
+				}
+			}
+		}).retrieve().bodyToMono(ResponseDTO.class).block();
 	}
 
 }

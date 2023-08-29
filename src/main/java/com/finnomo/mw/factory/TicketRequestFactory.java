@@ -10,7 +10,7 @@ import com.finnomo.mw.service.impl.CashInATM;
 import com.finnomo.mw.service.impl.Cashback;
 import com.finnomo.mw.service.impl.CashoutAtm;
 import com.finnomo.mw.service.impl.ClaimAccountServiceRequest;
-import com.finnomo.mw.service.impl.Completion;
+import com.finnomo.mw.service.impl.CompletionTicketRequest;
 import com.finnomo.mw.service.impl.DelinkAccountServiceRequest;
 import com.finnomo.mw.service.impl.DeregisterTicketRequest;
 import com.finnomo.mw.service.impl.ExtendCashback;
@@ -72,7 +72,7 @@ public class TicketRequestFactory {
 	@Autowired
 	private B2BMoneyMovementServiceImpl b2bMoneyMovementServiceImpl;
 	@Autowired
-	private Completion completion;
+	private CompletionTicketRequest completionTicketRequest;
 
 	@Autowired
 	private MerchantUpgradeTicketRequest merchantUpgradeTicketRequest;
@@ -198,7 +198,7 @@ public class TicketRequestFactory {
 			ticketRequest= resetPassword;
 			break;
 		case COMPLETION:
-			ticketRequest = completion;
+			ticketRequest = completionTicketRequest;
 			break;
 		case MANUAL_REGISTRATION:
 			ticketRequest = manualRegistration;
