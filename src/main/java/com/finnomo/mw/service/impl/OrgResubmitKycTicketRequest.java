@@ -98,7 +98,7 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 			customerKyc.setKycStatus(KycStatus.SUCCESS);
 			orgSubKYCs.forEach(s -> s.setSubKycStatus(KycStatus.SUCCESS));
 
-			eventLockService.unlockByEvent(customerId, customerProfile.getMobile(), LockEventType.KYC_APPROVED);
+			eventLockService.unlockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.KYC_APPROVED, null, customerKyc.getKycStatus());
 
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
 			queueDTO.setCodeConstant(EngagementConstants.ORG_KYC_APPROVED);
@@ -113,7 +113,7 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 				}
 			});
 
-			eventLockService.lockByEvent(customerId, customerProfile.getMobile(), LockEventType.KYC_REJECTED);
+			eventLockService.lockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.KYC_REJECTED, null, customerKyc.getKycStatus());
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
 			queueDTO.setCodeConstant(EngagementConstants.ORG_KYC_REJECT);
 			additionalFields.put(EngagementConstants.REJECTION_REASON, agentActionDto.getApproveReason());
