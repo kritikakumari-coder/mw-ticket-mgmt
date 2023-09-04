@@ -60,7 +60,7 @@ public class DeregisterTicketRequest implements TicketRequest {
 				break;
 			}
 			webClient.deleteCore(url + customerId);
-			eventLockService.lockByEvent(customerId, customerProfile.getMobile(), LockEventType.DEREGISTER);
+			eventLockService.lockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.DEREGISTER, null, null);
 			
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {

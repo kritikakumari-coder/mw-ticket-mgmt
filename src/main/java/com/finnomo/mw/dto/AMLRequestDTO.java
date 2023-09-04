@@ -34,4 +34,7 @@ public class AMLRequestDTO implements Serializable {
 
 	private ActionType thirdPartyAction;
 
+	private String status;
+	
+	private boolean amlStatusUpdateCheck;
 }
