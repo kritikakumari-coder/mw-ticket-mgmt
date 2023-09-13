@@ -20,7 +20,7 @@ import com.finnomo.mw.service.impl.MerchantUpgradeTicketRequest;
 import com.finnomo.mw.service.impl.OrgKycTicketRequest;
 import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.QcbTechTicketRequest;
-import com.finnomo.mw.service.impl.Refund;
+import com.finnomo.mw.service.impl.RefundTicketRequest;
 import com.finnomo.mw.service.impl.RegistrationTicketRequest;
 import com.finnomo.mw.service.impl.ResetPasswordRequestService;
 import com.finnomo.mw.service.impl.ResubmitKycTicketRequest;
@@ -85,7 +85,7 @@ public class TicketRequestFactory {
 	@Autowired
 	private SsmCustomerCashinReversal ssmCustomerCashinReversal;
 	@Autowired
-	private Refund refund;
+	private RefundTicketRequest refund;
 	@Autowired
 	private ExtendCashback extendCashback;
 	@Autowired
