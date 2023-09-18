@@ -117,16 +117,6 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		ValidatorUtility.isNotNull(transactionHistory, ResponseCodeConstants.NO_TXN_FOUND);
 		reversalDto.setTransactionType(transactionHistory.getTransactionType());
 
-		validateTransactionHistory(transactionHistory);
-		log.info("Reversal Request validated successfully for txnId: {}", reversalDto.getTransactionId());
-
-		BORequestType requestType = BORequestType.REFUND;
-
-		TicketRequest ticketRequest = ticketRequestFactory.getInstance(requestType);
-		ValidatorUtility.isNotNull(ticketRequest, ResponseCodeConstants.INVALID_TICKET_CATEGORY);
-
-		AgentDetail agentDetail = getAgentDetail(request, ticketRequest);
-
 		ReversalTransactionHistory reversalTxnHistory = reversalTransactionHistoryRepository
 				.findFirstByParentTxnId(transactionHistory.getTransactionId());
 
@@ -137,6 +127,16 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		if (reversalTxnHistory != null && TransactionStatus.SUCCESS.equals(reversalTxnHistory.getTransactionStatus())) {
 			throw new ValidationException(ResponseCodeConstants.REVERSAL_ALREADY_DONE);
 		}
+		
+		validateTransactionHistory(transactionHistory);
+		log.info("Reversal Request validated successfully for txnId: {}", reversalDto.getTransactionId());
+
+		BORequestType requestType = BORequestType.REFUND;
+
+		TicketRequest ticketRequest = ticketRequestFactory.getInstance(requestType);
+		ValidatorUtility.isNotNull(ticketRequest, ResponseCodeConstants.INVALID_TICKET_CATEGORY);
+
+		AgentDetail agentDetail = getAgentDetail(request, ticketRequest);
 
 		log.info("creating revertransactionHistory ");
 
