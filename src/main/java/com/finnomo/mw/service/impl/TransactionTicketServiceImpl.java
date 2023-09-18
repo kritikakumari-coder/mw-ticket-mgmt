@@ -1,0 +1,391 @@
+package com.finnomo.mw.service.impl;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.validation.Valid;
+
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.constants.EngagementConstants;
+import com.finnomo.mw.constants.ResponseCodeConstants;
+import com.finnomo.mw.core.enums.SettlementStatus;
+import com.finnomo.mw.core.enums.TransactionStatus;
+import com.finnomo.mw.core.model.AgentDetail;
+import com.finnomo.mw.core.model.AgentLevelData;
+import com.finnomo.mw.core.model.CustomerProfile;
+import com.finnomo.mw.core.model.ReversalTransactionHistory;
+import com.finnomo.mw.core.model.Ticket;
+import com.finnomo.mw.core.model.TransactionHistory;
+import com.finnomo.mw.core.repo.AgentDetailRepository;
+import com.finnomo.mw.core.repo.AgentLevelDataRepository;
+import com.finnomo.mw.core.repo.CustomerProfileRepository;
+import com.finnomo.mw.core.repo.ReversalTransactionHistoryRepository;
+import com.finnomo.mw.core.repo.TransactionHistoryRepository;
+import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
+import com.finnomo.mw.dto.QueueDTO;
+import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.ResponseDTOBuilder;
+import com.finnomo.mw.dto.ReversalDto;
+import com.finnomo.mw.dto.SaveTicketResponse;
+import com.finnomo.mw.dto.TransactionIdDto;
+import com.finnomo.mw.enums.BORequestType;
+import com.finnomo.mw.enums.TransactionType;
+import com.finnomo.mw.exception.ValidationException;
+import com.finnomo.mw.factory.TicketRequestFactory;
+import com.finnomo.mw.model.AgentAccessRights;
+import com.finnomo.mw.mw.repo.AgentAccessRightsRepository;
+import com.finnomo.mw.service.CoreTicketService;
+import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.service.TransactionTicketService;
+import com.finnomo.mw.utility.DateUtility;
+import com.finnomo.mw.utility.Utility;
+import com.finnomo.mw.utility.ValidatorUtility;
+
+import lombok.extern.slf4j.Slf4j;
+
+/**
+ * @author sagar.kalra
+ */
+
+@Service
+@Slf4j
+public class TransactionTicketServiceImpl implements TransactionTicketService {
+
+	@Value("${p2p.inward.reversal.time.threshold}")
+	private Long p2pInwardreversalTimeThreshold;
+
+	@Value("${reversal.ge.applicable.time.threshold}")
+	private Long geTxnreversalTimeThreshold;
+
+	@Value("${reversal.cb.applicable.time.threshold}")
+	private Long cbTxnreversalTimeThreshold;
+
+	@Value("${brand.name}")
+	private String brandName;
+
+	@Value("${call.center.help.details}")
+	private String customerCareHelp;
+
+	@Value("${sms.call.center.help.details}")
+	private String smscustomerCareHelp;
+
+	@Autowired
+	private TransactionHistoryRepository transactionHistoryRepository;
+
+	@Autowired
+	private ReversalTransactionHistoryRepository reversalTransactionHistoryRepository;
+
+	@Autowired
+	private ResponseDTOBuilder responseDTOBuilder;
+
+	@Autowired
+	private AgentAccessRightsRepository agentAccessRightsRepository;
+
+	@Autowired
+	private AgentDetailRepository agentDetailRepository;
+
+	@Autowired
+	private TicketRequestFactory ticketRequestFactory;
+
+	@Autowired
+	private AgentLevelDataRepository agentLevelDataRepository;
+
+	@Autowired
+	private CoreTicketService coreTicketService;
+
+	@Autowired
+	private ReversalTxnHistoryService reversalTxnHistoryService;
+
+	@Autowired
+	private CustomerProfileRepository customerProfileRepository;
+
+	@Autowired
+	private Producer producer;
+
+	@Override
+	public ResponseDTO createRefundTicket(HttpServletRequest request, ReversalDto reversalDto) {
+		TransactionHistory transactionHistory = transactionHistoryRepository
+				.findFirstByTransactionId(reversalDto.getTransactionId());
+		ValidatorUtility.isNotNull(transactionHistory, ResponseCodeConstants.NO_TXN_FOUND);
+		reversalDto.setTransactionType(transactionHistory.getTransactionType());
+
+		validateTransactionHistory(transactionHistory);
+		log.info("Reversal Request validated successfully for txnId: {}", reversalDto.getTransactionId());
+
+		BORequestType requestType = BORequestType.REFUND;
+
+		TicketRequest ticketRequest = ticketRequestFactory.getInstance(requestType);
+		ValidatorUtility.isNotNull(ticketRequest, ResponseCodeConstants.INVALID_TICKET_CATEGORY);
+
+		AgentDetail agentDetail = getAgentDetail(request, ticketRequest);
+
+		ReversalTransactionHistory reversalTxnHistory = reversalTransactionHistoryRepository
+				.findFirstByParentTxnId(transactionHistory.getTransactionId());
+
+		if (reversalTxnHistory != null && TransactionStatus.PENDING.equals(reversalTxnHistory.getTransactionStatus())) {
+			throw new ValidationException(ResponseCodeConstants.TXN_ALREADY_EXIST_FOR_REVERSAL);
+		}
+
+		if (reversalTxnHistory != null && TransactionStatus.SUCCESS.equals(reversalTxnHistory.getTransactionStatus())) {
+			throw new ValidationException(ResponseCodeConstants.REVERSAL_ALREADY_DONE);
+		}
+
+		log.info("creating revertransactionHistory ");
+
+		ReversalTransactionHistory revTxnHistory = reversalTxnHistoryService.buildReversalTxnHistory(request,
+				transactionHistory);
+
+		AgentLevelData agentLevelData = AgentLevelData.builder().module(requestType)
+				.customerId(transactionHistory.getCustomerId()).recordId(transactionHistory.getTransactionId()).build();
+		agentLevelData.setL1AgentId(String.valueOf(agentDetail.getAgentDetailId()));
+		agentLevelData.setL1AgentName(agentDetail.getAgentName());
+		agentLevelData.setL1ApproveComment(ApplicationConstants.AUTO_APPROVED);
+		agentLevelData.setL1ApproveReason(ApplicationConstants.AUTO_APPROVED);
+		agentLevelData.setL1ApproveStatus(ApprovalStatus.SUCCESS.name());
+		agentLevelData.setL1ApproveDateTime(DateUtility.getCurrentTimeStamp());
+		agentLevelData.setCustomerId(transactionHistory.getCustomerId());
+
+		Ticket ticket = new Ticket();
+		ticket.setTicketCategory(requestType.name());
+		ticket.setCustomerId(String.valueOf(transactionHistory.getCustomerId()));
+		ticket.setRequesterUserType(ApplicationConstants.MAKER.toUpperCase());
+		ticket.setRequestDescription(reversalDto.getReversalReason());
+		ticket.setRequestSubject(ApplicationConstants.TRANSACTIONS);
+		ticket.setTicketData(Utility.getString(reversalDto));
+		ticket.setL1Status(ApplicationConstants.APPROVED_STATUS);
+		ticket.setL2Status(ApplicationConstants.PENDING_STATUS);
+
+		revTxnHistory.setVendorSettlementStatus(SettlementStatus.PENDING);
+		revTxnHistory.setTransactionStatus(TransactionStatus.PENDING);
+		revTxnHistory.setL1AgentId(agentLevelData.getL1AgentId());
+		revTxnHistory.setL1AgentName(agentLevelData.getL1AgentName());
+		revTxnHistory.setL1ApproveComment(agentLevelData.getL1ApproveComment());
+
+		revTxnHistory.setL1ApproveDateTime(agentLevelData.getL1ApproveDateTime());
+		revTxnHistory.setReversalChargeApplied(reversalDto.isReversalChargeApplied());
+		revTxnHistory.setReversalWithCommission(reversalDto.isRevrsalWithCommission());
+		revTxnHistory.setReversalReason(reversalDto.getReversalReason());
+
+		if (isMcTxn(revTxnHistory) || isLMTxn(revTxnHistory)) {
+			revTxnHistory.setAutoReversal(reversalDto.isAutoReversal());
+		}
+
+		agentLevelData = agentLevelDataRepository.save(agentLevelData);
+		log.info("agentLevelData saved successfully: {}", agentLevelData);
+		ticket.setAgentLevelDataId(String.valueOf(agentLevelData.getAgentLevelId()));
+		SaveTicketResponse saveTicketResponse = coreTicketService.saveTicket(ticket);
+		ValidatorUtility.isNotNull(saveTicketResponse, ResponseCodeConstants.EXCEPTION_CODE);
+
+		log.info("Refund Ticket saved successfully: {}", saveTicketResponse);
+
+		revTxnHistory.setTicketId(String.valueOf(saveTicketResponse.getTicketId()));
+
+		reversalTransactionHistoryRepository.saveReversalTransactionHistory(revTxnHistory);
+
+		sendReversalInitiateNotification(transactionHistory);
+
+		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, saveTicketResponse);
+	}
+
+	private void sendReversalInitiateNotification(TransactionHistory transactionHistory) {
+		try {
+			if (TransactionType.PEERTOPEER_INWARD_TRANSFER.equals(transactionHistory.getTransactionType())
+					|| TransactionType.SSM_CUSTOMER_CASHIN.equals(transactionHistory.getTransactionType())) {
+
+				Map<String, Object> additionalFields = new HashMap<>();
+				additionalFields.put(EngagementConstants.BRAND_NAME, brandName);
+				additionalFields.put(EngagementConstants.TRANSACTION_NAME,
+						transactionHistory.getTransactionType().name());
+				additionalFields.put(EngagementConstants.AMOUNT,
+						String.valueOf(transactionHistory.getTransactionTotalAmount()));
+				additionalFields.put(EngagementConstants.DATE_TIME,
+						String.valueOf(transactionHistory.getTransactionDateTime()));
+				additionalFields.put(EngagementConstants.TRANSACTION_REFERENCE_ID,
+						transactionHistory.getTransactionId());
+				additionalFields.put(EngagementConstants.CALL_CENTRE_HELPLINE, customerCareHelp);
+				additionalFields.put(EngagementConstants.CALL_CENTRE_HELPLINE_SMS, smscustomerCareHelp);
+				QueueDTO queueDTO = new QueueDTO();
+				queueDTO.setTxnId(transactionHistory.getTransactionId());
+
+				CustomerProfile profile = null;
+				if (TransactionType.PEERTOPEER_INWARD_TRANSFER.equals(transactionHistory.getTransactionType())) {
+					profile = customerProfileRepository.findByCustomerId(transactionHistory.getCustomerId());
+					queueDTO.setCustomerId(transactionHistory.getCustomerId());
+					queueDTO.setCodeConstant(EngagementConstants.P2P_INWARD_REVERSAL_INITIATED);
+				}
+
+				else if (TransactionType.SSM_CUSTOMER_CASHIN.equals(transactionHistory.getTransactionType())) {
+					profile = customerProfileRepository.findByCustomerId(transactionHistory.getPayeeCustomerId());
+					queueDTO.setCustomerId(transactionHistory.getPayeeCustomerId());
+					queueDTO.setCodeConstant(EngagementConstants.CUSTOMER_CASHIN_REVERSAL_INITIATED);
+				}
+
+				if (profile != null) {
+					additionalFields.put(EngagementConstants.MOBILE, profile.getMobile());
+					additionalFields.put(EngagementConstants.CUST_NAME, profile.getFirstName());
+				}
+
+				queueDTO.setAdditionalFields(additionalFields);
+				producer.sendEmailAndSmsToTopic(queueDTO);
+			}
+
+		} catch (Exception e) {
+			log.error("Error in sendReversalInitiateNotification: {}, {}", e.getMessage(),
+					ExceptionUtils.getStackTrace(e));
+		}
+	}
+
+	private AgentDetail getAgentDetail(HttpServletRequest request, TicketRequest ticketRequest) {
+		String agentId = Utility.getAgentId(request);
+		ValidatorUtility.isNotNull(agentId, ResponseCodeConstants.INVALID_AGENT_ID);
+
+		AgentDetail agentDetail = agentDetailRepository.findByAgentId(Long.valueOf(agentId));
+		ValidatorUtility.isNotNull(agentDetail, ResponseCodeConstants.INVALID_AGENT_DETAILS);
+		log.info("agentDetails found for agentId: {}", agentId);
+
+		AgentAccessRights agentAccessRights = agentAccessRightsRepository
+				.findFirstByModuleIgnoreCaseAndUserId(ticketRequest.getAgentModule(), agentId);
+		ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstants.INVALID_AGENT_ACCESS_RIGHTS,
+				new Object[] { agentId, ticketRequest.getAgentModule() });
+		log.info("agentAccessRights found for agentId: {}", agentId);
+		return agentDetail;
+	}
+
+	private void validateTransactionHistory(TransactionHistory txnHistory) {
+		if (ApplicationConstants.LM.equalsIgnoreCase(txnHistory.getNar4ReferenceNum())
+				&& TransactionType.REMITTANCE.equals(txnHistory.getTransactionType())
+				&& TransactionStatus.SUCCESS.equals(txnHistory.getTransactionStatus()))
+			throw new ValidationException(ResponseCodeConstants.ONLY_PENDING_TXN_ALLOWED_FOR_REVERSAL);
+
+		if (!ApplicationConstants.LM.equalsIgnoreCase(txnHistory.getNar4ReferenceNum())
+				&& !TransactionStatus.SUCCESS.equals(txnHistory.getTransactionStatus()))
+			throw new ValidationException(ResponseCodeConstants.ONLY_SUCCESS_TXN_ALLOWED_FOR_REVERSAL);
+
+		if (TransactionType.PEERTOPEER_INWARD_TRANSFER.equals(txnHistory.getTransactionType())) {
+			if (!DateUtility.txnTimeValid(txnHistory.getTransactionDateTime(), p2pInwardreversalTimeThreshold)) {
+				log.info(
+						"validateTxnHistory PEERTOPEER_TRANSFER_INWARD_REVERSAL, p2pInwardreversalTimeThreshold reached ");
+				throw new ValidationException(ResponseCodeConstants.REVERSAL_TIME_THRESHOLD_EXCEEDED);
+			}
+			if (Optional.ofNullable(txnHistory.getVendorSettlementId()).isPresent()) {
+				log.info("validateTxnHistory PEERTOPEER_TRANSFER_INWARD_REVERSAL , settlementId present :{}",
+						txnHistory.getVendorSettlementId());
+				throw new ValidationException(ResponseCodeConstants.REVERSAL_ALREADY_DONE);
+			}
+			if (!Optional.ofNullable(txnHistory.getPayeeCustomerId()).isPresent()
+					|| !Optional.ofNullable(txnHistory.getPayeeMobileNum()).isPresent()) {
+				throw new ValidationException(ResponseCodeConstants.PAYEE_DETAILS_NOT_FOUND);
+			}
+		} else {
+			if (!isTxnTypeValid(txnHistory.getTransactionType(), txnHistory.getNar4ReferenceNum()))
+				throw new ValidationException(ResponseCodeConstants.TXN_TYPE_NOT_ALLOWED_FOR_REVERSAL);
+			if (validateTxnHistory(txnHistory))
+				throw new ValidationException(ResponseCodeConstants.REVERSAL_TIME_THRESHOLD_EXCEEDED);
+		}
+
+	}
+
+	private boolean isTxnTypeValid(TransactionType txnType, String nar4RefNo) {
+
+		return ((TransactionType.REMITTANCE.equals(txnType) && ("GE".equalsIgnoreCase(nar4RefNo)
+				|| "MC".equalsIgnoreCase(nar4RefNo) || "LM".equalsIgnoreCase(nar4RefNo)))
+				|| TransactionType.PEERTOBANK_TRANSFER.equals(txnType) || TransactionType.BANK_CASHOUT.equals(txnType)
+				|| TransactionType.PEERTOPEER_INWARD_TRANSFER.equals(txnType)
+				|| TransactionType.SALARY_DISBURSAL.equals(txnType)
+				|| TransactionType.SSM_CUSTOMER_CASHIN.equals(txnType));
+	}
+
+	private boolean validateTxnHistory(TransactionHistory txnHistory) {
+
+		return ((isGETxn(txnHistory) || isMCTxn(txnHistory) || isLMTxn(txnHistory))
+				&& !DateUtility.txnTimeValid(txnHistory.getTransactionDateTime(), geTxnreversalTimeThreshold))
+				|| (!(isGETxn(txnHistory) || isMCTxn(txnHistory) || isLMTxn(txnHistory))
+						&& !DateUtility.txnTimeValid(txnHistory.getTransactionDateTime(), cbTxnreversalTimeThreshold));
+	}
+
+	private boolean isMcTxn(ReversalTransactionHistory reversalTxnHistory) {
+		return ApplicationConstants.MC.equals(reversalTxnHistory.getNar4ReferenceNum());
+	}
+
+	private boolean isLMTxn(ReversalTransactionHistory reversalTxnHistory) {
+		return ApplicationConstants.LM.equals(reversalTxnHistory.getNar4ReferenceNum());
+	}
+
+	private boolean isGETxn(TransactionHistory txnHistory) {
+		return ApplicationConstants.GE.equals(txnHistory.getNar4ReferenceNum());
+	}
+
+	private boolean isLMTxn(TransactionHistory txnHistory) {
+		return ApplicationConstants.LM.equals(txnHistory.getNar4ReferenceNum());
+	}
+
+	private boolean isMCTxn(TransactionHistory txnHistory) {
+		return ApplicationConstants.MC.equals(txnHistory.getNar4ReferenceNum());
+	}
+
+	@Override
+	public ResponseDTO createCompletionTicket(HttpServletRequest request, @Valid TransactionIdDto transactionIdDto) {
+		TransactionHistory transactionHistory = transactionHistoryRepository
+				.findFirstByTransactionId(transactionIdDto.getTransactionId());
+		ValidatorUtility.isNotNull(transactionHistory, ResponseCodeConstants.INVALID_REQUEST_CODE);
+
+		if (!TransactionStatus.PENDING.equals(transactionHistory.getTransactionStatus())) {
+			log.info("transaction is already completed");
+			throw new ValidationException(ResponseCodeConstants.TXN_ALREADY_COMPLETED);
+		}
+
+		if (StringUtils.isNotBlank(transactionHistory.getTicketNum())) {
+			log.info("Ticket Already created for transactionId: {}, ticketId: {}", transactionIdDto.getTransactionId(),
+					transactionHistory.getTicketNum());
+			throw new ValidationException(ResponseCodeConstants.TICKET_ALREADY_CREATED,
+					new Object[] { transactionHistory.getTicketNum() });
+		}
+
+		BORequestType requestType = BORequestType.COMPLETION;
+		TicketRequest ticketRequest = ticketRequestFactory.getInstance(requestType);
+		ValidatorUtility.isNotNull(ticketRequest, ResponseCodeConstants.INVALID_TICKET_CATEGORY);
+
+		AgentDetail agentDetail = getAgentDetail(request, ticketRequest);
+
+		AgentLevelData agentLevelData = AgentLevelData.builder().module(requestType)
+				.customerId(transactionHistory.getCustomerId()).recordId(transactionHistory.getTransactionId()).build();
+		agentLevelData.setL1AgentId(String.valueOf(agentDetail.getAgentDetailId()));
+		agentLevelData.setL1AgentName(agentDetail.getAgentName());
+		agentLevelData.setL1ApproveComment(ApplicationConstants.AUTO_APPROVED);
+		agentLevelData.setL1ApproveReason(ApplicationConstants.AUTO_APPROVED);
+		agentLevelData.setL1ApproveStatus(ApprovalStatus.SUCCESS.name());
+		agentLevelData.setL1ApproveDateTime(DateUtility.getCurrentTimeStamp());
+		agentLevelData.setCustomerId(transactionHistory.getCustomerId());
+
+		Ticket ticket = new Ticket();
+		ticket.setTicketCategory(requestType.name());
+		ticket.setCustomerId(String.valueOf(transactionHistory.getCustomerId()));
+		ticket.setRequesterUserType(ApplicationConstants.MAKER.toUpperCase());
+		ticket.setRequestDescription("Completion Ticket Request");
+		ticket.setRequestSubject(ApplicationConstants.TRANSACTIONS);
+		ticket.setTicketData(Utility.getString(transactionIdDto));
+		ticket.setL1Status(ApplicationConstants.APPROVED_STATUS);
+		ticket.setL2Status(ApplicationConstants.PENDING_STATUS);
+
+		agentLevelData = agentLevelDataRepository.save(agentLevelData);
+		log.info("agentLevelData saved successfully: {}", agentLevelData);
+		ticket.setAgentLevelDataId(String.valueOf(agentLevelData.getAgentLevelId()));
+		SaveTicketResponse saveTicketResponse = coreTicketService.saveTicket(ticket);
+		ValidatorUtility.isNotNull(saveTicketResponse, ResponseCodeConstants.EXCEPTION_CODE);
+
+		transactionHistory.setTicketNum(String.valueOf(saveTicketResponse.getTicketId()));
+
+		transactionHistoryRepository.save(transactionHistory);
+
+		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, saveTicketResponse);
+	}
+
+}

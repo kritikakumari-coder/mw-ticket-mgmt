@@ -24,5 +24,9 @@ public class APIConstants {
 	public static final String QCB = "/qcb";
 	public static final String APPROVE = "/approve";
 	public static final String REJECT = "/reject";
+	
+	public static final String CREATE = "/create";
+	public static final String REFUND = "/refund";
+	public static final String COMPLETION = "/completion";
 
 }

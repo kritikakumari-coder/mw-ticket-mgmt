@@ -44,9 +44,15 @@ public class ApplicationConstants {
 	public static final String LOG_PREFIX = "ServiceAPIName : {} , Request ID:{}, Customer ID :{} -->>";
 	public static final String FALLBACK_LOG = "inside fallback for url, data : {}, {}";
 	public static final String AUTO_APPROVED = "SYSTEM APPROVED";
-	
+
 	public static final String AES_CBC_PKCS5PADDING = "AES/CBC/PKCS5PADDING";
 	public static final String REQUEST_ID = "requestId";
 	public static final String CORRELATION_ID = "CorrelationID";
+
+	public static final String GE = "GE";
+	public static final String MC = "MC";
+	public static final String LM = "LM";
+	public static final String CB = "CB";
+	public static final String TRANSACTIONS = "TRANSACTIONS";
 
 }

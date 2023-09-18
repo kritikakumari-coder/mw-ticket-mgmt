@@ -8,5 +8,7 @@ public interface CoreTicketService {
 	Ticket getTicket(Long ticketId);
 	
 	SaveTicketResponse updateTicket(Ticket ticket);
+	
+	SaveTicketResponse saveTicket(Ticket ticket);
 
 }

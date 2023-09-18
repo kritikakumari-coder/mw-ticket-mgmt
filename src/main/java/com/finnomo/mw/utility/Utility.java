@@ -1,6 +1,7 @@
 package com.finnomo.mw.utility;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import java.util.Optional;
 
 import javax.servlet.http.HttpServletRequest;
@@ -123,6 +124,26 @@ public class Utility {
 	
 	public static void setCustomrId(HttpServletRequest request, Long customerId) {
 		request.setAttribute(ApplicationConstants.CUSTOMER_ID, customerId);
+	}
+	
+	public static String getString(Object object) {
+		try {
+			if (object == null)
+				return "";
+			return objectMapper.writeValueAsString(object);
+		} catch (IOException e) {
+			log.info("error while converting String to Object, reason: {}", e.getMessage());
+		}
+		return null;
+	}
+	
+	public static String getServerId() {
+		try {
+			String ip = InetAddress.getLocalHost().getHostAddress();
+			return ip.substring(ip.lastIndexOf(".") + 1);
+		} catch (Exception e) {
+			return "";
+		}
 	}
 
 }

@@ -136,6 +136,24 @@ public class WebClientUtility {
 			throw new WebClientException(e.getMessage());
 		}
 	}
+	
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@SuppressWarnings("unchecked")
+	public <T> T saveTicketDetails(String url, Ticket ticket, Class<T> elementClass) {
+		try {
+			URI uri = buildCoreUrl(ticketingSystemUrl, url, null);
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(ticket).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			checkCoreException(responseDTO);
+
+			Map<String, Object> map = (Map<String, Object>) responseDTO.getData();
+			return getAnInstance(map, elementClass);
+
+		} catch (Exception e) {
+			log.info("Exception caught in updateTicketDetails(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
 
 	@HystrixCommand(fallbackMethod = "coreServiceFallback")
 	public ResponseEntity<Object> saveTicketDetails(String url, Ticket ticket) {

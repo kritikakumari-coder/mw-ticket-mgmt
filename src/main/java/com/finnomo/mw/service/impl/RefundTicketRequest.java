@@ -9,8 +9,6 @@ import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.enums.TransactionStatus;
 import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.Ticket;
-import com.finnomo.mw.core.model.TransactionHistory;
-import com.finnomo.mw.core.repo.TransactionHistoryRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.ResponseDTO;
@@ -27,18 +25,11 @@ public class RefundTicketRequest implements TicketRequest {
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
 
-	@Autowired
-	private TransactionHistoryRepository transactionHistoryRepository;
-
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		Ticket ticket = agentActionDto.getTicket();
 		ReversalDto reversalDto = Utility.getObjectFromTicketData(ticket.getTicketData(), ReversalDto.class);
 		ValidatorUtility.isNotNull(reversalDto, ResponseCodeConstants.NO_DATA_FOUND_CODE);
-
-		TransactionHistory transactionHistory = transactionHistoryRepository
-				.findFirstByTransactionId(reversalDto.getTransactionId());
-		ValidatorUtility.isNotNull(transactionHistory, ResponseCodeConstants.NO_DATA_FOUND_CODE);
 
 		AgentDetail agentDetail = agentActionDto.getAgentDetail();
 		reversalDto.setL2AgentId(String.valueOf(agentDetail.getAgentDetailId()));
@@ -52,10 +43,13 @@ public class RefundTicketRequest implements TicketRequest {
 			reversalDto.setTxnStatus(TransactionStatus.FAILURE);
 
 //		TODO: call different MS on the basis of TxnType
-		ResponseDTO responseDTO= responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
-		switch (transactionHistory.getTransactionType()) {
+		ResponseDTO responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
+		switch (reversalDto.getTransactionType()) {
 		case REMITTANCE:
-			responseDTO= null;
+			responseDTO = null;
+			break;
+		case PEERTOBANK_TRANSFER:
+			responseDTO = null;
 			break;
 
 		default:
@@ -67,7 +61,6 @@ public class RefundTicketRequest implements TicketRequest {
 
 	@Override
 	public String getAgentModule() {
-		// TODO Auto-generated method stub
 		return "reverse_transaction";
 	}
 

@@ -7,6 +7,7 @@ import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 
 import com.finnomo.mw.core.enums.TransactionStatus;
+import com.finnomo.mw.enums.TransactionType;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -44,5 +45,7 @@ public class ReversalDto {
 	private String l2AgentName;
 
 	private String l2AgentId;
+	
+	private TransactionType transactionType;
 
 }

@@ -31,5 +31,17 @@ public class ResponseCodeConstants {
 
 	public static final int PROVIDE_IMAGES = 1234;
 	public static final int ATTACHMENT_IMAGE_DOESNT_EXISTS = 4026;
+	
+	public static final int NO_TXN_FOUND = 9774;
+	public static final int ONLY_PENDING_TXN_ALLOWED_FOR_REVERSAL = 9790;
+	public static final int ONLY_SUCCESS_TXN_ALLOWED_FOR_REVERSAL = 9776;
+	public static final int REVERSAL_TIME_THRESHOLD_EXCEEDED = 9779;
+	public static final int REVERSAL_ALREADY_DONE = 9078;
+	public static final int PAYEE_DETAILS_NOT_FOUND = 3025;
+	public static final int TXN_TYPE_NOT_ALLOWED_FOR_REVERSAL = 9777;
+	public static final int TXN_ALREADY_EXIST_FOR_REVERSAL = 9775;
+	public static final String TXN_REVERSAL_CODE = "94";
+	public static final int TXN_ALREADY_COMPLETED = 5986;
+	public static final int TICKET_ALREADY_CREATED = 7129;
 
 }

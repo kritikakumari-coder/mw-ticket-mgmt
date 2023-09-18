@@ -37,7 +37,7 @@ public class EngagementConstants {
 	public static final String WALLET_LIMIT = "walletLimit";
 	public static final String TICKET_ID = "ticketNum";
 	public static final String AGENT_NAME = "agentName";
-	
+
 	public static final String ORGANIZATION_NAME = "organizationName";
 	public static final String CASH_IN = "cashIn";
 	public static final String CASH_OUT = "cashOut";
@@ -49,4 +49,14 @@ public class EngagementConstants {
 	public static final String KYC_STATUS_REASON = "kycStatusReason";
 	public static final String KYC_RESUBMIT_APPROVED = "789050";
 	public static final String KYC_RESUBMIT_REJECTED = "789051";
+
+	public static final String P2P_INWARD_REVERSAL_INITIATED = "21460";
+	public static final String CUSTOMER_CASHIN_REVERSAL_INITIATED = "50095";
+	public static final String CUST_NAME = "customerName";
+	public static final String TRANSACTION_NAME = "transactionName";
+	public static final String AMOUNT = "amount";
+	public static final String TRANSACTION_REFERENCE_ID = "transactionReferenceId";
+	public static final String CALL_CENTRE_HELPLINE = "callCenterHelpDetails";
+	public static final String CALL_CENTRE_HELPLINE_SMS = "callCenterHelpDetailsSMS";
+
 }
