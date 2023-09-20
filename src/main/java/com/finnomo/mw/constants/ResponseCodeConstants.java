@@ -43,5 +43,7 @@ public class ResponseCodeConstants {
 	public static final String TXN_REVERSAL_CODE = "94";
 	public static final int TXN_ALREADY_COMPLETED = 5986;
 	public static final int TICKET_ALREADY_CREATED = 7129;
+	
+	public static final int NO_CUSTOMER_PROFILE_FOUND_CODE = 904;
 
 }
