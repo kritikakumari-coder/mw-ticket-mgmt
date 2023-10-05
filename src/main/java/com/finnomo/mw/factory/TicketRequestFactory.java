@@ -173,10 +173,10 @@ public class TicketRequestFactory {
 		case B2B_MONEY_MOVEMENT:
 			ticketRequest= b2bMoneyMovementServiceImpl;
 			break;
-		case ATM_CASHOUT:
+		case CASHOUT_ATM:
 			ticketRequest= cashoutAtm;
 			break;
-		case ATM_CASHIN:
+		case CASHIN_ATM:
 			ticketRequest= cashInATM;
 			break;
 		case SALARY_REVERSAL:

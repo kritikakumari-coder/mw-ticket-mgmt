@@ -136,8 +136,15 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 			throw new ValidationException(ResponseCodeConstants.REVERSAL_ALREADY_DONE);
 		}
 		log.info("Reversal Request validated successfully for txnId: {}", atmTxnDisputeDTO.getTransactionId());
-
-		BORequestType requestType = BORequestType.valueOf(transactionHistory.getTransactionType().toString());
+		BORequestType requestType =null;
+		if (TransactionType.ATM_CASHIN.equals(transactionHistory.getTransactionType())){
+			requestType= BORequestType.CASHIN_ATM;
+		}
+		else if (TransactionType.ATM_CASHOUT.equals(transactionHistory.getTransactionType())) {
+			requestType= BORequestType.CASHOUT_ATM;
+		}
+		
+		
 		TicketRequest ticketRequest = ticketRequestFactory.getInstance(requestType);
 		ValidatorUtility.isNotNull(ticketRequest, ResponseCodeConstants.INVALID_TICKET_CATEGORY);
 		AgentDetail agentDetail = getAgentDetail(request, ticketRequest);
