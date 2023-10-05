@@ -1,5 +1,7 @@
 package com.finnomo.mw.service.impl;
 
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -18,6 +20,7 @@ import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.enums.SettlementStatus;
 import com.finnomo.mw.core.enums.TransactionStatus;
+import com.finnomo.mw.core.enums.TransactionSubStatus;
 import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.AgentLevelData;
 import com.finnomo.mw.core.model.CustomerProfile;
@@ -30,6 +33,7 @@ import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.core.repo.ReversalTransactionHistoryRepository;
 import com.finnomo.mw.core.repo.TransactionHistoryRepository;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
+import com.finnomo.mw.dto.AtmTxnDisputeDTO;
 import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
@@ -109,6 +113,96 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 
 	@Autowired
 	private Producer producer;
+	
+	
+	
+	@Override
+	public ResponseDTO createATMRefundTicket(HttpServletRequest request, AtmTxnDisputeDTO atmTxnDisputeDTO) {
+		TransactionHistory transactionHistory = transactionHistoryRepository
+				.findFirstByTransactionId(atmTxnDisputeDTO.getTransactionId());
+		ValidatorUtility.isNotNull(transactionHistory, ResponseCodeConstants.NO_TXN_FOUND);
+		atmTxnDisputeDTO.setTransactionType(transactionHistory.getTransactionType());
+		if (transactionHistory == null || (!transactionHistory.getTransactionType().equals(TransactionType.ATM_CASHIN)
+				&& !transactionHistory.getTransactionType().equals(TransactionType.ATM_CASHOUT))) {
+			return responseDTOBuilder.build(ResponseCodeConstants.INVALID_REQUEST_CODE);
+		}
+		ReversalTransactionHistory reversalTxnHistory = reversalTransactionHistoryRepository
+				.findFirstByParentTxnId(transactionHistory.getTransactionId());
+		if (reversalTxnHistory != null && TransactionStatus.PENDING.equals(reversalTxnHistory.getTransactionStatus())) {
+			throw new ValidationException(ResponseCodeConstants.TXN_ALREADY_EXIST_FOR_REVERSAL);
+		}
+
+		if (reversalTxnHistory != null && TransactionStatus.SUCCESS.equals(reversalTxnHistory.getTransactionStatus())) {
+			throw new ValidationException(ResponseCodeConstants.REVERSAL_ALREADY_DONE);
+		}
+		log.info("Reversal Request validated successfully for txnId: {}", atmTxnDisputeDTO.getTransactionId());
+
+		BORequestType requestType = BORequestType.valueOf(transactionHistory.getTransactionType().toString());
+		TicketRequest ticketRequest = ticketRequestFactory.getInstance(requestType);
+		ValidatorUtility.isNotNull(ticketRequest, ResponseCodeConstants.INVALID_TICKET_CATEGORY);
+		AgentDetail agentDetail = getAgentDetail(request, ticketRequest);
+		log.info("creating atm revertransactionHistory ");
+
+		ReversalTransactionHistory revTxnHistory = reversalTxnHistoryService.buildReversalTxnHistory(request,
+				transactionHistory);
+		
+		AgentLevelData agentLevelData = AgentLevelData.builder().module(requestType)
+				.customerId(transactionHistory.getCustomerId()).recordId(transactionHistory.getTransactionId()).build();
+		agentLevelData.setL1AgentId(String.valueOf(agentDetail.getAgentDetailId()));
+		agentLevelData.setL1AgentName(agentDetail.getAgentName());
+		agentLevelData.setL1ApproveComment(ApplicationConstants.AUTO_APPROVED);
+		agentLevelData.setL1ApproveReason(ApplicationConstants.AUTO_APPROVED);
+		agentLevelData.setL1ApproveStatus(ApprovalStatus.SUCCESS.name());
+		agentLevelData.setL1ApproveDateTime(DateUtility.getCurrentTimeStamp());
+		agentLevelData.setCustomerId(transactionHistory.getCustomerId());
+		Ticket ticket = new Ticket();
+		ticket.setTicketCategory(requestType.name());
+		ticket.setCustomerId(String.valueOf(transactionHistory.getCustomerId()));
+		ticket.setRequesterUserType(ApplicationConstants.MAKER.toUpperCase());
+		ticket.setRequestDescription(atmTxnDisputeDTO.getReversalReason());
+		ticket.setRequestSubject(ApplicationConstants.TRANSACTIONS);
+		ticket.setTicketData(Utility.getString(atmTxnDisputeDTO));
+		ticket.setL1Status(ApplicationConstants.APPROVED_STATUS);
+		ticket.setL2Status(ApplicationConstants.PENDING_STATUS);
+		
+		revTxnHistory.setTransactionAmount(0.0);
+		revTxnHistory.setTransactionFee(0.0);
+		revTxnHistory.setVodafoneComission(0.0);
+		revTxnHistory.setVendorComission(0.0);
+		revTxnHistory.setReversalWithCommission(false);
+		revTxnHistory.setVendorSettlementStatus(SettlementStatus.PENDING);
+		revTxnHistory.setTransactionStatus(TransactionStatus.PENDING);
+		revTxnHistory.setL1AgentId(atmTxnDisputeDTO.getAgentId());
+		revTxnHistory.setL1AgentName(atmTxnDisputeDTO.getAgentName());
+		revTxnHistory.setL1ApproveComment(atmTxnDisputeDTO.getComment());
+		revTxnHistory.setTicketId(atmTxnDisputeDTO.getTicketId());
+		revTxnHistory.setL1ApproveDateTime(Timestamp.valueOf(LocalDateTime.now()));
+		revTxnHistory.setNar7ReferenceNum(atmTxnDisputeDTO.getRefundType().name());
+		revTxnHistory.setReversalReason(atmTxnDisputeDTO.getActionType());
+
+		agentLevelData = agentLevelDataRepository.save(agentLevelData);
+		log.info("agentLevelData saved successfully: {}", agentLevelData);
+		ticket.setAgentLevelDataId(String.valueOf(agentLevelData.getAgentLevelId()));
+		SaveTicketResponse saveTicketResponse = coreTicketService.saveTicket(ticket);
+		ValidatorUtility.isNotNull(saveTicketResponse, ResponseCodeConstants.EXCEPTION_CODE);
+
+		log.info("Refund Ticket saved successfully: {}", saveTicketResponse);
+
+		revTxnHistory.setTicketId(String.valueOf(saveTicketResponse.getTicketId()));
+
+		reversalTransactionHistoryRepository.saveReversalTransactionHistory(revTxnHistory);
+		transactionHistory.setTransactionSubStatus(TransactionSubStatus.DISPUTED);
+		transactionHistory.setTicketNum(atmTxnDisputeDTO.getTicketId());
+		transactionHistory.setNar5ReferenceNum(atmTxnDisputeDTO.getRefundType().name());
+		transactionHistoryRepository.save(transactionHistory);
+
+		
+		sendReversalInitiateNotification(transactionHistory);
+
+		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, saveTicketResponse);
+
+	}
+
 
 	@Override
 	public ResponseDTO createRefundTicket(HttpServletRequest request, ReversalDto reversalDto) {
