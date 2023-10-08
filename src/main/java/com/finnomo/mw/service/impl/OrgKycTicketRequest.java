@@ -21,10 +21,12 @@ import com.finnomo.mw.core.model.CustomerKyc.KycStatus;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.CustomerProfile.UserSubType;
 import com.finnomo.mw.core.model.OrgSubKYC;
+import com.finnomo.mw.core.model.OrganizationDetails;
 import com.finnomo.mw.core.repo.AgentDetailRepository;
 import com.finnomo.mw.core.repo.CustomerKycRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.core.repo.OrgSubKycRepository;
+import com.finnomo.mw.core.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.MerchantCoreMasterData;
@@ -70,6 +72,9 @@ public class OrgKycTicketRequest implements TicketRequest {
 
 	@Autowired
 	private CustomerProfileRepository customerProfileRepository;
+	
+	@Autowired
+	private OrganizationDetailsRepository orgDetailsRepository;
 
 	@Value("${brand.name}")
 	private String brandName;
@@ -96,10 +101,15 @@ public class OrgKycTicketRequest implements TicketRequest {
 
 		List<OrgSubKYC> orgSubKYCs = orgSubKycRepository.findAllByCustomerKycId(customerKyc.getKycDetailsId());
 		ValidatorUtility.isNotNull(orgSubKYCs, ResponseCodeConstants.INVALID_REQUEST_CODE);
+		OrganizationDetails orgDetail = null;
+		if(customerProfile.getEmail() == null) {
+			orgDetail = orgDetailsRepository.findByOrgId(customerId);
+		}
+		
 		Map<String, Object> map = new HashMap<>();
 		map.put(EngagementConstants.DATE_TIME, DateUtility.notificationDateTime());
 		map.put(EngagementConstants.MOBILE, customerProfile.getMobile());
-		map.put(EngagementConstants.EMAIL, customerProfile.getEmail());
+		map.put(EngagementConstants.EMAIL, customerProfile.getEmail() != null ? customerProfile.getEmail() : orgDetail.getNotificationEmail());
 		customerKyc.setKycTicketId(String.valueOf(agentActionDto.getTicketId()));
 		ResponseDTO responseDTO = null;
 		AgentDetail agentDetail = agentDetailRepository.findAdminAgent(customerId);
