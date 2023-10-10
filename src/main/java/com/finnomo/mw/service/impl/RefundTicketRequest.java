@@ -19,11 +19,17 @@ import com.finnomo.mw.utility.DateUtility;
 import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.ValidatorUtility;
 
+import lombok.extern.slf4j.Slf4j;
+
 @Service
+@Slf4j
 public class RefundTicketRequest implements TicketRequest {
 
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
+	
+	@Autowired
+	private BankPaymentReversalServiceImpl bankPaymentReversalServiceImpl;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -49,7 +55,11 @@ public class RefundTicketRequest implements TicketRequest {
 			responseDTO = null;
 			break;
 		case PEERTOBANK_TRANSFER:
-			responseDTO = null;
+			try {
+				responseDTO = bankPaymentReversalServiceImpl.reversalTxn(reversalDto);
+			} catch (Exception e) {
+				log.error("exception in : PEERTOBANK reversalTxn : {}", e.getMessage());
+			}
 			break;
 
 		default:
