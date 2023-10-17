@@ -19,6 +19,7 @@ import com.finnomo.mw.service.impl.MerchantCRExpiryUpdateTicketRequest;
 import com.finnomo.mw.service.impl.MerchantUpgradeTicketRequest;
 import com.finnomo.mw.service.impl.OrgKycTicketRequest;
 import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
+import com.finnomo.mw.service.impl.P2PInwardTransferReversalService;
 import com.finnomo.mw.service.impl.QcbTechTicketRequest;
 import com.finnomo.mw.service.impl.RefundTicketRequest;
 import com.finnomo.mw.service.impl.RegistrationTicketRequest;
@@ -98,6 +99,8 @@ public class TicketRequestFactory {
 	private QcbTechTicketRequest qcbTechTicketRequest;
 	@Autowired
 	private MerchantCRExpiryUpdateTicketRequest merCrExpiryUpdateTicketRequest;
+	@Autowired
+	private P2PInwardTransferReversalService p2pInwardTransferReversal; 
 
 	public TicketRequest getInstance(com.finnomo.mw.enums.BORequestType requestType) {
 		TicketRequest ticketRequest = null;
@@ -206,6 +209,8 @@ public class TicketRequestFactory {
 		case QCB_TECH_TICKET:
 			ticketRequest = qcbTechTicketRequest;
 			break;
+		case P2P_INWARD_REVERSAL:
+			ticketRequest = p2pInwardTransferReversal;
 		default:
 			break;
 		}

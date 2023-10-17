@@ -33,10 +33,11 @@ public class BankPaymentReversalServiceImpl {
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.parseInt(port)).usePlaintext()
 					.build();
 			ReversalServiceGrpc.ReversalServiceBlockingStub stub = ReversalServiceGrpc.newBlockingStub(channel);
-			ReversalResponseDto response = stub.reversalTxn(reversalDto);
-			ResponseDTO resp = builder.build(response.getStatusCode(), response.getMessage());
+//			ReversalResponseDto response = stub.reversalTxn(reversalDto);
+//			ResponseDTO resp = builder.build(response.getStatusCode(), response.getMessage());
 			channel.shutdown();
-			return resp;
+//			return resp;
+			return null;
 		} catch (Exception e) {
 			log.error("exception in : reversalTxn : {}", e.getMessage());
 			return null;
