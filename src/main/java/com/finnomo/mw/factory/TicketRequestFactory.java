@@ -211,6 +211,7 @@ public class TicketRequestFactory {
 			break;
 		case P2P_INWARD_REVERSAL:
 			ticketRequest = p2pInwardTransferReversal;
+			break;
 		default:
 			break;
 		}
