@@ -77,7 +77,7 @@ public class P2PInwardTransferReversalService implements TicketRequest{
 
 	@Override
 	public String getAgentModule() {
-		return "p2p_inward_reversal";
+		return "change_ticket_status";
 	}
 
 }
