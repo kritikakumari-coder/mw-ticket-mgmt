@@ -1,16 +1,19 @@
 package com.finnomo.mw.dto;
 
 import java.sql.Timestamp;
+import java.util.List;
 
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 
 import com.finnomo.mw.core.enums.TransactionStatus;
+import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.TransactionType;
 
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 
 /**
  * @author sagar.kalra
@@ -18,6 +21,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
+@ToString
 public class ReversalDto {
 	
 	@NotNull
@@ -47,5 +51,16 @@ public class ReversalDto {
 	private String l2AgentId;
 	
 	private TransactionType transactionType;
+	
+	private BORequestType ticketCategory;
+
+    private String l1ApproveStatus;
+
+	private String l1ApproveComment;
+
+	private String l1ApproveReason;
+	
+	private List<String> imageIds;
+
 
 }
