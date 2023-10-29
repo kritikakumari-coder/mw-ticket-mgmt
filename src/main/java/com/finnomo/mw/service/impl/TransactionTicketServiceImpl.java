@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
+import com.finnomo.mw.controller.InitiateTransactionReversalDTO;
 import com.finnomo.mw.core.enums.SettlementStatus;
 import com.finnomo.mw.core.enums.TransactionStatus;
 import com.finnomo.mw.core.enums.TransactionSubStatus;
@@ -199,7 +200,9 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 
 		revTxnHistory.setTicketId(String.valueOf(saveTicketResponse.getTicketId()));
 
-		reversalTransactionHistoryRepository.saveReversalTransactionHistory(revTxnHistory);
+		reversalTransactionHistoryRepository.saveReversalTransactionHistory(InitiateTransactionReversalDTO.builder()
+				.transactionHistory(transactionHistory).reversalTransactionHistory(revTxnHistory)
+				.transactionType(revTxnHistory.getTransactionType()).build());
 		transactionHistory.setTransactionSubStatus(TransactionSubStatus.DISPUTED);
 		transactionHistory.setTicketNum(atmTxnDisputeDTO.getTicketId());
 		transactionHistory.setNar5ReferenceNum(atmTxnDisputeDTO.getRefundType().name());
@@ -300,7 +303,9 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 
 		revTxnHistory.setTicketId(String.valueOf(saveTicketResponse.getTicketId()));
 
-		reversalTransactionHistoryRepository.saveReversalTransactionHistory(revTxnHistory);
+		reversalTransactionHistoryRepository.saveReversalTransactionHistory(InitiateTransactionReversalDTO.builder()
+				.transactionHistory(transactionHistory).reversalTransactionHistory(revTxnHistory)
+				.transactionType(revTxnHistory.getTransactionType()).build());
 
 		if (agentAccessRights.getMakerChecker().equals(ApplicationConstants.NO_MC)
 				&& requestType.equals(BORequestType.SALARY_REVERSAL)
