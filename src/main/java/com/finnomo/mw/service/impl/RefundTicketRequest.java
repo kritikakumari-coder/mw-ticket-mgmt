@@ -30,6 +30,9 @@ public class RefundTicketRequest implements TicketRequest {
 	
 	@Autowired
 	private BankPaymentReversalServiceImpl bankPaymentReversalServiceImpl;
+	
+	@Autowired
+	private IMTPaymentReversalServiceImpl imtPaymentReversalServiceImpl;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -48,15 +51,18 @@ public class RefundTicketRequest implements TicketRequest {
 		else
 			reversalDto.setTxnStatus(TransactionStatus.FAILURE);
 
-//		TODO: call different MS on the basis of TxnType
 		ResponseDTO responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
 		switch (reversalDto.getTransactionType()) {
 		case REMITTANCE:
-			responseDTO = null;
+			try {
+				responseDTO = imtPaymentReversalServiceImpl.reversalTxn(request, reversalDto);
+			} catch (Exception e) {
+				log.error("exception in : IMT reversalTxn : {}", e.getMessage());
+			}
 			break;
 		case PEERTOBANK_TRANSFER:
 			try {
-				responseDTO = bankPaymentReversalServiceImpl.reversalTxn(reversalDto);
+				responseDTO = bankPaymentReversalServiceImpl.reversalTxn(request, reversalDto);
 			} catch (Exception e) {
 				log.error("exception in : PEERTOBANK reversalTxn : {}", e.getMessage());
 			}

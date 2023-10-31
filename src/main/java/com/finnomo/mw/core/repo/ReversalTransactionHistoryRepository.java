@@ -9,8 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.finnomo.mw.controller.InitiateTransactionReversalDTO;
 import com.finnomo.mw.core.model.ReversalTransactionHistory;
+import com.finnomo.mw.dto.InitiateTransactionReversalDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.utility.SearchCriteria;
 import com.finnomo.mw.utility.SearchCriteria.SearchOperation;
