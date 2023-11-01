@@ -23,7 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class IMTPaymentReversalServiceImpl {
 	
-	@Value("${mw.imt.payment.url}")
+	@Value("${mw.imt.payment.url:imt-payment-public-svc}")
 	private String url;
 
 	@Autowired
