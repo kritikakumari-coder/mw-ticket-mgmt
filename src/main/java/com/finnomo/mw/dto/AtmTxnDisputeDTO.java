@@ -25,22 +25,17 @@ public class AtmTxnDisputeDTO {
 	@NotBlank
 	private String transactionId;
 
-	@NotNull
 	private TransactionStatus txnStatus;
 
-	@NotNull
-	@NotEmpty
+	
 	private String agentId;
 
-	@NotNull
-	@NotEmpty
+	
 	private String agentName;
 	
 	
 	private TransactionType transactionType;
 
-	@NotNull
-	@NotEmpty
 	private String ticketId;
 
 	private String actionType;
