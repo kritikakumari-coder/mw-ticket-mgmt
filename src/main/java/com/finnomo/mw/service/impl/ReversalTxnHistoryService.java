@@ -38,6 +38,7 @@ public class ReversalTxnHistoryService {
 			TransactionHistory txnHistory) {
 		ReversalTransactionHistory reversalTransactionHistory = new ReversalTransactionHistory();
 		try {
+			log.info("build Reversal Txn History");
 			Channel channel = Utility.getChannel(request);
 			PayerPayee payerPayeeParams = PayerPayeeBuilder.buildReversalPayerPayee(txnHistory);
 			Double actualAmount = txnHistory.getTransactionAmount();

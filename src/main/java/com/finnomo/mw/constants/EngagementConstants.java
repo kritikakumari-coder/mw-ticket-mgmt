@@ -9,6 +9,8 @@ public class EngagementConstants {
 	public static final String MOBILE = "mobile";
 	public static final String EMAIL = "email";
 
+	public static final String ATM_DISPUTE_INITIATE = "4047";
+
 	private EngagementConstants() {
 	}
 
@@ -54,6 +56,8 @@ public class EngagementConstants {
 	public static final String CUSTOMER_CASHIN_REVERSAL_INITIATED = "50095";
 	public static final String CUST_NAME = "customerName";
 	public static final String TRANSACTION_NAME = "transactionName";
+	public static final String TXN_NAME = "txnName";
+	public static final String TICKET_NUM = "ticketNum";
 	public static final String AMOUNT = "amount";
 	public static final String TRANSACTION_REFERENCE_ID = "transactionReferenceId";
 	public static final String CALL_CENTRE_HELPLINE = "callCenterHelpDetails";

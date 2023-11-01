@@ -17,6 +17,7 @@ public class ApplicationConstants {
 	public static final String CHECKER = "checker";
 	public static final String MAKER = "maker";
 	public static final String MAKER_CHECKER = "maker_checker";
+	public static final String EXCEPTION_IN_GETTING_LOCALE_FROM_LOCALE_CONTEXT_HOLDER = "Exception in getting locale from LocaleContextHolder {}";
 
 	public static final String IS_MAKER = "is_maker";
 	public static final String CUSTOMER_ID = "customerId";
