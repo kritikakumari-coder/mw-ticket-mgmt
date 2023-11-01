@@ -45,5 +45,6 @@ public class ResponseCodeConstants {
 	public static final int TICKET_ALREADY_CREATED = 7129;
 	
 	public static final int NO_CUSTOMER_PROFILE_FOUND_CODE = 904;
+	public static final int INTERNAL_ERROR = 4039;
 
 }
