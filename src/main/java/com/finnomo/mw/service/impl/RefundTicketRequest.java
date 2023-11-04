@@ -46,6 +46,7 @@ public class RefundTicketRequest implements TicketRequest {
 		reversalDto.setL2ApproveComment(agentActionDto.getApproveComment());
 		reversalDto.setL2ApproveStatus(agentActionDto.getApproveStatus().name());
 		reversalDto.setL2ApproveDateTime(DateUtility.getCurrentTimeStamp());
+		reversalDto.setTxnStatus(TransactionStatus.valueOf(agentActionDto.getApproveStatus().name()));
 		if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus()))
 			reversalDto.setTxnStatus(TransactionStatus.SUCCESS);
 		else

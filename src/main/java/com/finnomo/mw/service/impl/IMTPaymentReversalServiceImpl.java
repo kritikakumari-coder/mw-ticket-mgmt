@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.util.DefaultUriBuilderFactory;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ReversalDto;
 import com.finnomo.mw.utility.Utility;
@@ -32,7 +33,7 @@ public class IMTPaymentReversalServiceImpl {
 	@Autowired
 	private WebClientUtility webClientUtility;
 
-	private static final String BANK_REVERSAL_ENDPOINT = "/v1/reversal";
+	private static final String BANK_REVERSAL_ENDPOINT = "/reversal";
 
 	@HystrixCommand(fallbackMethod = "grpcFallback")
 	public ResponseDTO reversalTxn(HttpServletRequest request, ReversalDto reversalDto) {
@@ -41,7 +42,7 @@ public class IMTPaymentReversalServiceImpl {
 			log.info("hitting imt payment reversal API : {}", uri);
 
 			HttpHeaders headers = new HttpHeaders();
-			headers.add("requestId", Utility.getRequestId(request).toString());
+			headers.add(ApplicationConstants.REQUEST_ID, request.getHeader(ApplicationConstants.REQUEST_ID));
 			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(reversalDto)
 					.headers(httpHeaders -> httpHeaders.addAll(headers)).retrieve().bodyToMono(ResponseDTO.class)
 					.block();

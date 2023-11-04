@@ -71,6 +71,7 @@ public class P2PInwardTransferReversalService implements TicketRequest{
 		catch (Exception e) {
 			log.error("Error while taking action on transaction id : {} and transaction type : {}",
 					reversalDto.getTransactionId(), reversalDto.getTransactionType());
+			return null;
 		}
 		return response;
 	}
