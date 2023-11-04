@@ -1,9 +1,11 @@
 package com.finnomo.mw.service.impl;
 
 import java.net.URI;
+import java.util.Map.Entry;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.collections.MapUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -11,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.util.DefaultUriBuilderFactory;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ReversalDto;
 import com.finnomo.mw.utility.Utility;
@@ -41,10 +44,9 @@ public class BankPaymentReversalServiceImpl {
 			log.info("hitting bank payment reversal API : {}", uri);
 
 			HttpHeaders headers = new HttpHeaders();
-			headers.add("requestId", Utility.getRequestId(request).toString());
-			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(reversalDto)
-					.headers(httpHeaders -> httpHeaders.addAll(headers)).retrieve().bodyToMono(ResponseDTO.class)
-					.block();
+			headers.add(ApplicationConstants.REQUEST_ID, request.getHeader(ApplicationConstants.REQUEST_ID));
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(url.concat(BANK_REVERSAL_ENDPOINT))
+					.bodyValue(reversalDto).retrieve().bodyToMono(ResponseDTO.class).block();
 			webClientUtility.checkCoreException(responseDTO);
 			return responseDTO;
 		} catch (Exception e) {

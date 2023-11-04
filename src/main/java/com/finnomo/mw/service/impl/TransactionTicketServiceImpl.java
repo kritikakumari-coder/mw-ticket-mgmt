@@ -343,14 +343,15 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		log.info("Refund Ticket saved successfully: {}", saveTicketResponse);
 
 		revTxnHistory.setTicketId(String.valueOf(saveTicketResponse.getTicketId()));
+		revTxnHistory.setChannel(Utility.getChannel(request));
 
 		reversalTransactionHistoryRepository.saveReversalTransactionHistory(InitiateTransactionReversalDTO.builder()
 				.transactionHistory(transactionHistory).reversalTransactionHistory(revTxnHistory)
 				.transactionType(revTxnHistory.getTransactionType()).build());
 
 		if (agentAccessRights.getMakerChecker().equals(ApplicationConstants.NO_MC)
-				&& requestType.equals(BORequestType.SALARY_REVERSAL)
-				|| requestType.equals(BORequestType.P2P_INWARD_REVERSAL)) {
+				&& (requestType.equals(BORequestType.SALARY_REVERSAL)
+				|| requestType.equals(BORequestType.P2P_INWARD_REVERSAL))) {
 			AgentActionDto agentActionDto = AgentActionDto.builder().approveReason("no_mc agent")
 					.agentId(String.valueOf(agentDetail.getAgentDetailId()))
 					.ticketId(Long.valueOf(revTxnHistory.getTicketId())).approveComment("auto-approved")
@@ -487,7 +488,8 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 				|| TransactionType.PEERTOBANK_TRANSFER.equals(txnType) || TransactionType.BANK_CASHOUT.equals(txnType)
 				|| TransactionType.PEERTOPEER_INWARD_TRANSFER.equals(txnType)
 				|| TransactionType.SALARY_DISBURSAL.equals(txnType)
-				|| TransactionType.SSM_CUSTOMER_CASHIN.equals(txnType));
+				|| TransactionType.SSM_CUSTOMER_CASHIN.equals(txnType)
+				|| TransactionType.REMITTANCE.equals(txnType));
 	}
 
 	private boolean validateTxnHistory(TransactionHistory txnHistory) {
