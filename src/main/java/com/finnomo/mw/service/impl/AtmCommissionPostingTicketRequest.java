@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.RolesAccessMapping.TicketStatus;
-import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.CompleteCommissionPostingDTO;
@@ -40,19 +39,13 @@ public class AtmCommissionPostingTicketRequest implements TicketRequest {
 				.agentId(agentActionDto.getAgentId()).agentName(agentActionDto.getAgentDetail().getAgentName())
 				.comment(agentActionDto.getApproveComment()).ticketId(String.valueOf(agentActionDto.getTicketId()))
 				.transactionId(agentActionDto.getTicket().getOrderId()).ticketStatus(TicketStatus.CLOSED).build();
-		ResponseDTO responseDTO = completeAtmTxnDisputeService.completeAtmCommisionPosting(commissionPostingDTO);
+		return completeAtmTxnDisputeService.completeAtmCommisionPosting(commissionPostingDTO);
 
-		// open ticket if failure
-		if (responseDTO.getStatusCode() != ResponseCodeConstants.SUCCESS_CODE) {
-			Ticket ticket = agentActionDto.getTicket();
-			ticket.setTicketStatus(TicketStatus.PENDING.name());
-		}
-		return responseDTO;
 	}
 
 	@Override
 	public String getAgentModule() {
-		return "atm_commission_posting";
+		return "no_commission_posting";
 	}
 
 }

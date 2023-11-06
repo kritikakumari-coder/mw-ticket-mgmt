@@ -4,8 +4,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.service.TicketRequest;
-import com.finnomo.mw.service.impl.AtmCommissionPostingTicketRequest;
 import com.finnomo.mw.service.impl.AmlUpdateTicketRequest;
+import com.finnomo.mw.service.impl.AtmCommissionPostingTicketRequest;
 import com.finnomo.mw.service.impl.B2BMoneyMovementServiceImpl;
 import com.finnomo.mw.service.impl.Cashback;
 import com.finnomo.mw.service.impl.CashinATM;
@@ -103,7 +103,7 @@ public class TicketRequestFactory {
 	@Autowired
 	private MerchantCRExpiryUpdateTicketRequest merCrExpiryUpdateTicketRequest;
 	@Autowired
-	private P2PInwardTransferReversalService p2pInwardTransferReversal; 
+	private P2PInwardTransferReversalService p2pInwardTransferReversal;
 
 	public TicketRequest getInstance(com.finnomo.mw.enums.BORequestType requestType) {
 		TicketRequest ticketRequest = null;
@@ -183,7 +183,7 @@ public class TicketRequestFactory {
 		case CASHIN_ATM:
 			ticketRequest = cashInATM;
 			break;
-		case ATM_COMMISSION_POSTING:
+		case NO_COMMISSION_POSTING:
 			ticketRequest = atmCommissionPostingTicketRequest;
 			break;
 		case SALARY_REVERSAL:
