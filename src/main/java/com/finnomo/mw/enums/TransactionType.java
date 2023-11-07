@@ -51,4 +51,42 @@ public enum TransactionType {
 		return transactionType;
 	}
 
+	public TransactionType getReversalTxnType() {
+		TransactionType reversalTxnType;
+		switch (this) {
+		case SALARY_DISBURSAL:
+			reversalTxnType = TransactionType.SALARY_REVERSAL;
+			break;
+		case ATM_CASHIN:
+			reversalTxnType = TransactionType.ATM_CASHIN_REVERSAL;
+			break;
+		case ATM_CASHOUT:
+			reversalTxnType = TransactionType.ATM_CASHOUT_REVERSAL;
+			break;
+		case PEER_TO_MERCHANT:
+			reversalTxnType = TransactionType.PEER_TO_MERCHANT_REVERSAL;
+			break;
+		case PEERTOPEER_INWARD_TRANSFER:
+			reversalTxnType = TransactionType.PEERTOPEER_INWARD_TRANSFER_REVERSAL;
+			break;
+		case PEERTOPEER_OUTWARD_TRANSFER:
+			reversalTxnType = TransactionType.PEERTOPEER_OUTWARD_TRANSFER_REVERSAL;
+			break;
+		case PEERTOMERCHANT_OUTWARD_TRANSFER:
+			reversalTxnType = TransactionType.PEERTOMERCHANT_OUTWARD_TRANSFER_REVERSAL;
+			break;
+		case SSM_CUSTOMER_CASHIN:
+			reversalTxnType = TransactionType.SSM_CUSTOMER_CASHIN_REVERSAL;
+			break;
+		case DIGITAL_PAYMENT:
+			reversalTxnType = TransactionType.DIGITAL_PAYMENT_REVERSAL;
+			break;
+		default:
+			reversalTxnType = this;
+			break;
+		}
+
+		return reversalTxnType;
+	}
+
 }

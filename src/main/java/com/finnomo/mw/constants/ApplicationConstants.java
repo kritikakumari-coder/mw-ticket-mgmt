@@ -17,6 +17,7 @@ public class ApplicationConstants {
 	public static final String CHECKER = "checker";
 	public static final String MAKER = "maker";
 	public static final String MAKER_CHECKER = "maker_checker";
+	public static final String EXCEPTION_IN_GETTING_LOCALE_FROM_LOCALE_CONTEXT_HOLDER = "Exception in getting locale from LocaleContextHolder {}";
 
 	public static final String IS_MAKER = "is_maker";
 	public static final String CUSTOMER_ID = "customerId";
@@ -44,9 +45,15 @@ public class ApplicationConstants {
 	public static final String LOG_PREFIX = "ServiceAPIName : {} , Request ID:{}, Customer ID :{} -->>";
 	public static final String FALLBACK_LOG = "inside fallback for url, data : {}, {}";
 	public static final String AUTO_APPROVED = "SYSTEM APPROVED";
-	
+
 	public static final String AES_CBC_PKCS5PADDING = "AES/CBC/PKCS5PADDING";
 	public static final String REQUEST_ID = "requestId";
 	public static final String CORRELATION_ID = "CorrelationID";
+
+	public static final String GE = "GE";
+	public static final String MC = "MC";
+	public static final String LM = "LM";
+	public static final String CB = "CB";
+	public static final String TRANSACTIONS = "TRANSACTIONS";
 
 }

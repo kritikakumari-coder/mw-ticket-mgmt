@@ -41,4 +41,19 @@ public class NotificationService {
 
 	}
 
+	public void sendTransactionNotification(String transactionId, Long customerId, String engagementConstant,
+			Map<String, Object> paramsMap) {
+		QueueDTO notificationDTO = QueueDTO.builder().customerId(customerId).txnId(transactionId)
+				.additionalFields(paramsMap).codeConstant(engagementConstant).build();
+		producer.sendEmailAndSmsToTopic(notificationDTO);
+	}
+
+	public void sendSms(String transactionId, Long customerId, String engagementConstant,
+			Map<String, Object> paramsMap) {
+		QueueDTO notificationDTO = QueueDTO.builder().customerId(customerId).txnId(transactionId)
+				.additionalFields(paramsMap).codeConstant(engagementConstant)
+				.notificationChannel(NotificationChannels.MESSAGE).build();
+		producer.sendMsgToTopic(notificationDTO);
+	}
+
 }

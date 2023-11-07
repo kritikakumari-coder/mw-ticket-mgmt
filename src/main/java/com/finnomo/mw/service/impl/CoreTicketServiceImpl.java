@@ -31,4 +31,9 @@ public class CoreTicketServiceImpl implements CoreTicketService {
 		return webClient.updateTicketDetails(CoreConstants.UPDATE, ticket, SaveTicketResponse.class);
 	}
 
+	@Override
+	public SaveTicketResponse saveTicket(Ticket ticket) {
+		return webClient.saveTicketDetails(CoreConstants.SAVE_TICKET, ticket, SaveTicketResponse.class);
+	}
+
 }

@@ -29,6 +29,8 @@ public class TransactionHistoryRepository {
 	private String coreInternalPaymentUrl;
 
 	public static final String TRANSACTION_HISTORY = "/transaction-history";
+	public static final String SAVE = "save";
+
 	private static final String TRANSACTION_ID = "transactionId";
 
 	private String transactionHistoryBaseUrl;
@@ -43,6 +45,13 @@ public class TransactionHistoryRepository {
 				.asList(new SearchCriteria(TRANSACTION_ID, transactionId, SearchOperation.EQUAL));
 
 		ResponseDTO responseDTO = webClient.callCorePost(transactionHistoryBaseUrl, criterias, null);
+		return webClient.getFirstInstance(responseDTO, TransactionHistory.class);
+	}
+
+	public TransactionHistory save(TransactionHistory transactionHistory) {
+
+		ResponseDTO responseDTO = webClient.callCorePost(transactionHistoryBaseUrl.concat(SAVE), transactionHistory,
+				null);
 		return webClient.getFirstInstance(responseDTO, TransactionHistory.class);
 	}
 

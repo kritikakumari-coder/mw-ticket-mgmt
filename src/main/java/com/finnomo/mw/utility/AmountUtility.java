@@ -17,5 +17,11 @@ public class AmountUtility {
 		amount = amount != null ? amount : 0.000;
 		return BigDecimal.valueOf(amount).setScale(2, RoundingMode.HALF_EVEN).doubleValue();
 	}
+	
+	public static Double calculateTotalAmount(Double actualAmount, Double fee, Double tax, Double comissionAmount) {
+		return BigDecimal.valueOf(
+				convertAmount(actualAmount) + convertAmount(comissionAmount) + convertAmount(fee) + convertAmount(tax))
+				.setScale(2, RoundingMode.HALF_EVEN).doubleValue();
+	}
 
 }

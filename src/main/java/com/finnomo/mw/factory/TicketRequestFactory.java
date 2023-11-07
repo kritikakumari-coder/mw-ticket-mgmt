@@ -5,9 +5,10 @@ import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.service.impl.AmlUpdateTicketRequest;
+import com.finnomo.mw.service.impl.AtmCommissionPostingTicketRequest;
 import com.finnomo.mw.service.impl.B2BMoneyMovementServiceImpl;
-import com.finnomo.mw.service.impl.CashInATM;
 import com.finnomo.mw.service.impl.Cashback;
+import com.finnomo.mw.service.impl.CashinATM;
 import com.finnomo.mw.service.impl.CashoutAtm;
 import com.finnomo.mw.service.impl.ClaimAccountServiceRequest;
 import com.finnomo.mw.service.impl.CompletionTicketRequest;
@@ -19,8 +20,9 @@ import com.finnomo.mw.service.impl.MerchantCRExpiryUpdateTicketRequest;
 import com.finnomo.mw.service.impl.MerchantUpgradeTicketRequest;
 import com.finnomo.mw.service.impl.OrgKycTicketRequest;
 import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
+import com.finnomo.mw.service.impl.P2PInwardTransferReversalService;
 import com.finnomo.mw.service.impl.QcbTechTicketRequest;
-import com.finnomo.mw.service.impl.Refund;
+import com.finnomo.mw.service.impl.RefundTicketRequest;
 import com.finnomo.mw.service.impl.RegistrationTicketRequest;
 import com.finnomo.mw.service.impl.ResetPasswordRequestService;
 import com.finnomo.mw.service.impl.ResubmitKycTicketRequest;
@@ -52,6 +54,8 @@ public class TicketRequestFactory {
 
 	@Autowired
 	private UpdateOrgDetailTicketRequest updateOrgDetailTicketRequest;
+	@Autowired
+	private AtmCommissionPostingTicketRequest atmCommissionPostingTicketRequest;
 
 	@Autowired
 	private UpdateOrgBankTicketRequest updateOrgBankTicketRequest;
@@ -79,17 +83,17 @@ public class TicketRequestFactory {
 	@Autowired
 	private CashoutAtm cashoutAtm;
 	@Autowired
-	private CashInATM cashInATM;
+	private CashinATM cashInATM;
 	@Autowired
 	private SalaryReversal salaryReversal;
 	@Autowired
 	private SsmCustomerCashinReversal ssmCustomerCashinReversal;
 	@Autowired
-	private Refund refund;
+	private RefundTicketRequest refund;
 	@Autowired
 	private ExtendCashback extendCashback;
 	@Autowired
-	private Cashback cashback;	
+	private Cashback cashback;
 	@Autowired
 	private ResetPasswordRequestService resetPassword;
 	@Autowired
@@ -98,6 +102,8 @@ public class TicketRequestFactory {
 	private QcbTechTicketRequest qcbTechTicketRequest;
 	@Autowired
 	private MerchantCRExpiryUpdateTicketRequest merCrExpiryUpdateTicketRequest;
+	@Autowired
+	private P2PInwardTransferReversalService p2pInwardTransferReversal;
 
 	public TicketRequest getInstance(com.finnomo.mw.enums.BORequestType requestType) {
 		TicketRequest ticketRequest = null;
@@ -130,7 +136,7 @@ public class TicketRequestFactory {
 		case MERCHANT_UPGRADE:
 			ticketRequest = merchantUpgradeTicketRequest;
 			break;
-		case MERCHANT_CR_EXPIRY_UPDATE:	
+		case MERCHANT_CR_EXPIRY_UPDATE:
 			ticketRequest = merCrExpiryUpdateTicketRequest;
 			break;
 		case FRAUD_LOCK:
@@ -163,21 +169,22 @@ public class TicketRequestFactory {
 		case DELINK_ACCOUNT:
 			ticketRequest = delinkAccountServiceRequest;
 			break;
-		case ORG_KYC: 
-			ticketRequest= orgKycTicketRequest;
+		case ORG_KYC:
+			ticketRequest = orgKycTicketRequest;
 			break;
 		case AML_PENDING_FOR_CUSTOMER_ON_BOARD:
 		case AML_PENDING_FOR_ORGANIZATION_ON_BOARD:
-			ticketRequest= amlUpdateTicketRequest;
+			ticketRequest = amlUpdateTicketRequest;
 			break;
 		case B2B_MONEY_MOVEMENT:
-			ticketRequest= b2bMoneyMovementServiceImpl;
+			ticketRequest = b2bMoneyMovementServiceImpl;
 			break;
 		case CASHOUT_ATM:
-			ticketRequest= cashoutAtm;
-			break;
 		case CASHIN_ATM:
-			ticketRequest= cashInATM;
+			ticketRequest = cashInATM;
+			break;
+		case NO_COMMISSION_POSTING:
+			ticketRequest = atmCommissionPostingTicketRequest;
 			break;
 		case SALARY_REVERSAL:
 			ticketRequest = salaryReversal;
@@ -192,10 +199,10 @@ public class TicketRequestFactory {
 			ticketRequest = extendCashback;
 			break;
 		case CASHBACK:
-			ticketRequest  = cashback;
+			ticketRequest = cashback;
 			break;
 		case RESET_PASSWORD:
-			ticketRequest= resetPassword;
+			ticketRequest = resetPassword;
 			break;
 		case COMPLETION:
 			ticketRequest = completionTicketRequest;
@@ -205,6 +212,9 @@ public class TicketRequestFactory {
 			break;
 		case QCB_TECH_TICKET:
 			ticketRequest = qcbTechTicketRequest;
+			break;
+		case P2P_INWARD_REVERSAL:
+			ticketRequest = p2pInwardTransferReversal;
 			break;
 		default:
 			break;

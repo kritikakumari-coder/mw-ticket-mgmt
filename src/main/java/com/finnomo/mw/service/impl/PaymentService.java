@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
+import com.finnomo.mw.core.model.ReversalTransactionHistory;
 import com.finnomo.mw.core.model.TransactionHistory;
 import com.finnomo.mw.dto.CompleteTransactionHistoryDTO;
 import com.finnomo.mw.dto.ResponseDTO;
@@ -28,6 +29,7 @@ import lombok.extern.slf4j.Slf4j;
 public class PaymentService {
 
 	private static final int COMPLETE_FAILURE = 22222;
+	private static final int MARK_UNSETTLE = 33333;
 
 	@Autowired
 	private WebClientUtility webClient;
@@ -50,6 +52,12 @@ public class PaymentService {
 			TransactionHistory payeeTransactionHistory, TransactionHistory payeeCashBackTxnHistory) {
 		return callCompleteTransactionApi(request, payerTransactionHistory, payeeTransactionHistory,
 				payeeCashBackTxnHistory, COMPLETE_FAILURE);
+	}
+	
+	public ResponseDTO chargeBackInUnSettle(HttpServletRequest request, TransactionHistory payerTransactionHistory,
+			TransactionHistory payeeTransactionHistory, TransactionHistory payeeCashBackTxnHistory) {
+		return callCompleteTransactionApi(request, payerTransactionHistory, payeeTransactionHistory,
+				payeeCashBackTxnHistory, MARK_UNSETTLE);
 	}
 
 	public ResponseDTO completePayment(HttpServletRequest request, TransactionHistory payerTransactionHistory,

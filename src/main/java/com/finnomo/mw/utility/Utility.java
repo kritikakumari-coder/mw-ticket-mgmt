@@ -1,6 +1,7 @@
 package com.finnomo.mw.utility;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import java.util.Optional;
 
 import javax.servlet.http.HttpServletRequest;
@@ -75,7 +76,7 @@ public class Utility {
 
 	public static String getLanguage(HttpServletRequest request) {
 		String appLang = request.getHeader(ApplicationConstants.APP_LANG);
-		return StringUtils.isBlank(appLang) ? ApplicationConstants.EN: appLang;
+		return StringUtils.isBlank(appLang) ? ApplicationConstants.EN : appLang;
 	}
 
 	public static String getFullLanguage(HttpServletRequest request) {
@@ -116,13 +117,44 @@ public class Utility {
 	public static Long getRequestId(HttpServletRequest request) {
 		return (Long) request.getAttribute(ApplicationConstants.REQUEST_ID);
 	}
-	
+
 	public static void setRequestId(HttpServletRequest request, Long requestId) {
 		request.setAttribute(ApplicationConstants.REQUEST_ID, requestId);
 	}
-	
+
 	public static void setCustomrId(HttpServletRequest request, Long customerId) {
 		request.setAttribute(ApplicationConstants.CUSTOMER_ID, customerId);
+	}
+
+	public static String getString(Object object) {
+		try {
+			if (object == null)
+				return "";
+			return objectMapper.writeValueAsString(object);
+		} catch (Exception e) {
+			log.error("error while getString method : {}", e.getMessage());
+		}
+		return null;
+	}
+
+	public static <T> T getObject(String data, Class<T> elementClass) {
+		try {
+			if (StringUtils.isBlank(data))
+				return null;
+			return objectMapper.readValue(data, elementClass);
+		} catch (Exception e) {
+			log.error("error while getObject method : {}", e.getMessage());
+		}
+		return null;
+	}
+
+	public static String getServerId() {
+		try {
+			String ip = InetAddress.getLocalHost().getHostAddress();
+			return ip.substring(ip.lastIndexOf(".") + 1);
+		} catch (Exception e) {
+			return "";
+		}
 	}
 
 }
