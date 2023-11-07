@@ -64,6 +64,7 @@ public class CompletionTicketRequest implements TicketRequest {
 		if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 			responseCode = ResponseCodeConstants.SUCCESS_CODE;
 			responseDTO = paymentService.completePaymentSuccess(request, transactionHistory, null, null);
+			
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 			responseCode = ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY;
 			if (isDeregistered(request, transactionHistory)) {

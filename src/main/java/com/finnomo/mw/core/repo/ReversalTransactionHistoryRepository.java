@@ -9,17 +9,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.finnomo.mw.controller.InitiateTransactionReversalDTO;
 import com.finnomo.mw.core.model.ReversalTransactionHistory;
+import com.finnomo.mw.dto.InitiateTransactionReversalDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.utility.SearchCriteria;
 import com.finnomo.mw.utility.SearchCriteria.SearchOperation;
 import com.finnomo.mw.utility.WebClientUtility;
 
+import lombok.extern.slf4j.Slf4j;
+
 /**
  * @author sagar.kalra
  */
-
+@Slf4j
 @Service
 public class ReversalTransactionHistoryRepository {
 
@@ -27,8 +29,8 @@ public class ReversalTransactionHistoryRepository {
 	private String coreInternalPaymentUrl;
 
 	public static final String REVERSAL_TRANSACTION = "/reversal-transaction";
+	public static final String SAVE = "save";
 	public static final String INITIATE = "/initiate";
-
 	@Autowired
 	private WebClientUtility webClient;
 
@@ -59,13 +61,10 @@ public class ReversalTransactionHistoryRepository {
 		return webClient.getFirstInstance(responseDTO, ReversalTransactionHistory.class);
 	}
 
-	public ReversalTransactionHistory saveReversalTransactionHistory(
-			ReversalTransactionHistory initiateTransactionReversalDTO) {
-		ResponseDTO responseDTO = webClient.callCorePost(
-				coreInternalPaymentUrl.concat(REVERSAL_TRANSACTION).concat(INITIATE), initiateTransactionReversalDTO,
-				null);
-
-		return webClient.getFirstInstance(responseDTO, ReversalTransactionHistory.class);
+	public void saveReversalTransactionHistory(ReversalTransactionHistory reversalTransactionHistory) {
+		ResponseDTO responseDTO = webClient.callCorePost(reversalTransactionHistoryBaseUrl.concat(SAVE),
+				reversalTransactionHistory, null);
+		log.info("Saved reversal txn history, dto:{}: " + responseDTO);
 	}
 
 }

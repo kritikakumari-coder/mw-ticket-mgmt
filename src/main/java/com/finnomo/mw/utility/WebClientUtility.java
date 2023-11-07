@@ -10,10 +10,12 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 import org.apache.commons.collections.MapUtils;
+import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -26,12 +28,17 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
+import com.finnomo.mw.core.model.RolesAccessMapping.TicketStatus;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.SearchTicketCategoryDto;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
+import com.finnomo.mw.dto.UserTicketEntity;
 import com.finnomo.mw.dto.ViewTicketCategoryDto;
+import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.exception.WebClientException;
+import com.finnomo.mw.service.AdditionalTicketInfo;
 import com.netflix.hystrix.contrib.javanica.annotation.HystrixCommand;
 
 import lombok.extern.slf4j.Slf4j;
@@ -53,6 +60,12 @@ public class WebClientUtility {
 
 	@Value("${core.onboard.url}")
 	private String coreOnboardBaseUrl;
+	
+	@Autowired
+	private ResponseDTOBuilder responseDTOBuilder;
+	
+	@Autowired
+	private AdditionalTicketInfo additionalTicketInfo;
 
 	public static final String PAGE = "page";
 	public static final String SIZE = "size";
@@ -62,16 +75,42 @@ public class WebClientUtility {
 
 	@HystrixCommand(fallbackMethod = "coreServiceFallback")
 	public ResponseEntity<Object> searchTicket(String url, SearchUserTicketDTO data, Map<String, String> urlParams) {
+		ResponseDTO responseDTO = null;
+		try {
+			URI uri;
+			if (urlParams != null && !urlParams.isEmpty()) {
+				uri = new DefaultUriBuilderFactory(ticketingSystemUrl).builder().path(url)
+						.queryParam("pageNo", urlParams.get("pageNo")).queryParam("pageSize", urlParams.get("pageSize"))
+						.build();
+			} else {
+				uri = new DefaultUriBuilderFactory(ticketingSystemUrl).builder().path(url).build();
+			}
+			ResponseEntity<ResponseDTO> userData = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
+					.toEntity(ResponseDTO.class).block();
 
-		URI uri;
-		if (urlParams != null && !urlParams.isEmpty()) {
-			uri = new DefaultUriBuilderFactory(ticketingSystemUrl).builder().path(url)
-					.queryParam("pageNo", urlParams.get("pageNo")).queryParam("pageSize", urlParams.get("pageSize"))
-					.build();
-		} else {
-			uri = new DefaultUriBuilderFactory(ticketingSystemUrl).builder().path(url).build();
+			responseDTO = userData.getBody();
+
+			List<UserTicketEntity> userTicketData = new ArrayList<>();
+			if (!ObjectUtils.isEmpty(responseDTO)) {
+				userTicketData = getInstances(responseDTO, UserTicketEntity.class);
+				for (UserTicketEntity ticket : userTicketData) {
+					if (ticket.getTicketCategory().equals(BORequestType.DEREGISTRATION.name())
+							&& ticket.getTicketStatus().equals(TicketStatus.CLOSED.name())
+							&& (ticket.getL2Status().equals(TicketStatus.SUCCESS.name())
+									|| ticket.getL2Status().equals(TicketStatus.APPROVED.name()))) {
+						additionalTicketInfo.getQcbRequestResponseDetails(ticket);
+					}
+				}
+			}
+			if (!ObjectUtils.isEmpty(responseDTO)) {
+				responseDTO.setData(userTicketData);
+				return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+			}
+			return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+		} catch (Exception e) {
+			log.error("Error occured while searching ticket : {}", e.getMessage());
+			return new ResponseEntity<>(responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE), HttpStatus.OK);
 		}
-		return webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve().toEntity(Object.class).block();
 
 	}
 
@@ -136,7 +175,7 @@ public class WebClientUtility {
 			throw new WebClientException(e.getMessage());
 		}
 	}
-	
+
 	@HystrixCommand(fallbackMethod = "coreServiceFallback")
 	@SuppressWarnings("unchecked")
 	public <T> T saveTicketDetails(String url, Ticket ticket, Class<T> elementClass) {
@@ -168,7 +207,7 @@ public class WebClientUtility {
 		}
 	}
 
-	private void checkCoreException(ResponseDTO responseDTO) {
+	public void checkCoreException(ResponseDTO responseDTO) {
 		if (responseDTO == null) {
 			log.info("response is null from CORE");
 			throw new WebClientException("response is null from CORE");
