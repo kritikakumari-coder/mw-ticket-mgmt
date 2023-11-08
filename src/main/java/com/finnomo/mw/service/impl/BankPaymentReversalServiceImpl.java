@@ -26,7 +26,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class BankPaymentReversalServiceImpl {
 
-	@Value("${mw.bank.payment.url:20.21.217.146}")
+	@Value("${mw.bank.payment.url:mw-bank-public}")
 	private String url;
 
 	@Autowired

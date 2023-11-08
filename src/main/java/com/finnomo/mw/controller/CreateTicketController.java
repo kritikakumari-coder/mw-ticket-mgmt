@@ -45,7 +45,7 @@ public class CreateTicketController {
 	
 	
 	@PostMapping(APIConstants.ATM_DISPUTE)
-	@Operation(summary = "This API is used to take any create Refund Ticket ", description = "taking L1 action if agent is maker: taking L2 action if agent is checker")
+	@Operation(summary = "This API is used to take any create Refund Ticket for ATM dispute", description = "taking L1 action if agent is maker: taking L2 action if agent is checker")
 	public ResponseEntity<ResponseDTO> createAtmDisputeRefundTicket(HttpServletRequest request,
 			@RequestBody @Valid AtmTxnDisputeDTO atmTxnDisputeDTO) {
 		log.info("createATMRefundTicket() started with request: {}", atmTxnDisputeDTO);
