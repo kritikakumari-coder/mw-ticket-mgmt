@@ -94,10 +94,7 @@ public class WebClientUtility {
 			if (!ObjectUtils.isEmpty(responseDTO)) {
 				userTicketData = getInstances(responseDTO, UserTicketEntity.class);
 				for (UserTicketEntity ticket : userTicketData) {
-					if (ticket.getTicketCategory().equals(BORequestType.DEREGISTRATION.name())
-							&& ticket.getTicketStatus().equals(TicketStatus.CLOSED.name())
-							&& (ticket.getL2Status().equals(TicketStatus.SUCCESS.name())
-									|| ticket.getL2Status().equals(TicketStatus.APPROVED.name()))) {
+					if (isAdditionalFieldRequired(ticket)) {
 						additionalTicketInfo.getQcbRequestResponseDetails(ticket);
 					}
 				}
@@ -112,6 +109,13 @@ public class WebClientUtility {
 			return new ResponseEntity<>(responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE), HttpStatus.OK);
 		}
 
+	}
+	
+	private boolean isAdditionalFieldRequired(UserTicketEntity ticket) {
+		return ticket.getTicketCategory().equals(BORequestType.DEREGISTRATION.name())
+		&& ticket.getTicketStatus().equals(TicketStatus.CLOSED.name())
+		&& (ticket.getL2Status().equals(TicketStatus.SUCCESS.name())
+				|| ticket.getL2Status().equals(TicketStatus.APPROVED.name()));
 	}
 
 	@HystrixCommand(fallbackMethod = "coreServiceFallback")
