@@ -4,7 +4,6 @@ import java.time.LocalDateTime;
 
 import javax.servlet.http.HttpServletRequest;
 
-import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -42,7 +41,7 @@ public class CorrelationIdHeaderPassingFilter implements ExchangeFilterFunction 
 		try {
 			return ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
 		} catch (Exception e) {
-			log.error("error in getRequest :{}, {}", e.getMessage(), ExceptionUtils.getStackTrace(e));
+			log.info("This is cron request");
 		}
 		return null;
 	}
