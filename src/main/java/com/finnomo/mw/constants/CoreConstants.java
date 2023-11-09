@@ -40,4 +40,8 @@ public class CoreConstants {
 	public static final String AGENT_DETAIL = "/agent-detail/";
 	public static final String SIGNATORY_MODEL = "/agent/";
 
+	//ECR
+	public static final String ECR_CUST_ID = "/ecr-refId/ecr-custId";
+	public static final String SLASH = "/";
+	public static final String NOTIFY = "/external/notify";
 }
