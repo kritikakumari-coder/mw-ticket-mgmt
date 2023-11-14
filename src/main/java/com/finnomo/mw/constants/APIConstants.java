@@ -30,5 +30,7 @@ public class APIConstants {
 	public static final String COMPLETION = "/completion";
 	
 	public static final String ATM_DISPUTE = "/atm-dispute";
+	public static final String API_WEB_VERSIONING = "/bo";
+	public static final String MANUAL_WPS_SUBMIT = "/manualWpsSubmit";
 
 }
