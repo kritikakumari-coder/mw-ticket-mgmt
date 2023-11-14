@@ -30,5 +30,6 @@ public class APIConstants {
 	public static final String COMPLETION = "/completion";
 	
 	public static final String ATM_DISPUTE = "/atm-dispute";
+	public static final String M2M = "/m2m";
 
 }

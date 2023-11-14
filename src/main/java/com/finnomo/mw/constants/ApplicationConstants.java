@@ -55,5 +55,6 @@ public class ApplicationConstants {
 	public static final String LM = "LM";
 	public static final String CB = "CB";
 	public static final String TRANSACTIONS = "TRANSACTIONS";
+	public static final String WEB = "WEB";
 
 }
