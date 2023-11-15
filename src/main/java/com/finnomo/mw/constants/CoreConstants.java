@@ -41,4 +41,8 @@ public class CoreConstants {
 	public static final String SIGNATORY_MODEL = "/agent/";
 	public static final String VF_ORGANIZATION_M2M = "/VF-Organization/m2mTransfer";
 
+	//ECR
+	public static final String ECR_CUST_ID = "/ecr-refId/ecr-custId";
+	public static final String SLASH = "/";
+	public static final String NOTIFY = "/external/notify";
 }
