@@ -24,6 +24,7 @@ import com.finnomo.mw.service.impl.P2PInwardTransferReversalService;
 import com.finnomo.mw.service.impl.QcbTechTicketRequest;
 import com.finnomo.mw.service.impl.RefundTicketRequest;
 import com.finnomo.mw.service.impl.RegistrationTicketRequest;
+import com.finnomo.mw.service.impl.RemoveConsentServiceImpl;
 import com.finnomo.mw.service.impl.ResetPasswordRequestService;
 import com.finnomo.mw.service.impl.ResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.SalaryReversal;
@@ -104,7 +105,8 @@ public class TicketRequestFactory {
 	private MerchantCRExpiryUpdateTicketRequest merCrExpiryUpdateTicketRequest;
 	@Autowired
 	private P2PInwardTransferReversalService p2pInwardTransferReversal;
-
+	@Autowired
+	private RemoveConsentServiceImpl removeConsentServiceImpl;
 	public TicketRequest getInstance(com.finnomo.mw.enums.BORequestType requestType) {
 		TicketRequest ticketRequest = null;
 		switch (requestType) {
@@ -215,6 +217,9 @@ public class TicketRequestFactory {
 			break;
 		case P2P_INWARD_REVERSAL:
 			ticketRequest = p2pInwardTransferReversal;
+			break;
+		case WPS_CONSENT_REMOVAL:
+			ticketRequest = removeConsentServiceImpl;
 			break;
 		default:
 			break;
