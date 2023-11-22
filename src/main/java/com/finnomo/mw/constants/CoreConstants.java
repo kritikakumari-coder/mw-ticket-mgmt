@@ -39,5 +39,6 @@ public class CoreConstants {
 	
 	public static final String AGENT_DETAIL = "/agent-detail/";
 	public static final String SIGNATORY_MODEL = "/agent/";
+	public static final String WPS_CONSENT = "/wps-consent";
 
 }
