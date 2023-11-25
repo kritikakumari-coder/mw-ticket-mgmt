@@ -32,5 +32,6 @@ public class APIConstants {
 	public static final String ATM_DISPUTE = "/atm-dispute";
 	public static final String API_WEB_VERSIONING = "/bo";
 	public static final String MANUAL_WPS_SUBMIT = "/manualWpsSubmit";
+	public static final String HOLD_AMOUNT_RELEASE_COMPLETE = "/m2p/release/complete";
 
 }
