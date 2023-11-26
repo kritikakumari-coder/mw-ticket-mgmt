@@ -1,0 +1,13 @@
+package com.finnomo.mw.service;
+
+import java.util.Map;
+
+import org.springframework.http.ResponseEntity;
+
+import com.finnomo.mw.dto.SearchUserTicketDTO;
+
+public interface SearchTicketService {
+
+	ResponseEntity<Object> searchTicket(String url, SearchUserTicketDTO data, Map<String, String> urlParams);
+
+}

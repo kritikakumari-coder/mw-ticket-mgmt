@@ -30,19 +30,20 @@ public class AdditionalTicketInfoImpl implements AdditionalTicketInfo {
 
 	@Override
 	public void getQcbRequestResponseDetails(UserTicketEntity ticket) {
+		RegulatoryResponseDTO qcbResponse = RegulatoryResponseDTO.builder().build();
 		MWRegulatoryRequest regulatoryRequest = regulatoryRequestRepo
 				.findFirstByCustomerIdAndActionAndRegulatoryRequestType(Long.valueOf(ticket.getCustomerId()),
 						ActionType.DE_REGISTRATION, RegulatoryRequestType.QCB);
+		qcbResponse.setReferanceId(regulatoryRequest.getReferenceId());
 		if (!ObjectUtils.isEmpty(regulatoryRequest)) {
 			MWRequestResponseLogger reqRespLog = reqRespLoggerRepo
 					.findFirstByOriginalMessageId(regulatoryRequest.getMessageId());
+			qcbResponse.setMessageId(reqRespLog.getOriginalMessageId());
+			qcbResponse.setRegulatoryRejectCode(reqRespLog.getResponseCode());
 			if (!ObjectUtils.isEmpty(reqRespLog)) {
 				QcbResponseCodeMaster qcbResponseCodes = responseCodeRepo
 						.findByResponseCode(reqRespLog.getResponseCode());
-				RegulatoryResponseDTO qcbResponse = RegulatoryResponseDTO.builder()
-						.messageId(reqRespLog.getOriginalMessageId()).regulatoryRejectCode(reqRespLog.getResponseCode())
-						.referanceId(regulatoryRequest.getReferenceId())
-						.regulatoryRejectReason(qcbResponseCodes.getResponseReason()).build();
+				qcbResponse.setRegulatoryRejectReason(qcbResponseCodes.getResponseReason());
 				ticket.setQcbData(qcbResponse);
 			}
 		}
