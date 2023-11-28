@@ -3,13 +3,17 @@ package com.finnomo.mw.service.impl;
 import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.enums.TransactionAction;
+import com.finnomo.mw.core.enums.TransactionStatus;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.core.model.TransactionHistory;
+import com.finnomo.mw.core.repo.CustomerWalletRepository;
 import com.finnomo.mw.core.repo.TransactionHistoryRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
@@ -41,6 +45,9 @@ public class CompletionTicketRequest implements TicketRequest {
 
 	@Autowired
 	private UserValidationService userValidationService;
+	
+	@Autowired
+	private CustomerWalletRepository customerWalletRepo;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -55,31 +62,67 @@ public class CompletionTicketRequest implements TicketRequest {
 		ValidatorUtility.isNotNull(transactionHistory, ResponseCodeConstants.NO_DATA_FOUND_CODE);
 		log.info("TransactionHistory Found for transactionId: {}", transactionHistory.getTransactionId());
 
-		ResponseDTO responseDTO;
+		ResponseDTO responseDTO = new ResponseDTO();
 		int responseCode;
 		Utility.setRequestId(request, transactionHistory.getRequestId());
 		Utility.setCustomrId(request, transactionHistory.getCustomerId());
 		transactionHistory.setTransactionStatusRemarks(agentActionDto.getApproveComment());
 
-		if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
+		TransactionHistory payeeTransactionHistory = buildInternalTxnHistory(transactionHistory);
+		payeeTransactionHistory.setDeviceLocation(request.getHeader(ApplicationConstants.DEVICE_LOCATION));
+		if(TransactionStatus.SUCCESS.equals(transactionHistory.getDebitStatus())) {
+			transactionHistory.setTransactionStatus(TransactionStatus.SUCCESS);
+		}
+		
+		if (ApprovalStatus.APPROVED.equals(agentActionDto.getApproveStatus())
+				&& ApprovalStatus.APPROVED.name().equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())) {
 			responseCode = ResponseCodeConstants.SUCCESS_CODE;
-			responseDTO = paymentService.completePaymentSuccess(request, transactionHistory, null, null);
+			if (TransactionType.PEERTOPEER_TRANSFER.equals(transactionHistory.getTransactionType())
+					|| TransactionType.PEER_TO_MERCHANT.equals(transactionHistory.getTransactionType())) {
+				responseDTO = paymentService.completePaymentSuccess(request, transactionHistory, payeeTransactionHistory, null);
+			}
 			
-		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
+		} 
+		else if (ApprovalStatus.REJECTED.name().equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())
+				&& ApprovalStatus.APPROVED.equals(agentActionDto.getApproveStatus())) {
 			responseCode = ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY;
 			if (isDeregistered(request, transactionHistory)) {
 				responseDTO = paymentService.chargeBackInUnSettle(request, transactionHistory, null, null);
 			} else
 				responseDTO = paymentService.chargeBack(request, transactionHistory, null, null);
-		} else {
+		} 
+		else if ((ApprovalStatus.REJECTED.name().equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())
+				&& ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus()))
+				|| ApprovalStatus.APPROVED.name().equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())
+						&& ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
+			transactionHistory.setTransactionStatusRemarks("L1: " + agentActionDto.getAgentLevelData().getL1ApproveStatus() +" && L2: "+ agentActionDto.getApproveComment());
+			transactionHistory = transactionHistoryRepository.save(transactionHistory);
+			responseCode = ResponseCodeConstants.SUCCESS_CODE;
+			responseDTO.setData(transactionHistory); // same txn update with transactionStatusRemark = L1 & l2 approve comment.
+			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
+		}
+		else {
 			log.info("approvedStatus is neither Success not Failure");
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
 		}
-		CompleteTransactionHistoryDTO completeTransactionHistoryDTO = (CompleteTransactionHistoryDTO) responseDTO
-				.getData();
-		transactionHistory = completeTransactionHistoryDTO.getPayerTransactionHistory();
+		
+		log.info("Transaction responseDTO for L1 && L2 action for pending txn: {}", responseDTO.getData());
+		return responseDTOBuilder.build(responseCode);
+	}
 
-		return responseDTOBuilder.build(responseCode, transactionHistory.buildTransactionHistoryDataObject());
+	private TransactionHistory buildInternalTxnHistory(TransactionHistory transactionHistory) {
+		
+		log.info("Inside buildInternalTxnHistory for Pending txn Completion.");
+		double customerClosingBalance = customerWalletRepo.findByCustomerId(transactionHistory.getPayeeCustomerId()).getBalance();
+		
+		TransactionHistory payeeTransactionHistory = new TransactionHistory();
+		
+		BeanUtils.copyProperties(transactionHistory, payeeTransactionHistory);
+		payeeTransactionHistory.setCustomerClosingBalance(customerClosingBalance);
+		payeeTransactionHistory.setTransactionAction(TransactionAction.CREDIT);
+		payeeTransactionHistory.setCustomerId(transactionHistory.getPayeeCustomerId());
+		
+		return payeeTransactionHistory;
 	}
 
 	private boolean isDeregistered(HttpServletRequest request, TransactionHistory transactionHistory) {
