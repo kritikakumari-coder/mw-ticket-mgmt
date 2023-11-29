@@ -320,6 +320,7 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		ticket.setL1Status(ApplicationConstants.APPROVED_STATUS);
 		ticket.setL2Status(ApplicationConstants.PENDING_STATUS);
 		ticket.setImageIds(reversalDto.getImageIds());
+		ticket.setOrderId(reversalDto.getTransactionId());
 
 		revTxnHistory.setVendorSettlementStatus(SettlementStatus.PENDING);
 		revTxnHistory.setTransactionStatus(TransactionStatus.PENDING);
