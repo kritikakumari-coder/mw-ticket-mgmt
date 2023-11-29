@@ -57,4 +57,5 @@ public class ApplicationConstants {
 	public static final String TRANSACTIONS = "TRANSACTIONS";
 	public static final String WEB = "WEB";
 
+	public static final String DEVICE_LOCATION = "deviceLocation";
 }
