@@ -19,7 +19,7 @@ public class ResponseDTO {
 	private String message;
 	private Object pageData;
 
-	protected ResponseDTO() {
+	public ResponseDTO() {
 	}
 
 }
