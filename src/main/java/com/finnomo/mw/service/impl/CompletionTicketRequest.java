@@ -88,8 +88,11 @@ public class CompletionTicketRequest implements TicketRequest {
 			responseCode = ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY;
 			if (isDeregistered(request, transactionHistory)) {
 				responseDTO = paymentService.chargeBackInUnSettle(request, transactionHistory, null, null);
-			} else
-				responseDTO = paymentService.chargeBack(request, transactionHistory, null, null);
+			} 
+			else if (TransactionType.PEERTOPEER_TRANSFER.equals(transactionHistory.getTransactionType())
+					|| TransactionType.PEER_TO_MERCHANT.equals(transactionHistory.getTransactionType())) {
+				responseDTO = paymentService.chargeBack(request, transactionHistory, payeeTransactionHistory, null);
+			}
 		} 
 		else if ((ApprovalStatus.REJECTED.name().equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())
 				&& ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus()))
