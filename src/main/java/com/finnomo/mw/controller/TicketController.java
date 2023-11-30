@@ -41,7 +41,7 @@ import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.dto.ViewTicketCategoryDto;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.Channel;
-import com.finnomo.mw.factory.TicketRequestFactory;
+import com.finnomo.mw.service.SearchTicketService;
 import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.ValidatorUtility;
 import com.finnomo.mw.utility.WebClientUtility;
@@ -55,6 +55,9 @@ import lombok.extern.slf4j.Slf4j;
 public class TicketController {
 
 	@Autowired
+	private SearchTicketService searchTicketService;
+	
+	@Autowired
 	private WebClientUtility webClientUtility;
 	
 	@Autowired
@@ -62,16 +65,13 @@ public class TicketController {
 	
 	@Autowired
 	private AgentLevelDataRepository agentLevelDataRepository;
-	
-	@Autowired
-	private TicketRequestFactory ticketRequestFactory;
 
 	@PostMapping(value = SEARCH_TICKET)
 	@Operation(summary = "This API is used to search Tickets from the system with a Search Ticket Filter")
 	public ResponseEntity<Object> searchUserTicket(@RequestBody SearchTicketDto searchTicketDto,
 			@RequestParam Map<String, String> urlParams) {
 		String url = SEARCH_TICKET;
-		return webClientUtility.searchTicket(url, searchTicketDto.buildSearchUserTicketDTO(), urlParams);
+		return searchTicketService.searchTicket(url, searchTicketDto.buildSearchUserTicketDTO(), urlParams);
 	}
 
 	@GetMapping(value = VIEW)
