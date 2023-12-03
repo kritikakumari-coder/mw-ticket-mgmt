@@ -17,6 +17,7 @@ import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.ReleaseRequestDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.utility.Utility;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -34,9 +35,8 @@ public class ReleaseTicketRequest implements TicketRequest {
 		headers.setContentType(MediaType.APPLICATION_JSON);
 		headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
 		headers.add("Channel", "WEB");
-		ReleaseRequestDTO requestDto = ReleaseRequestDTO.builder()
-				.externalReferenceId(agentActionDto.getExternalReferenceId()).orgId(agentActionDto.getOrgId())
-				.status(agentActionDto.getApproveStatus()).build();
+		ReleaseRequestDTO requestDto = Utility.getObjectFromTicketData(agentActionDto.getTicket().getTicketData(),ReleaseRequestDTO.class);
+		requestDto.setStatus(agentActionDto.getApproveStatus());
 		HttpEntity<Object> entity = new HttpEntity<>(requestDto, headers);
 		ResponseEntity<ResponseDTO> releaseTicketResponse;
 		String url = paymentUrl + APIConstants.API_VERSIONING + APIConstants.API_WEB_VERSIONING
