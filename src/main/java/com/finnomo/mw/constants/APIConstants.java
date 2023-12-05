@@ -31,5 +31,8 @@ public class APIConstants {
 	
 	public static final String ATM_DISPUTE = "/atm-dispute";
 	public static final String M2M = "/m2m";
+	public static final String FETCH = "/fetch";
+	public static final String STORE = "/store";
+	public static final String ORGANIZATION = "/organization";
 
 }
