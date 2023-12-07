@@ -91,7 +91,7 @@ public class RemoveConsentServiceImpl implements TicketRequest {
 
 	@Override
 	public String getAgentModule() {
-		return "remove_consent";
+		return "view_and_approve_customer_kyc_requests_tickets";
 	}
 
 	private void sendCommunicationForConsentRemoval(Long requestId, CustomerProfile profile, Long orgId) {
