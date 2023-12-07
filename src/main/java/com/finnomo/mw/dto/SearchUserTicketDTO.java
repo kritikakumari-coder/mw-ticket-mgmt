@@ -68,4 +68,8 @@ public class SearchUserTicketDTO {
 	private List<String> accessRightNames;
 	@Schema(description = "This is mobile number to search ticket")
 	private String mobile;
+	@Schema(description = "This is ticket type to search ticket")
+	private String ticketType;
+	@Schema(description = "This is agent type (L1/L2) to search ticket")
+	private Long assignedTo;
 }
