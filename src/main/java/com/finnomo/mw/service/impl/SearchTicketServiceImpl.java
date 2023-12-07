@@ -6,12 +6,24 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang3.ObjectUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
 
+import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
+import com.finnomo.mw.core.model.AgentLevelData;
+import com.finnomo.mw.core.model.CustomerProfile;
+import com.finnomo.mw.core.model.CustomerProfile.UserType;
+import com.finnomo.mw.core.repo.AgentLevelDataRepository;
+import com.finnomo.mw.core.repo.CustomerProfileRepository;
+import com.finnomo.mw.dto.FetchDto;
+import com.finnomo.mw.dto.OrganizationFetchMasterDataObject;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
@@ -36,22 +48,36 @@ public class SearchTicketServiceImpl implements SearchTicketService{
 	@Autowired
 	private AdditionalTicketInfo additionalTicketInfo;
 	
+	@Autowired
+	private CustomerProfileRepository customerProfileRepo;
+	
 	
 	@Override
 	public ResponseEntity<Object> searchTicket(String url, SearchUserTicketDTO data, Map<String, String> urlParams) {
 		ResponseDTO responseDTO = null;
 		try {
-			
+			if(null != data.getAssignedTo()) {
+				log.info("Searching ticket for agent id : {}", data.getAssignedTo());
+				data.setTechUserId(data.getAssignedTo());
+			}
 			responseDTO = webClientUtility.searchTicket(url, data, urlParams);
 
 			List<UserTicketEntity> userTicket = webClientUtility.getInstances(responseDTO, UserTicketEntity.class);
-			
+			additionalTicketInfo.updateAgentTypeBasedTicket(userTicket, data);
 			List<UserTicketEntity> userTicketData = new ArrayList<>();
 			if (!ObjectUtils.isEmpty(userTicket)) {
 				userTicketData = webClientUtility.getInstances(responseDTO, UserTicketEntity.class);
 				for (UserTicketEntity ticket : userTicketData) {
 					if (isAdditionalFieldRequired(ticket)) {
 						additionalTicketInfo.getQcbRequestResponseDetails(ticket);
+					}
+					if(isTransactionalTicket(ticket)) {
+						additionalTicketInfo.getTransactionDetails(ticket);
+						additionalTicketInfo.getCustomerWalletDetails(ticket);
+					}
+					CustomerProfile customerProfile = customerProfileRepo.findByCustomerId(Long.valueOf(ticket.getCustomerId()));
+					if(!UserType.CUSTOMER.equals(customerProfile.getUserType())) {
+						additionalTicketInfo.fetchStoreData(customerProfile, ticket);
 					}
 				}
 			}
@@ -71,6 +97,11 @@ public class SearchTicketServiceImpl implements SearchTicketService{
 		return ticket.getTicketCategory().equals(BORequestType.DEREGISTRATION.name())
 		|| ticket.getTicketCategory().equals(BORequestType.ORG_UPDATE_MOBILE_NUMBER.name())
 		|| ticket.getTicketCategory().equals(BORequestType.RESUBMIT_KYC.name());
+	}
+	
+	private boolean isTransactionalTicket(UserTicketEntity ticket) {
+		return (ticket.getRequestSubject().equalsIgnoreCase("TRANSACTIONS")
+				|| ticket.getTicketCategory().equals("AML REJECT TRANSACTION"));
 	}
 
 }
