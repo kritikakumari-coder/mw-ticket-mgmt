@@ -3,6 +3,7 @@ package com.finnomo.mw.factory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.service.impl.AmlUpdateTicketRequest;
 import com.finnomo.mw.service.impl.AtmCommissionPostingTicketRequest;
@@ -105,11 +106,11 @@ public class TicketRequestFactory {
 	private MerchantCRExpiryUpdateTicketRequest merCrExpiryUpdateTicketRequest;
 	@Autowired
 	private P2PInwardTransferReversalService p2pInwardTransferReversal;
-	
+
 	@Autowired
 	private PeriodicRejectTransferServiceImpl periodicRejectTransferServiceImpl;
 
-	public TicketRequest getInstance(com.finnomo.mw.enums.BORequestType requestType) {
+	public TicketRequest getInstance(BORequestType requestType) {
 		TicketRequest ticketRequest = null;
 		switch (requestType) {
 		case UPDATE_KYC:

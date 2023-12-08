@@ -70,7 +70,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 
 	@Autowired
 	private AgentDetailRepository agentDetailRepository;
-	
+
 	@Autowired
 	AmlUpdateTicketRequest amlUpdateTicketRequest;
 
@@ -91,7 +91,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 				log.info("ticket: {} is already completed", agentActionDto.getTicketId());
 				throw new ValidationException(ResponseCodeConstants.TICKET_ALREADY_CLOSED);
 			}
-			
+
 			log.info("ticket is valid");
 			agentActionDto.setTicket(ticket);
 
@@ -103,7 +103,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 				log.info("invalid Ticket Category: {}", ticket.getTicketCategory());
 				throw new ValidationException(ResponseCodeConstants.INVALID_TICKET_CATEGORY);
 			}
-
+			log.info(" Ticket category for :  {} ", requestType);
 			List<BORequestType> qcbTicketList = Arrays.asList(BORequestType.QCB_DELINK_ACCOUNT,
 					BORequestType.CUSTOMER_DEREGISTRATION, BORequestType.QCB_CLAIM_ACCOUNT,
 					BORequestType.TECHNICAL_REGISTRATION, BORequestType.CUSTOMER_UPDATION, BORequestType.STORE_CREATION,
@@ -115,21 +115,18 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			}
 
 			TicketRequest ticketRequest = ticketRequestFactory.getInstance(requestType);
-	
-			String module =  BORequestType.PERIODIC_REJECTED_TRANSFER.name().equalsIgnoreCase(ticket.getTicketCategory().toUpperCase()) ? ticket.getModuleName():
-				ticketRequest.getAgentModule();
-			ValidatorUtility.isNotNull(ticketRequest, ResponseCodeConstants.INVALID_TICKET_CATEGORY);
+			log.info(" Ticket Request for :  {} ", ticketRequest);
+			String module = BORequestType.PERIODIC_REJECTED_TRANSFER.name().equalsIgnoreCase(
+					ticket.getTicketCategory().toUpperCase()) ? ticket.getModuleName() : ticketRequest.getAgentModule();
+			log.info("Module name :  {} ", module);
 
+			ValidatorUtility.isNotNull(ticketRequest, ResponseCodeConstants.INVALID_TICKET_CATEGORY);
 			String agentId = Utility.getAgentId(request);
 			ValidatorUtility.isNotNull(agentId, ResponseCodeConstants.INVALID_AGENT_ID);
 
 			AgentDetail agentDetail = agentDetailRepository.findByAgentId(Long.valueOf(agentId));
 			ValidatorUtility.isNotNull(agentDetail, ResponseCodeConstants.INVALID_AGENT_DETAILS);
 			log.info("agentDetails found for agentId: {}", agentId);
-			
-			if(BORequestType.PERIODIC_REJECTED_TRANSFER.name().equalsIgnoreCase(ticket.getTicketCategory().toUpperCase())) {
-				
-			}
 			AgentAccessRights agentAccessRights = agentAccessRightsRepository
 					.findFirstByModuleIgnoreCaseAndUserId(module, agentId);
 			ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstants.INVALID_AGENT_ACCESS_RIGHTS,
@@ -177,9 +174,9 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			coreTicketService.updateTicket(updateTicketRequest);
 
 			return responseDTO;
-		}
-		catch (Exception e) {
-			log.info("Exception caused while updating ticket for ticketId : {}, ERROR: {}", agentActionDto.getTicketId(), e.getMessage());
+		} catch (Exception e) {
+			log.info("Exception caused while updating ticket for ticketId : {}, ERROR: {}",
+					agentActionDto.getTicketId(), e.getMessage());
 			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
 		}
 	}
