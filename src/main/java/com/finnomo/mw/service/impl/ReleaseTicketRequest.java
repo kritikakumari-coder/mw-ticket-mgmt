@@ -50,7 +50,7 @@ public class ReleaseTicketRequest implements TicketRequest {
 	@Override
 	public String getAgentModule() {
 		// TODO Auto-generated method stub
-		return "release_amount";
+		return "view_and_approve_transactions";
 	}
 
 }
