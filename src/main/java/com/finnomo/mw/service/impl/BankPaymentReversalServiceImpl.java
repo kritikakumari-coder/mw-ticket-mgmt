@@ -35,7 +35,7 @@ public class BankPaymentReversalServiceImpl {
 	@Autowired
 	private WebClientUtility webClientUtility;
 
-	private static final String BANK_REVERSAL_ENDPOINT = "/v1/reversal";
+	private static final String BANK_REVERSAL_ENDPOINT = "/reversal";
 
 	@HystrixCommand(fallbackMethod = "grpcFallback")
 	public ResponseDTO reversalTxn(HttpServletRequest request, ReversalDto reversalDto) {
