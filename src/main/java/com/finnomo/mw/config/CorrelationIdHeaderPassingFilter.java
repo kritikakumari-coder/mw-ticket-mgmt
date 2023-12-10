@@ -1,6 +1,6 @@
 package com.finnomo.mw.config;
 
-import java.time.LocalDateTime;
+import java.util.UUID;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -30,9 +30,10 @@ public class CorrelationIdHeaderPassingFilter implements ExchangeFilterFunction 
 			HttpServletRequest servletRequest = getRequest();
 			String token;
 			if (servletRequest == null)
-				token = "CRON" + LocalDateTime.now().toString();
+				token = UUID.randomUUID().toString();
 			else
 				token = servletRequest.getHeader(CORRELATION_ID);
+			token = UUID.randomUUID().toString();
 			headers.set(CORRELATION_ID, token);
 		}).build());
 	}
