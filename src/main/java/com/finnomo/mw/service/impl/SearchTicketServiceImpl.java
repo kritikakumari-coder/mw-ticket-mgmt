@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import javax.servlet.http.HttpServletRequest;
+
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import com.finnomo.mw.constants.APIConstants;
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.AgentLevelData;
 import com.finnomo.mw.core.model.CustomerProfile;
@@ -31,6 +34,7 @@ import com.finnomo.mw.dto.UserTicketEntity;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.service.AdditionalTicketInfo;
 import com.finnomo.mw.service.SearchTicketService;
+import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.WebClientUtility;
 
 import lombok.extern.slf4j.Slf4j;
@@ -53,16 +57,18 @@ public class SearchTicketServiceImpl implements SearchTicketService{
 	
 	
 	@Override
-	public ResponseEntity<Object> searchTicket(String url, SearchUserTicketDTO data, Map<String, String> urlParams) {
+	public ResponseEntity<Object> searchTicket(HttpServletRequest request, String url, SearchUserTicketDTO data, Map<String, String> urlParams) {
 		ResponseDTO responseDTO = null;
 		try {
-			if(null != data.getAssignedTo()) {
+			if(null != data.getAssignedTo() && data.getAssignedTo().equalsIgnoreCase(ApplicationConstants.ALL)) {
 				log.info("Searching ticket for agent id : {}", data.getAssignedTo());
-				data.setTechUserId(data.getAssignedTo());
+				data.setTechUserId(Long.valueOf(Utility.getAgentId(request)));
 			}
+			
 			responseDTO = webClientUtility.searchTicket(url, data, urlParams);
 
 			List<UserTicketEntity> userTicket = webClientUtility.getInstances(responseDTO, UserTicketEntity.class);
+			
 			additionalTicketInfo.updateAgentTypeBasedTicket(userTicket, data);
 			List<UserTicketEntity> userTicketData = new ArrayList<>();
 			if (!ObjectUtils.isEmpty(userTicket)) {

@@ -68,10 +68,10 @@ public class TicketController {
 
 	@PostMapping(value = SEARCH_TICKET)
 	@Operation(summary = "This API is used to search Tickets from the system with a Search Ticket Filter")
-	public ResponseEntity<Object> searchUserTicket(@RequestBody SearchTicketDto searchTicketDto,
+	public ResponseEntity<Object> searchUserTicket(HttpServletRequest request, @RequestBody SearchTicketDto searchTicketDto,
 			@RequestParam Map<String, String> urlParams) {
 		String url = SEARCH_TICKET;
-		return searchTicketService.searchTicket(url, searchTicketDto.buildSearchUserTicketDTO(), urlParams);
+		return searchTicketService.searchTicket(request, url, searchTicketDto.buildSearchUserTicketDTO(), urlParams);
 	}
 
 	@GetMapping(value = VIEW)
