@@ -23,28 +23,24 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 public class PeriodicRejectTransferServiceImpl implements TicketRequest {
 
-	@Value("${mw.bank.payment.url:mw-bank-public}")
+	@Value("${mw.bank.payment.url}")
 	private String url;
 
 	@Autowired
 	private WebClient webClient;
-
-	private  String PERIODIC_REJECTED_TXN_COMPLETE = url + "/periodic-rejected-txn/complete";
 
 	public static final String CHANNEL = "channel";
 	public static final String LANGUAGE_NAME = "appLanguage";
 	public static final String CUSTOMER_ID = "customerId";
 
 	@Override
-	@SuppressWarnings("rawtypes")
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
-		// TODO Auto-generated method stub
 		Ticket ticket = agentActionDto.getTicket();
 		PeriodicRejectionAmountTransferApprovalStatusDTO reqBody = periodicRejectedTransferDTO(ticket, agentActionDto);
 		try {
-
-			log.info(" URL :{}  ", PERIODIC_REJECTED_TXN_COMPLETE);
-			ResponseDTO responseDTO = executeUpdateTicket(request, PERIODIC_REJECTED_TXN_COMPLETE, reqBody);
+			String periodicRejectedTxnComplete = url + "/periodic-rejected-txn/complete";
+			log.info(" URL :{}  ", periodicRejectedTxnComplete);
+			ResponseDTO responseDTO = executeUpdateTicket(request, periodicRejectedTxnComplete, reqBody);
 			log.info(" responseDTO from mw payment :{}  ", responseDTO.toString());
 			if (responseDTO.getStatusCode() < ResponseCodeConstants.SUCCESS_CODE)
 				return responseDTO;
@@ -67,7 +63,6 @@ public class PeriodicRejectTransferServiceImpl implements TicketRequest {
 				.techUserId(ticket.getTechUserId()).referenceId(agentDetail.getAgentLevel().name()).build();
 	}
 
-	@SuppressWarnings("rawtypes")
 	public ResponseDTO executeUpdateTicket(HttpServletRequest request, String url,
 			PeriodicRejectionAmountTransferApprovalStatusDTO preAmountTransferApprovalStatusDTO) {
 		ResponseDTO responseEntity;
