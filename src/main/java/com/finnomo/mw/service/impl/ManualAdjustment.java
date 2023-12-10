@@ -25,8 +25,8 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 public class ManualAdjustment implements TicketRequest {
 
-	@Value("${wps.url}")
-	String wpsUrl;
+//	@Value("${wps.url}")
+//	String wpsUrl;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -40,7 +40,7 @@ public class ManualAdjustment implements TicketRequest {
 		requestDto.setTicketStatus(agentActionDto.getApproveStatus());
 		HttpEntity<Object> entity = new HttpEntity<>(requestDto, headers);
 		ResponseEntity<ResponseDTO> releaseTicketResponse;
-		String url = wpsUrl + APIConstants.API_VERSIONING + APIConstants.API_WEB_VERSIONING
+		String url =  APIConstants.API_VERSIONING + APIConstants.API_WEB_VERSIONING
 				+ APIConstants.MANUAL_ADJUSTMENT + APIConstants.COMPLETE;
 		releaseTicketResponse = restTemplate.postForEntity(url, entity, ResponseDTO.class);
 		log.info("response from registration : {}", releaseTicketResponse.getBody());

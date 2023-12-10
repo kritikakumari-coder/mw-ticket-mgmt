@@ -231,7 +231,7 @@ public class TicketRequestFactory {
 		case MANUAL_ADJUSTMENT:
 			ticketRequest = manualAdjustment;
 			break;
-		case WPS_RELEASE_TICKET:
+		case WPS_AMOUNT_RELEASE:
 			ticketRequest = releaseTicketRequest;
 			break;
 		default:
