@@ -87,12 +87,13 @@ public class SearchTicketServiceImpl implements SearchTicketService{
 						additionalTicketInfo.getCustomerWalletDetails(ticket);
 					}
 					CustomerProfile customerProfile = customerProfileRepo.findByCustomerId(Long.valueOf(ticket.getCustomerId()));
-					if(!UserType.CUSTOMER.equals(customerProfile.getUserType())) {
+					if(!ObjectUtils.isEmpty(customerProfile) && !UserType.CUSTOMER.equals(customerProfile.getUserType())) {
 						log.info("Fetching store related data");
 						additionalTicketInfo.fetchStoreData(customerProfile, ticket);
 					}
 				}
 			}
+			log.info("Setting data to send response");
 			if (!ObjectUtils.isEmpty(responseDTO)) {
 				responseDTO.setData(userTicketData);
 				return new ResponseEntity<>(responseDTO, HttpStatus.OK);
