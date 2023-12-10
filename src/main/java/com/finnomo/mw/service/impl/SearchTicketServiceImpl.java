@@ -64,25 +64,31 @@ public class SearchTicketServiceImpl implements SearchTicketService{
 				log.info("Searching ticket for agent id : {}", data.getAssignedTo());
 				data.setTechUserId(Long.valueOf(Utility.getAgentId(request)));
 			}
-			
+		
 			responseDTO = webClientUtility.searchTicket(url, data, urlParams);
-
+			log.info("Response from core ticket is : {}", responseDTO.getStatusCode());
 			List<UserTicketEntity> userTicket = webClientUtility.getInstances(responseDTO, UserTicketEntity.class);
-			
-			additionalTicketInfo.updateAgentTypeBasedTicket(userTicket, data);
+			log.info("Number of tickets fetched : {}", userTicket.size());
+			if (null != data.getTicketType() && ObjectUtils.isEmpty(data.getTicketType())) {
+				additionalTicketInfo.updateAgentTypeBasedTicket(userTicket, data);
+			}
 			List<UserTicketEntity> userTicketData = new ArrayList<>();
 			if (!ObjectUtils.isEmpty(userTicket)) {
 				userTicketData = webClientUtility.getInstances(responseDTO, UserTicketEntity.class);
 				for (UserTicketEntity ticket : userTicketData) {
 					if (isAdditionalFieldRequired(ticket)) {
+						log.info("Fetching qcb related data");
 						additionalTicketInfo.getQcbRequestResponseDetails(ticket);
 					}
 					if(isTransactionalTicket(ticket)) {
+						log.info("Fetching transaction related data");
 						additionalTicketInfo.getTransactionDetails(ticket);
+						log.info("Fetching wallet related data");
 						additionalTicketInfo.getCustomerWalletDetails(ticket);
 					}
 					CustomerProfile customerProfile = customerProfileRepo.findByCustomerId(Long.valueOf(ticket.getCustomerId()));
 					if(!UserType.CUSTOMER.equals(customerProfile.getUserType())) {
+						log.info("Fetching store related data");
 						additionalTicketInfo.fetchStoreData(customerProfile, ticket);
 					}
 				}
@@ -93,7 +99,7 @@ public class SearchTicketServiceImpl implements SearchTicketService{
 			}
 			return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 		} catch (Exception e) {
-			log.error("Error occured while searching ticket : {}", e.getMessage());
+			log.error("Error occured while searching ticket : {}", ExceptionUtils.getStackTrace(e));
 			return new ResponseEntity<>(responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE), HttpStatus.OK);
 		}
 
