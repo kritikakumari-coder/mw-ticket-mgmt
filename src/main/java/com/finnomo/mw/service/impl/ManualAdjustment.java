@@ -15,7 +15,6 @@ import org.springframework.web.client.RestTemplate;
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.CompleteManualAdjReqDTO;
-import com.finnomo.mw.dto.ReleaseRequestDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.Utility;

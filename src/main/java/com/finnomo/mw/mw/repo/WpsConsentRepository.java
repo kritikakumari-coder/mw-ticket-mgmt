@@ -4,14 +4,16 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.core.model.WpsConsent;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.utility.SearchCriteria;
-import com.finnomo.mw.utility.WebClientUtility;
 import com.finnomo.mw.utility.SearchCriteria.SearchOperation;
+import com.finnomo.mw.utility.WebClientUtility;
 
+@Service
 public class WpsConsentRepository {
 
 	private static final String URL = CoreConstants.WPS_CONSENT;
