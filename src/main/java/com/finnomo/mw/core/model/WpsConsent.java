@@ -1,21 +1,25 @@
 	package com.finnomo.mw.core.model;
 
+import java.sql.Timestamp;
+
 import com.finnomo.mw.core.enums.WpsConsentStatus;
 import com.finnomo.mw.core.model.RolesAccessMapping.TicketStatus;
-import com.google.protobuf.Timestamp;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-@Getter
-@Setter
+/**
+ * @author shiv1.pandey
+ *
+ */
+@Data
 @Builder
-@NoArgsConstructor
 @AllArgsConstructor
+@NoArgsConstructor
 public class WpsConsent {
+
 	private Long id;
 
 	private Long customerId;
@@ -39,4 +43,6 @@ public class WpsConsent {
 	private String deviceId;
 	
 	private String idNumber;
+	
 }
+
