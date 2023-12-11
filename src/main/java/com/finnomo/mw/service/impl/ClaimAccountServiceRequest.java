@@ -18,6 +18,7 @@ import com.finnomo.mw.grpc.config.ClaimAccountServiceGrpc.ClaimAccountServiceBlo
 import com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse;
 import com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountRequest;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.utility.CorrelationClientInterceptor;
 import com.finnomo.mw.utility.One97PayWalletWebEncription;
 import com.finnomo.mw.utility.Utility;
 
@@ -36,6 +37,10 @@ public class ClaimAccountServiceRequest implements TicketRequest {
 
 	@Value("${profile.grpc.port}")
 	String grpcPort;
+	
+	@Autowired
+	private Utility utility;
+	
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -56,9 +61,9 @@ public class ClaimAccountServiceRequest implements TicketRequest {
 				log.error("No existing L1 agent request found for ticketId : {}", agentActionDto.getTicketId());
 				return responseDTOBuilder.build(ResponseCodeConstants.NO_DATA_FOUND_CODE);
 			}
-
+			String correlationId = utility.getCorrelationIdForNextCall();
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(registrationUrl, Integer.valueOf(grpcPort))
-					.usePlaintext().build();
+					.usePlaintext().intercept(new CorrelationClientInterceptor(correlationId)).build();
 
 			ClaimAccountServiceBlockingStub stub = ClaimAccountServiceGrpc.newBlockingStub(channel);
 
