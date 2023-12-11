@@ -3,6 +3,7 @@ package com.finnomo.mw.factory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.service.impl.AmlUpdateTicketRequest;
 import com.finnomo.mw.service.impl.AtmCommissionPostingTicketRequest;
@@ -22,6 +23,7 @@ import com.finnomo.mw.service.impl.MerchantUpgradeTicketRequest;
 import com.finnomo.mw.service.impl.OrgKycTicketRequest;
 import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.P2PInwardTransferReversalService;
+import com.finnomo.mw.service.impl.PeriodicRejectTransferServiceImpl;
 import com.finnomo.mw.service.impl.QcbTechTicketRequest;
 import com.finnomo.mw.service.impl.RefundTicketRequest;
 import com.finnomo.mw.service.impl.RegistrationTicketRequest;
@@ -114,7 +116,10 @@ public class TicketRequestFactory {
 	@Autowired
 	private ReleaseTicketRequest releaseTicketRequest;
 
-	public TicketRequest getInstance(com.finnomo.mw.enums.BORequestType requestType) {
+	@Autowired
+	private PeriodicRejectTransferServiceImpl periodicRejectTransferServiceImpl;
+
+	public TicketRequest getInstance(BORequestType requestType) {
 		TicketRequest ticketRequest = null;
 		switch (requestType) {
 		case UPDATE_KYC:
@@ -224,6 +229,9 @@ public class TicketRequestFactory {
 			break;
 		case P2P_INWARD_REVERSAL:
 			ticketRequest = p2pInwardTransferReversal;
+			break;
+		case PERIODIC_REJECTED_TRANSFER:
+			ticketRequest = periodicRejectTransferServiceImpl;
 			break;
 		case WPS_CONSENT_REMOVAL:
 			ticketRequest = removeConsentServiceImpl;

@@ -55,5 +55,9 @@ public class ApplicationConstants {
 	public static final String LM = "LM";
 	public static final String CB = "CB";
 	public static final String TRANSACTIONS = "TRANSACTIONS";
+	public static final String WEB = "WEB";
 
+	public static final String DEVICE_LOCATION = "deviceLocation";
+	public static final String IMT_TXN_PENDING_TICKET_COMPLETION = "/ticket/pending/imt-completion";
+	public static final String ALL = "all"; 
 }

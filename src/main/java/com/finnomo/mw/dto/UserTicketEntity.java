@@ -4,6 +4,8 @@ import java.util.Date;
 import java.util.List;
 
 import com.finnomo.mw.core.model.CustomerProfile;
+import com.finnomo.mw.core.model.CustomerWallet;
+import com.finnomo.mw.core.model.TransactionHistory;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -168,5 +170,11 @@ public class UserTicketEntity {
 	private CustomerProfile customerProfile;
 
 	private RegulatoryResponseDTO qcbData;
+	
+	List<Store> storeList;
+	
+	private TransactionHistory txnHistory;
+	
+	private CustomerWallet customerWallet;
 
 }

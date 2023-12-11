@@ -70,111 +70,115 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 
 	@Autowired
 	private AgentDetailRepository agentDetailRepository;
-	
+
 	@Autowired
 	AmlUpdateTicketRequest amlUpdateTicketRequest;
 
 	@Override
 	public ResponseDTO updateTicket(HttpServletRequest request, AgentActionDto agentActionDto) {
 		log.info("ticket id: {}", agentActionDto.getTicketId());
-		Channel channel = Utility.getChannel(request);
-		if (!Channel.WEB.equals(channel)) {
-			log.info("Invalid Request Code");
-			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
-		}
-
-		Ticket ticket = coreTicketService.getTicket(agentActionDto.getTicketId());
-		ValidatorUtility.isNotNull(ticket, ResponseCodeConstants.TICKET_NOT_FOUND);
-
-		if (!ApplicationConstants.PENDING_STATUS.equalsIgnoreCase(ticket.getTicketStatus())) {
-			log.info("ticket: {} is already completed", agentActionDto.getTicketId());
-			throw new ValidationException(ResponseCodeConstants.TICKET_ALREADY_CLOSED);
-		}
-
-		log.info("ticket is valid");
-		agentActionDto.setTicket(ticket);
-
-		log.info("ticketId: {}, Ticket Category: {} ", agentActionDto.getTicketId(), ticket.getTicketCategory());
-		BORequestType requestType = null;
 		try {
-			requestType = EnumUtils.getEnum(BORequestType.class, ticket.getTicketCategory().toUpperCase());
-		} catch (Exception e) {
-			log.info("invalid Ticket Category: {}", ticket.getTicketCategory());
-			throw new ValidationException(ResponseCodeConstants.INVALID_TICKET_CATEGORY);
-		}
+			Channel channel = Utility.getChannel(request);
+			if (!Channel.WEB.equals(channel)) {
+				log.info("Invalid Request Code");
+				throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
+			}
 
-		List<BORequestType> qcbTicketList = Arrays.asList(BORequestType.QCB_DELINK_ACCOUNT,
-				BORequestType.CUSTOMER_DEREGISTRATION,
-				BORequestType.QCB_CLAIM_ACCOUNT,
-				BORequestType.TECHNICAL_REGISTRATION,
-				BORequestType.CUSTOMER_UPDATION,
-				BORequestType.STORE_CREATION,
-				BORequestType.STORE_DELETION,
-				BORequestType.STORE_UPDATION
-				);
-		
+			Ticket ticket = coreTicketService.getTicket(agentActionDto.getTicketId());
+			ValidatorUtility.isNotNull(ticket, ResponseCodeConstants.TICKET_NOT_FOUND);
 
-		if (qcbTicketList.contains(EnumUtils.getEnum(BORequestType.class, ticket.getTicketCategory().toUpperCase()))) {
-			requestType = BORequestType.QCB_TECH_TICKET;
-		}
+			if (!ApplicationConstants.PENDING_STATUS.equalsIgnoreCase(ticket.getTicketStatus())) {
+				log.info("ticket: {} is already completed", agentActionDto.getTicketId());
+				throw new ValidationException(ResponseCodeConstants.TICKET_ALREADY_CLOSED);
+			}
 
-		TicketRequest ticketRequest = ticketRequestFactory.getInstance(requestType);
-		ValidatorUtility.isNotNull(ticketRequest, ResponseCodeConstants.INVALID_TICKET_CATEGORY);
+			log.info("ticket is valid");
+			agentActionDto.setTicket(ticket);
 
-		String agentId = Utility.getAgentId(request);
-		ValidatorUtility.isNotNull(agentId, ResponseCodeConstants.INVALID_AGENT_ID);
+			log.info("ticketId: {}, Ticket Category: {} ", agentActionDto.getTicketId(), ticket.getTicketCategory());
+			BORequestType requestType = null;
+			try {
+				requestType = EnumUtils.getEnum(BORequestType.class, ticket.getTicketCategory().toUpperCase());
+			} catch (Exception e) {
+				log.info("invalid Ticket Category: {}", ticket.getTicketCategory());
+				throw new ValidationException(ResponseCodeConstants.INVALID_TICKET_CATEGORY);
+			}
+			log.info(" Ticket category for :  {} ", requestType);
+			List<BORequestType> qcbTicketList = Arrays.asList(BORequestType.QCB_DELINK_ACCOUNT,
+					BORequestType.CUSTOMER_DEREGISTRATION, BORequestType.QCB_CLAIM_ACCOUNT,
+					BORequestType.TECHNICAL_REGISTRATION, BORequestType.CUSTOMER_UPDATION, BORequestType.STORE_CREATION,
+					BORequestType.STORE_DELETION, BORequestType.STORE_UPDATION);
 
-		AgentDetail agentDetail = agentDetailRepository.findByAgentId(Long.valueOf(agentId));
-		ValidatorUtility.isNotNull(agentDetail, ResponseCodeConstants.INVALID_AGENT_DETAILS);
-		log.info("agentDetails found for agentId: {}", agentId);
+			if (qcbTicketList
+					.contains(EnumUtils.getEnum(BORequestType.class, ticket.getTicketCategory().toUpperCase()))) {
+				requestType = BORequestType.QCB_TECH_TICKET;
+			}
 
-		AgentAccessRights agentAccessRights = agentAccessRightsRepository
-				.findFirstByModuleIgnoreCaseAndUserId(ticketRequest.getAgentModule(), agentId);
-		ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstants.INVALID_AGENT_ACCESS_RIGHTS,
-				new Object[] { agentId, ticketRequest.getAgentModule() });
-		log.info("agentAccessRights found for agentId: {}", agentId);
+			TicketRequest ticketRequest = ticketRequestFactory.getInstance(requestType);
+			log.info(" Ticket Request for :  {} ", ticketRequest);
+			String module = BORequestType.PERIODIC_REJECTED_TRANSFER.name().equalsIgnoreCase(
+					ticket.getTicketCategory().toUpperCase()) ? ticket.getModuleName() : ticketRequest.getAgentModule();
+			log.info("Module name :  {} ", module);
 
-		agentActionDto.setAgentId(agentId);
-		agentActionDto.setAgentDetail(agentDetail);
+			ValidatorUtility.isNotNull(ticketRequest, ResponseCodeConstants.INVALID_TICKET_CATEGORY);
+			String agentId = Utility.getAgentId(request);
+			ValidatorUtility.isNotNull(agentId, ResponseCodeConstants.INVALID_AGENT_ID);
+
+			AgentDetail agentDetail = agentDetailRepository.findByAgentId(Long.valueOf(agentId));
+			ValidatorUtility.isNotNull(agentDetail, ResponseCodeConstants.INVALID_AGENT_DETAILS);
+			log.info("agentDetails found for agentId: {}", agentId);
+			AgentAccessRights agentAccessRights = agentAccessRightsRepository
+					.findFirstByModuleIgnoreCaseAndUserId(module, agentId);
+			ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstants.INVALID_AGENT_ACCESS_RIGHTS,
+					new Object[] { agentId, module });
+			log.info("agentAccessRights found for agentId: {}", agentId);
+
+			agentActionDto.setAgentId(agentId);
+			agentActionDto.setAgentDetail(agentDetail);
 
 //		Agent Check L1 or L2
-		AgentType agentType = agentTypeFactory.getInstance(agentAccessRights.getMakerChecker());
-		ValidatorUtility.isNotNull(agentType, ResponseCodeConstants.INVALID_AGENT_ID);
+			AgentType agentType = agentTypeFactory.getInstance(agentAccessRights.getMakerChecker());
+			ValidatorUtility.isNotNull(agentType, ResponseCodeConstants.INVALID_AGENT_ID);
 
-		AgentLevelData agentLevelData = agentType.getAgentLevelData(request, agentActionDto);
-		agentLevelData.setModule(requestType);
-		agentLevelData.setRecordId(String.valueOf(agentActionDto.getTicketId()));
-		agentLevelData.setCustomerId(ticketRequest.getCustomerId(agentActionDto));
+			AgentLevelData agentLevelData = agentType.getAgentLevelData(request, agentActionDto);
+			agentLevelData.setModule(requestType);
+			agentLevelData.setRecordId(String.valueOf(agentActionDto.getTicketId()));
+			agentLevelData.setCustomerId(ticketRequest.getCustomerId(agentActionDto));
 
-		agentActionDto.setAgentLevelData(agentLevelData);
+			agentActionDto.setAgentLevelData(agentLevelData);
 
-		Ticket updateTicketRequest = new Ticket(ticket.getTicketId(), ticket.getTechUserId());
-		updateTicketRequest.setImageIds(agentActionDto.getImageIds());
+			Ticket updateTicketRequest = new Ticket(ticket.getTicketId(), ticket.getTechUserId());
+			updateTicketRequest.setImageIds(agentActionDto.getImageIds());
 
-		ResponseDTO responseDTO = null;
-		if (agentType.isRequestCompleted(request, agentActionDto)) {
-			log.info("request is completed, so updating the ticket and kyc, profile instances");
-			responseDTO = ticketRequest.takeAction(request, agentActionDto);
-		} else {
-			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, agentLevelData);
-		}
-		if (responseDTO == null || responseDTO.getStatusCode() < ResponseCodeConstants.SUCCESS_CODE) {
-			log.error("Error while performing action for ticket id : {}", agentActionDto.getTicketId());
-			if (responseDTO != null) {
-				return responseDTO;
+			ResponseDTO responseDTO = null;
+			if (agentType.isRequestCompleted(request, agentActionDto)) {
+				log.info("request is completed, so updating the ticket and kyc, profile instances");
+				responseDTO = ticketRequest.takeAction(request, agentActionDto);
 			} else {
-				return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
+				responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, agentLevelData);
 			}
+			if (responseDTO == null || responseDTO.getStatusCode() < ResponseCodeConstants.SUCCESS_CODE) {
+				log.error("Error while performing action for ticket id : {}", agentActionDto.getTicketId());
+				if (responseDTO != null) {
+					return responseDTO;
+				} else {
+					return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
+				}
+			}
+			agentType.setUpdateTicketFields(request, agentActionDto, updateTicketRequest);
+
+			agentLevelData = agentLevelDataRepository.save(agentLevelData);
+			updateTicketRequest.setAgentLevelDataId(String.valueOf(agentLevelData.getAgentLevelId()));
+
+			log.info("fields updated");
+			coreTicketService.updateTicket(updateTicketRequest);
+
+			return responseDTO;
+		} catch (Exception e) {
+			log.info("Exception caused while updating ticket for ticketId : {}, ERROR: {}",
+					agentActionDto.getTicketId(), e.getMessage());
+			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
 		}
-		agentType.setUpdateTicketFields(request, agentActionDto, updateTicketRequest);
-
-		agentLevelData = agentLevelDataRepository.save(agentLevelData);
-		updateTicketRequest.setAgentLevelDataId(String.valueOf(agentLevelData.getAgentLevelId()));
-
-		log.info("fields updated");
-		coreTicketService.updateTicket(updateTicketRequest);
-
-		return responseDTO;
 	}
 
 	@Override
