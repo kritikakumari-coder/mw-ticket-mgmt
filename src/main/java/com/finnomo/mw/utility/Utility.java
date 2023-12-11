@@ -3,10 +3,13 @@ package com.finnomo.mw.utility;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.util.Optional;
+import java.util.UUID;
 
 import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -157,4 +160,21 @@ public class Utility {
 		}
 	}
 
+
+	public String getCorrelationIdForNextCall() {
+		String token;
+		try {
+			HttpServletRequest servletRequest = ((ServletRequestAttributes) RequestContextHolder
+					.currentRequestAttributes()).getRequest();
+			if (servletRequest == null)
+				token = UUID.randomUUID().toString();
+			else
+				token = servletRequest.getHeader(ApplicationConstants.X_CORRELATION_ID);
+		} catch (Exception e) {
+			log.info("This is not http request");
+			token = UUID.randomUUID().toString();
+		}
+		log.info("correlation id to pass  in next call is : " + token);
+		return token;
+	}
 }

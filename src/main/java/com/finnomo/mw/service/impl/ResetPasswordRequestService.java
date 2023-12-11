@@ -19,6 +19,7 @@ import com.finnomo.mw.grpc.config.ResetPasswordServiceGrpc.ResetPasswordServiceB
 import com.finnomo.mw.grpc.config.ResetPasswordServiceOuterClass.ResetPasswordRequest;
 import com.finnomo.mw.grpc.config.ResetPasswordServiceOuterClass.ResetPasswordResponse;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.utility.CorrelationClientInterceptor;
 import com.finnomo.mw.utility.One97PayWalletWebEncription;
 import com.finnomo.mw.utility.Utility;
 
@@ -38,6 +39,8 @@ public class ResetPasswordRequestService implements TicketRequest{
 
 	@Value("${registration.grpc.port}")
 	String grpcPort;
+	@Autowired
+	private Utility utility;
 	
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -58,8 +61,9 @@ public class ResetPasswordRequestService implements TicketRequest{
 				log.error("No existing L1 agent request found for ticketId : {}", agentActionDto.getTicketId());
 				return responseDTOBuilder.build(ResponseCodeConstants.NO_DATA_FOUND_CODE);
 			}
+			String correlationId = utility.getCorrelationIdForNextCall();
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(registrationUrl, Integer.valueOf(grpcPort))
-					.usePlaintext().build();
+					.usePlaintext().intercept(new CorrelationClientInterceptor(correlationId)).build();
 			ResetPasswordServiceBlockingStub stub = ResetPasswordServiceGrpc.newBlockingStub(channel);
 			ResetPasswordResponse grpcResponse = stub.processUpdateRequest(ResetPasswordRequest.newBuilder()
 					.setRequestId("111").setCustomerMobile(resetPass.getMobile())
