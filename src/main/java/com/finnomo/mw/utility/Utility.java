@@ -8,6 +8,7 @@ import java.util.UUID;
 import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -20,6 +21,7 @@ import com.finnomo.mw.enums.Channel;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
+@Component
 public class Utility {
 
 	private static ObjectMapper objectMapper = new ObjectMapper();
