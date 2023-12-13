@@ -37,7 +37,10 @@ public class RefundTicketRequest implements TicketRequest {
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		Ticket ticket = agentActionDto.getTicket();
+		
+		log.info("insisde RefundTicketRequest ");
 		ReversalDto reversalDto = Utility.getObjectFromTicketData(ticket.getTicketData(), ReversalDto.class);
+		log.info("reversalDto : {} ",reversalDto );
 		ValidatorUtility.isNotNull(reversalDto, ResponseCodeConstants.NO_DATA_FOUND_CODE);
 
 		AgentDetail agentDetail = agentActionDto.getAgentDetail();
@@ -53,6 +56,7 @@ public class RefundTicketRequest implements TicketRequest {
 			reversalDto.setTxnStatus(TransactionStatus.FAILURE);
 
 		ResponseDTO responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
+		log.info("reversalDto final  : {} ",reversalDto );
 		switch (reversalDto.getTransactionType()) {
 		case REMITTANCE:
 			try {
@@ -62,6 +66,7 @@ public class RefundTicketRequest implements TicketRequest {
 			}
 			break;
 		case PEERTOBANK_TRANSFER:
+			log.info("doing p2b reversal");
 			try {
 				responseDTO = bankPaymentReversalServiceImpl.reversalTxn(request, reversalDto);
 			} catch (Exception e) {

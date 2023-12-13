@@ -16,6 +16,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.core.model.CustomerProfile.UserType;
+import com.finnomo.mw.dto.ReversalDto;
 import com.finnomo.mw.enums.Channel;
 
 import lombok.extern.slf4j.Slf4j;
@@ -64,6 +65,9 @@ public class Utility {
 		}
 		return null;
 	}
+	
+	
+
 
 	public static <T> T getTicketData(String data, Class<T> elementClass) {
 		try {
