@@ -62,5 +62,7 @@ public class EngagementConstants {
 	public static final String TRANSACTION_REFERENCE_ID = "transactionReferenceId";
 	public static final String CALL_CENTRE_HELPLINE = "callCenterHelpDetails";
 	public static final String CALL_CENTRE_HELPLINE_SMS = "callCenterHelpDetailsSMS";
+	public static final String EMP_NAME = "empName";
+	public static final String WPS_CONSENT_REMOVAL = "23959";
 
 }

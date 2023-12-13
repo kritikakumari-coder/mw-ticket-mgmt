@@ -16,6 +16,7 @@ import com.finnomo.mw.service.impl.CompletionTicketRequest;
 import com.finnomo.mw.service.impl.DelinkAccountServiceRequest;
 import com.finnomo.mw.service.impl.DeregisterTicketRequest;
 import com.finnomo.mw.service.impl.ExtendCashback;
+import com.finnomo.mw.service.impl.ManualAdjustment;
 import com.finnomo.mw.service.impl.ManualRegistration;
 import com.finnomo.mw.service.impl.MerchantCRExpiryUpdateTicketRequest;
 import com.finnomo.mw.service.impl.MerchantUpgradeTicketRequest;
@@ -26,6 +27,8 @@ import com.finnomo.mw.service.impl.PeriodicRejectTransferServiceImpl;
 import com.finnomo.mw.service.impl.QcbTechTicketRequest;
 import com.finnomo.mw.service.impl.RefundTicketRequest;
 import com.finnomo.mw.service.impl.RegistrationTicketRequest;
+import com.finnomo.mw.service.impl.ReleaseTicketRequest;
+import com.finnomo.mw.service.impl.RemoveConsentServiceImpl;
 import com.finnomo.mw.service.impl.ResetPasswordRequestService;
 import com.finnomo.mw.service.impl.ResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.SalaryReversal;
@@ -106,6 +109,12 @@ public class TicketRequestFactory {
 	private MerchantCRExpiryUpdateTicketRequest merCrExpiryUpdateTicketRequest;
 	@Autowired
 	private P2PInwardTransferReversalService p2pInwardTransferReversal;
+	@Autowired
+	private RemoveConsentServiceImpl removeConsentServiceImpl;
+	@Autowired
+	private ManualAdjustment manualAdjustment;
+	@Autowired
+	private ReleaseTicketRequest releaseTicketRequest;
 
 	@Autowired
 	private PeriodicRejectTransferServiceImpl periodicRejectTransferServiceImpl;
@@ -223,6 +232,15 @@ public class TicketRequestFactory {
 			break;
 		case PERIODIC_REJECTED_TRANSFER:
 			ticketRequest = periodicRejectTransferServiceImpl;
+			break;
+		case WPS_CONSENT_REMOVAL:
+			ticketRequest = removeConsentServiceImpl;
+			break;
+		case MANUAL_ADJUSTMENT:
+			ticketRequest = manualAdjustment;
+			break;
+		case WPS_AMOUNT_RELEASE:
+			ticketRequest = releaseTicketRequest;
 			break;
 		default:
 			break;
