@@ -23,7 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 public class PeriodicRejectTransferServiceImpl implements TicketRequest {
 
-	@Value("${mw.bank.payment.url}")
+	@Value("${mw.bank.payment.rest.url}")
 	private String url;
 
 	@Autowired
