@@ -38,7 +38,7 @@ public class PeriodicRejectTransferServiceImpl implements TicketRequest {
 		Ticket ticket = agentActionDto.getTicket();
 		PeriodicRejectionAmountTransferApprovalStatusDTO reqBody = periodicRejectedTransferDTO(ticket, agentActionDto);
 		try {
-			String periodicRejectedTxnComplete = url + "/periodic-rejected-txn/complete";
+			String periodicRejectedTxnComplete = url + "/v1/periodic-rejected-txn/complete";
 			log.info(" URL :{}  ", periodicRejectedTxnComplete);
 			ResponseDTO responseDTO = executeUpdateTicket(request, periodicRejectedTxnComplete, reqBody);
 			log.info(" responseDTO from mw payment :{}  ", responseDTO.toString());
