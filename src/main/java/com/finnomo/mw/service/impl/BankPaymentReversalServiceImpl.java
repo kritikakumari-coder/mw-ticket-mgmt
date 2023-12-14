@@ -16,6 +16,7 @@ import org.springframework.web.util.DefaultUriBuilderFactory;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ReversalDto;
+import com.finnomo.mw.service.BankPaymentReversalService;
 import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.WebClientUtility;
 import com.netflix.hystrix.contrib.javanica.annotation.HystrixCommand;
@@ -24,7 +25,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Service
 @Slf4j
-public class BankPaymentReversalServiceImpl {
+public class BankPaymentReversalServiceImpl implements BankPaymentReversalService{
 
 	@Value("${mw.bank.payment.rest.url:mw-bank-public}")
 	private String url;
@@ -37,12 +38,15 @@ public class BankPaymentReversalServiceImpl {
 
 	private static final String BANK_REVERSAL_ENDPOINT = "/v1/reversal";
 
-	@HystrixCommand(fallbackMethod = "grpcFallback")
+	//@HystrixCommand(fallbackMethod = "grpcFallback")
+	@Override
 	public ResponseDTO reversalTxn(HttpServletRequest request, ReversalDto reversalDto) {
 		try {
+			
+		String 	token = request.getHeader(ApplicationConstants.X_CORRELATION_ID);
 			URI uri = new DefaultUriBuilderFactory(url).builder().path(BANK_REVERSAL_ENDPOINT).build();
-			log.info("hitting bank payment reversal API : {}", uri);
-
+			log.info("hitting bank payment reversal API : {}, correlationID : {}", uri,token);
+			
 			HttpHeaders headers = new HttpHeaders();
 			headers.add(ApplicationConstants.REQUEST_ID, request.getHeader(ApplicationConstants.REQUEST_ID));
 			ResponseDTO responseDTO = webClientBuilder.build().post().uri(url.concat(BANK_REVERSAL_ENDPOINT))
