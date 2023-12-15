@@ -2,6 +2,7 @@ package com.finnomo.mw.utility;
 
 import java.io.IOException;
 import java.net.InetAddress;
+import java.util.Base64;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -16,7 +17,6 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.core.model.CustomerProfile.UserType;
-import com.finnomo.mw.dto.ReversalDto;
 import com.finnomo.mw.enums.Channel;
 
 import lombok.extern.slf4j.Slf4j;
@@ -182,5 +182,13 @@ public class Utility {
 		}
 		log.info("correlation id to pass  in next call is : " + token);
 		return token;
+	}
+	
+	public static String encrypt(String object) {
+		return Base64.getEncoder().encodeToString(object.getBytes());
+	}
+
+	public static String decrypt(String object) {
+		return new String(Base64.getDecoder().decode(object.getBytes()));
 	}
 }
