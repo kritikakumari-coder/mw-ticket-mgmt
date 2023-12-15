@@ -4,6 +4,8 @@ import java.util.Arrays;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.lang3.ObjectUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -13,9 +15,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
-import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
@@ -23,6 +25,7 @@ import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.RfiForTicketDTO;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.utility.Utility;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -35,6 +38,9 @@ public class QcbTechTicketRequest implements TicketRequest {
 	
 	@Autowired
 	ResponseDTOBuilder responseDTOBuilder;
+	
+	@Autowired
+	private ObjectMapper mapper;
 
 	@Value("${registration.url}")
 	String registrationUrl;
@@ -61,16 +67,21 @@ public class QcbTechTicketRequest implements TicketRequest {
 			qcbResponseEntity = restTemplate.postForEntity(url, entity, ResponseDTO.class);
 			log.info("response from registration : {}", qcbResponseEntity.getBody());
 			ResponseDTO resp = qcbResponseEntity.getBody();
+			if(!ObjectUtils.isEmpty(resp) && resp.getData() != null) {
+				log.info("Putting qcb request details in ticket data : {}",resp.getData());
+				ticket.setTicketData(Utility.encrypt(mapper.writeValueAsString(resp.getData())));
+				coreTicketService.updateTicket(ticket);
+				log.info("QCB response data saved successfully.");
+			}
 			return resp;
 		} catch (Exception e) {
-			log.info("exception in action, {}", e.getMessage());
+			log.info("exception in action, {}", ExceptionUtils.getStackTrace(e));
 			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
 		}
 	}
 
 	@Override
 	public String getAgentModule() {
-		// TODO Auto-generated method stub
 		return "qcb_rejection_registration_view_and_approve";
 	}
 
