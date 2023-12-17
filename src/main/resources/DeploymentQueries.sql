@@ -523,3 +523,5 @@ Insert into IPAYNOTFNMGMTUSER.MW_NOTIFICATION_ENGAGEMENT_MASTER (ID,AGENT_ID,ARA
 INSERT INTO "MW_PROPERTIES" (ID, APPLICATION, PROFILE, LABEL, KEY, VALUE) VALUES ((select max(id)+1 from "MW_PROPERTIES"), 'ticket-mgmt', 'development', '1', 'p2p.inward.reversal.time.threshold', '120');
 INSERT INTO "MW_PROPERTIES" (ID, APPLICATION, PROFILE, LABEL, KEY, VALUE) VALUES ((select max(id)+1 from "MW_PROPERTIES"), 'ticket-mgmt', 'development', '1', 'reversal.ge.applicable.time.threshold', '2');
 INSERT INTO "MW_PROPERTIES" (ID, APPLICATION, PROFILE, LABEL, KEY, VALUE) VALUES ((select max(id)+1 from "MW_PROPERTIES"), 'ticket-mgmt', 'development', '1', 'reversal.cb.applicable.time.threshold', '3');
+
+Insert into MW_PROPERTIES (ID,APPLICATION,PROFILE,LABEL,KEY,VALUE) values ((select max(id)+1 from "MW_PROPERTIES"),'ticket-mgmt','global','1','payment.url','http://10.20.7.240:8080/py/payment/v1');
