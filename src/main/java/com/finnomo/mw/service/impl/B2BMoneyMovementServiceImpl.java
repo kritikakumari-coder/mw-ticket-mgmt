@@ -24,7 +24,7 @@ public class B2BMoneyMovementServiceImpl implements TicketRequest {
 
 	@Autowired
 	ResponseDTOBuilder responseDTOBuilder;
-	@Value("${mw.payment.url}")
+	@Value("${payment.url}")
 	String mwPaymentUrl;
 	@Autowired
 	private WebClient webClient;
