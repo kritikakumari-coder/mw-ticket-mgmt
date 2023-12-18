@@ -42,7 +42,7 @@ public class SearchTicketServiceImpl implements SearchTicketService{
 	
 	
 	@Override
-	public ResponseEntity<Object> searchTicket(HttpServletRequest request, String url, SearchUserTicketDTO data,
+	public ResponseDTO searchTicket(HttpServletRequest request, String url, SearchUserTicketDTO data,
 			Map<String, String> urlParams) {
 		ResponseDTO responseDTO = null;
 		List<UserTicketEntity> userTicket = new ArrayList<>();
@@ -65,10 +65,10 @@ public class SearchTicketServiceImpl implements SearchTicketService{
 				}
 
 			}
-			return new ResponseEntity<>(userTicket, HttpStatus.OK);
+			return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE,userTicket);
 		} catch (Exception e) {
 			log.error("Error occured while searching ticket : {}", ExceptionUtils.getStackTrace(e));
-			return new ResponseEntity<>(responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE), HttpStatus.OK);
+			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
 		}
 
 	}
