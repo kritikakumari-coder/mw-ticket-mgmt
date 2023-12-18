@@ -23,6 +23,7 @@ public class OrgUpdateDetailDto {
 	private OrgUpdateRequestDto updateDetails;
 	private CustomerAddressDTO addressOfEst;
 	private CustomerAddressDTO addressOfHq;
+	private CustomerAddressDTO cardDeliveryAddress;
 	private List<SignatoryUpdateModel> signatories;
 	private SignatoryUpdateModel powerOfAttorney;
 	private List<String> imageIds;

@@ -14,6 +14,8 @@ import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.ReversalDto;
+import com.finnomo.mw.service.BankPaymentReversalService;
+import com.finnomo.mw.service.IMTPaymentReversalService;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.DateUtility;
 import com.finnomo.mw.utility.Utility;
@@ -31,8 +33,10 @@ public class RefundTicketRequest implements TicketRequest {
 	@Autowired
 	private BankPaymentReversalServiceImpl bankPaymentReversalServiceImpl;
 
+	private BankPaymentReversalService bankPaymentReversalService;
+	
 	@Autowired
-	private IMTPaymentReversalServiceImpl imtPaymentReversalServiceImpl;
+	private IMTPaymentReversalService imtPaymentReversalService;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -44,7 +48,10 @@ public class RefundTicketRequest implements TicketRequest {
 		}
 		
 		Ticket ticket = agentActionDto.getTicket();
+		
+		log.info("insisde RefundTicketRequest ");
 		ReversalDto reversalDto = Utility.getObjectFromTicketData(ticket.getTicketData(), ReversalDto.class);
+		log.info("reversalDto : {} ",reversalDto );
 		ValidatorUtility.isNotNull(reversalDto, ResponseCodeConstants.NO_DATA_FOUND_CODE);
 
 		AgentDetail agentDetail = agentActionDto.getAgentDetail();
@@ -60,21 +67,23 @@ public class RefundTicketRequest implements TicketRequest {
 			reversalDto.setTxnStatus(TransactionStatus.FAILURE);
 
 		ResponseDTO responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
+		log.info("reversalDto final  : {} ",reversalDto );
 		switch (reversalDto.getTransactionType()) {
-			case REMITTANCE:
-				try {
-					responseDTO = imtPaymentReversalServiceImpl.reversalTxn(request, reversalDto);
-				} catch (Exception e) {
-					log.error("exception in : IMT reversalTxn : {}", e.getMessage());
-				}
-				break;
-			case PEERTOBANK_TRANSFER:
-				try {
-					responseDTO = bankPaymentReversalServiceImpl.reversalTxn(request, reversalDto);
-				} catch (Exception e) {
-					log.error("exception in : PEERTOBANK reversalTxn : {}", e.getMessage());
-				}
-				break;
+		case REMITTANCE:
+			try {
+				responseDTO = imtPaymentReversalService.reversalTxn(request, reversalDto);
+			} catch (Exception e) {
+				log.error("exception in : IMT reversalTxn : {}", e.getMessage());
+			}
+			break;
+		case PEERTOBANK_TRANSFER:
+			log.info("doing p2b reversal");
+			try {
+				responseDTO = bankPaymentReversalService.reversalTxn(request, reversalDto);
+			} catch (Exception e) {
+				log.error("exception in : PEERTOBANK reversalTxn : {}", e.getMessage());
+			}
+			break;
 
 			default:
 				break;

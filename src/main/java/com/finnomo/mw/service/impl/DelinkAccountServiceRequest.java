@@ -19,6 +19,7 @@ import com.finnomo.mw.grpc.config.DelinkAccountServiceGrpc.DelinkAccountServiceB
 import com.finnomo.mw.grpc.config.DelinkAccountServiceOuterClass.DelinkMessageResponse;
 import com.finnomo.mw.grpc.config.DelinkAccountServiceOuterClass.DelinkRequest;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.utility.CorrelationClientInterceptor;
 import com.finnomo.mw.utility.One97PayWalletWebEncription;
 import com.finnomo.mw.utility.Utility;
 
@@ -38,6 +39,9 @@ public class DelinkAccountServiceRequest implements TicketRequest {
 
 	@Value("${profile.grpc.port}")
 	String grpcPort;
+	@Autowired
+	private Utility utility;
+	
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -58,8 +62,9 @@ public class DelinkAccountServiceRequest implements TicketRequest {
 				log.error("No existing L1 agent request found for ticketId : {}", agentActionDto.getTicketId());
 				return responseDTOBuilder.build(ResponseCodeConstants.NO_DATA_FOUND_CODE);
 			}
+			String correlationId = utility.getCorrelationIdForNextCall();
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(registrationUrl, Integer.valueOf(grpcPort))
-					.usePlaintext().build();
+					.usePlaintext().intercept(new CorrelationClientInterceptor(correlationId)).build();
 			log.info("creating grpc channel : {}", channel);
 			DelinkAccountServiceBlockingStub stub = DelinkAccountServiceGrpc.newBlockingStub(channel);
 			

@@ -1,6 +1,6 @@
 package com.finnomo.mw.config;
 
-import java.time.LocalDateTime;
+import java.util.UUID;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -26,16 +26,17 @@ public class CorrelationIdHeaderPassingFilter implements ExchangeFilterFunction 
 
 	@Override
 	public Mono<ClientResponse> filter(ClientRequest request, ExchangeFunction next) {
-		return next.exchange(ClientRequest.from(request).headers(headers -> {
-			HttpServletRequest servletRequest = getRequest();
-			String token;
-			if (servletRequest == null)
-				token = "CRON" + LocalDateTime.now().toString();
-			else
-				token = servletRequest.getHeader(CORRELATION_ID);
-			headers.set(CORRELATION_ID, token);
-		}).build());
-	}
+        return next.exchange(ClientRequest.from(request).headers(headers -> {
+            HttpServletRequest servletRequest = getRequest();
+            String token;
+            if (servletRequest == null)
+                token =   UUID.randomUUID().toString() ;
+            else
+                token = servletRequest.getHeader(CORRELATION_ID);
+            log.info("correlation id to pass  in next call is : "+token);
+            headers.set(CORRELATION_ID, token);
+        }).build());
+    }
 
 	private static HttpServletRequest getRequest() {
 		try {

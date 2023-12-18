@@ -58,4 +58,8 @@ public class ApplicationConstants {
 	public static final String WEB = "WEB";
 
 	public static final String DEVICE_LOCATION = "deviceLocation";
+	public static final String IMT_TXN_PENDING_TICKET_COMPLETION = "/ticket/pending/imt-completion";
+	public static final String ALL = "all";
+	
+	public static final String X_CORRELATION_ID = "X-CorrelationID";
 }

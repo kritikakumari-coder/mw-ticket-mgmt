@@ -14,15 +14,15 @@ import org.springframework.web.util.DefaultUriBuilderFactory;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ReversalDto;
+import com.finnomo.mw.service.IMTPaymentReversalService;
 import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.WebClientUtility;
-import com.netflix.hystrix.contrib.javanica.annotation.HystrixCommand;
 
 import lombok.extern.slf4j.Slf4j;
 
 @Service
 @Slf4j
-public class IMTPaymentReversalServiceImpl {
+public class IMTPaymentReversalServiceImpl implements IMTPaymentReversalService {
 	
 	@Value("${mw.imt.payment.url:imt-payment-public-svc}")
 	private String url;
@@ -35,7 +35,8 @@ public class IMTPaymentReversalServiceImpl {
 
 	private static final String BANK_REVERSAL_ENDPOINT = "/reversal";
 
-	@HystrixCommand(fallbackMethod = "grpcFallback")
+	//@HystrixCommand(fallbackMethod = "grpcFallback")
+	@Override
 	public ResponseDTO reversalTxn(HttpServletRequest request, ReversalDto reversalDto) {
 		try {
 			URI uri = new DefaultUriBuilderFactory(url).builder().path(BANK_REVERSAL_ENDPOINT).build();

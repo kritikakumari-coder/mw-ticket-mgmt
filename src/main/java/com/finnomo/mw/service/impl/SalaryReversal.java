@@ -2,6 +2,7 @@ package com.finnomo.mw.service.impl;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -19,6 +20,7 @@ import com.finnomo.mw.grpc.config.ReversalCommonServiceGrpcGrpc.ReversalCommonSe
 import com.finnomo.mw.grpc.config.ReversalCommonServiceGrpcOuterClass.ReversalCommonServiceGrpcRequest;
 import com.finnomo.mw.grpc.config.ReversalCommonServiceGrpcOuterClass.ReversalCommonServiceGrpcResponse;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.utility.CorrelationClientInterceptor;
 import com.finnomo.mw.utility.DateUtility;
 import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.ValidatorUtility;
@@ -36,6 +38,8 @@ public class SalaryReversal implements TicketRequest{
 
 	@Value("${payment.grpc.port}")
 	String grpcPort;
+	@Autowired
+	private Utility utility;
 	
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -56,8 +60,9 @@ public class SalaryReversal implements TicketRequest{
 		else
 			reversalDto.setTxnStatus(TransactionStatus.FAILURE);
 		try {
+			String correlationId = utility.getCorrelationIdForNextCall();
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(paymentUrl, Integer.valueOf(grpcPort))
-					.usePlaintext().build();
+					.usePlaintext().intercept(new CorrelationClientInterceptor(correlationId)).build();
 			log.info("creating grpc channel : {}", channel);
 			ReversalCommonServiceGrpcBlockingStub stub = ReversalCommonServiceGrpcGrpc.newBlockingStub(channel);
 			

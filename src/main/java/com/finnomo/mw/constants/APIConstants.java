@@ -31,5 +31,13 @@ public class APIConstants {
 	
 	public static final String ATM_DISPUTE = "/atm-dispute";
 	public static final String M2M = "/m2m";
+	public static final String FETCH = "/fetch";
+	public static final String STORE = "/store";
+	public static final String ORGANIZATION = "/organization";
+	public static final String API_WEB_VERSIONING = "/bo";
+	public static final String MANUAL_WPS_SUBMIT = "/manualWpsSubmit";
+	public static final String HOLD_AMOUNT_RELEASE_COMPLETE = "/m2p/release/complete";
+	public static final String MANUAL_ADJUSTMENT = "/manualAdjustment";
+	public static final String COMPLETE = "/complete";
 
 }

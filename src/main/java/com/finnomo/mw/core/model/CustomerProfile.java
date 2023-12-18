@@ -136,6 +136,10 @@ public class CustomerProfile implements Serializable {
 	private String additionalName;
 	private Boolean isTxnEmailNotificationEnabled;
 	private Boolean isBiometricPopUp;
+	// wps module
+    private Boolean isWpsEnabled;
+    private String virtualIban;
+    private String virtualActNumber;
 
 	public String getFullName() {
 		return this.firstName + (!StringUtils.isBlank(this.middelName) ? " " + this.middelName : "")

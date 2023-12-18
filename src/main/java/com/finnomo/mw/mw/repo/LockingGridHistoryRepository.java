@@ -1,5 +1,6 @@
 package com.finnomo.mw.mw.repo;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -10,6 +11,8 @@ import com.finnomo.mw.grpc.config.LockingGridAuditRepositoryServiceGrpc.LockingG
 import com.finnomo.mw.grpc.config.LockingGridAuditRepositoryServiceOuterClass.LockingGridAuditRequest;
 import com.finnomo.mw.grpc.config.LockingGridAuditRepositoryServiceOuterClass.LockingGridAuditResponse;
 import com.finnomo.mw.model.LockGridHistory;
+import com.finnomo.mw.utility.CorrelationClientInterceptor;
+import com.finnomo.mw.utility.Utility;
 
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
@@ -25,11 +28,15 @@ public class LockingGridHistoryRepository {
 	@Value("${registration.grpc.port}")
 	private String port;
 	
+	@Autowired
+	private Utility utility;
+	
 	public LockGridHistory saveAndFlush(LockGridHistory data) {
 		try {
 			ObjectMapper mapper = new ObjectMapper();
+			String correlationId = utility.getCorrelationIdForNextCall();
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
-					.build();
+					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 
 			LockingGridAuditRepositoryServiceBlockingStub stub = LockingGridAuditRepositoryServiceGrpc
 					.newBlockingStub(channel);

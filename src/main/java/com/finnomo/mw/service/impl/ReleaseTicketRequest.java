@@ -1,0 +1,56 @@
+package com.finnomo.mw.service.impl;
+
+import java.util.Arrays;
+
+import javax.servlet.http.HttpServletRequest;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+
+import com.finnomo.mw.constants.APIConstants;
+import com.finnomo.mw.dto.AgentActionDto;
+import com.finnomo.mw.dto.ReleaseRequestDTO;
+import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.utility.Utility;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Service
+@Slf4j
+public class ReleaseTicketRequest implements TicketRequest {
+
+	@Value("${payment.url}")
+	String paymentUrl;
+
+	@Override
+	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
+		RestTemplate restTemplate = new RestTemplate();
+		HttpHeaders headers = new HttpHeaders();
+		headers.setContentType(MediaType.APPLICATION_JSON);
+		headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+		headers.add("Channel", "WEB");
+		ReleaseRequestDTO requestDto = Utility.getObjectFromTicketData(agentActionDto.getTicket().getTicketData(),ReleaseRequestDTO.class);
+		requestDto.setStatus(agentActionDto.getApproveStatus());
+		HttpEntity<Object> entity = new HttpEntity<>(requestDto, headers);
+		ResponseEntity<ResponseDTO> releaseTicketResponse;
+		String url = paymentUrl + APIConstants.API_VERSIONING + APIConstants.API_WEB_VERSIONING
+				+ APIConstants.HOLD_AMOUNT_RELEASE_COMPLETE;
+		releaseTicketResponse = restTemplate.postForEntity(url, entity, ResponseDTO.class);
+		log.info("response from registration : {}", releaseTicketResponse.getBody());
+		ResponseDTO resp = releaseTicketResponse.getBody();
+		return resp;
+	}
+
+	@Override
+	public String getAgentModule() {
+		// TODO Auto-generated method stub
+		return "view_and_approve_transactions";
+	}
+
+}

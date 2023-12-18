@@ -5,20 +5,24 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import javax.servlet.http.HttpServletRequest;
+
 import org.apache.commons.lang3.ObjectUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.dto.UserTicketEntity;
-import com.finnomo.mw.enums.BORequestType;
-import com.finnomo.mw.service.AdditionalTicketInfo;
+import com.finnomo.mw.service.SearchTicketAdditionalDetails;
 import com.finnomo.mw.service.SearchTicketService;
+import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.WebClientUtility;
 
 import lombok.extern.slf4j.Slf4j;
@@ -34,43 +38,39 @@ public class SearchTicketServiceImpl implements SearchTicketService{
 	private ResponseDTOBuilder responseDTOBuilder;
 	
 	@Autowired
-	private AdditionalTicketInfo additionalTicketInfo;
+	private SearchTicketFactory searchTicketFactory;
 	
 	
 	@Override
-	public ResponseEntity<Object> searchTicket(String url, SearchUserTicketDTO data, Map<String, String> urlParams) {
+	public ResponseDTO searchTicket(HttpServletRequest request, String url, SearchUserTicketDTO data,
+			Map<String, String> urlParams) {
 		ResponseDTO responseDTO = null;
+		List<UserTicketEntity> userTicket = new ArrayList<>();
 		try {
-			
+			if (null != data.getAssignedTo() && !data.getAssignedTo().equalsIgnoreCase(ApplicationConstants.ALL)) {
+				log.info("Searching ticket for agent id : {}", data.getAssignedTo());
+				data.setTechUserId(Long.valueOf(Utility.getAgentId(request)));
+			}
+			log.info("Searching ticket from core");
 			responseDTO = webClientUtility.searchTicket(url, data, urlParams);
-
-			List<UserTicketEntity> userTicket = webClientUtility.getInstances(responseDTO, UserTicketEntity.class);
-			
-			List<UserTicketEntity> userTicketData = new ArrayList<>();
+			userTicket = webClientUtility.getInstances(responseDTO, UserTicketEntity.class);
 			if (!ObjectUtils.isEmpty(userTicket)) {
-				userTicketData = webClientUtility.getInstances(responseDTO, UserTicketEntity.class);
-				for (UserTicketEntity ticket : userTicketData) {
-					if (isAdditionalFieldRequired(ticket)) {
-						additionalTicketInfo.getQcbRequestResponseDetails(ticket);
+				log.info("Number of tickets are : {}", userTicket.size());
+				for (UserTicketEntity ticket : userTicket) {
+					log.info("Taking additional actions on ticket id : {}", ticket.getTicketId());
+					SearchTicketAdditionalDetails additionalDetails = searchTicketFactory.getInstance(ticket);
+					if (!ObjectUtils.isEmpty(additionalDetails)) {
+						additionalDetails.getAdditionalDetails(ticket);
 					}
 				}
+
 			}
-			if (!ObjectUtils.isEmpty(responseDTO)) {
-				responseDTO.setData(userTicketData);
-				return new ResponseEntity<>(responseDTO, HttpStatus.OK);
-			}
-			return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+			return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE,userTicket);
 		} catch (Exception e) {
-			log.error("Error occured while searching ticket : {}", e.getMessage());
-			return new ResponseEntity<>(responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE), HttpStatus.OK);
+			log.error("Error occured while searching ticket : {}", ExceptionUtils.getStackTrace(e));
+			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
 		}
 
 	}
 	
-	private boolean isAdditionalFieldRequired(UserTicketEntity ticket) {
-		return ticket.getTicketCategory().equals(BORequestType.DEREGISTRATION.name())
-		|| ticket.getTicketCategory().equals(BORequestType.ORG_UPDATE_MOBILE_NUMBER.name())
-		|| ticket.getTicketCategory().equals(BORequestType.RESUBMIT_KYC.name());
-	}
-
 }
