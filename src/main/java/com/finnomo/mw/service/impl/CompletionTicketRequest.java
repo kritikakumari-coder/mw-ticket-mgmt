@@ -25,7 +25,6 @@ import com.finnomo.mw.core.repo.CustomerWalletRepository;
 import com.finnomo.mw.core.repo.TransactionHistoryRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
-import com.finnomo.mw.dto.CompleteTransactionHistoryDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.TransactionIdDto;
@@ -82,12 +81,18 @@ public class CompletionTicketRequest implements TicketRequest {
 		TransactionHistory payeeTransactionHistory = buildInternalTxnHistory(transactionHistory);
 		payeeTransactionHistory.setDeviceLocation(request.getHeader(ApplicationConstants.DEVICE_LOCATION));
 		
-		if (ApprovalStatus.APPROVED.equals(agentActionDto.getApproveStatus())
-				&& ApprovalStatus.APPROVED.name().equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())) {
+		if (ApplicationConstants.APPROVED_STATUS.equals(agentActionDto.getApproveStatus().toString())
+				&& ApplicationConstants.APPROVED_STATUS.equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())) {
 			responseCode = ResponseCodeConstants.SUCCESS_CODE;
 			if (TransactionType.PEERTOPEER_TRANSFER.equals(transactionHistory.getTransactionType())
-					|| TransactionType.PEER_TO_MERCHANT.equals(transactionHistory.getTransactionType())) {
+					|| TransactionType.PEER_TO_MERCHANT.equals(transactionHistory.getTransactionType())
+					|| TransactionType.DIGITAL_PAYMENT.equals(transactionHistory.getTransactionType())
+					|| TransactionType.DOMESTIC_TRANSFER.equals(transactionHistory.getTransactionType())
+					|| TransactionType.PEERTOPEER_OUTWARD_TRANSFER.equals(transactionHistory.getTransactionType())
+					|| TransactionType.PEERTOMERCHANT_OUTWARD_TRANSFER.equals(transactionHistory.getTransactionType())
+					|| TransactionType.P2P_NONREG.equals(transactionHistory.getTransactionType())) {
 				responseDTO = paymentService.completePaymentSuccess(request, transactionHistory, payeeTransactionHistory, null);
+				log.info("Response for txn completion : {}", responseDTO);
 			}
 			else if(TransactionType.REMITTANCE.equals(transactionHistory.getTransactionType())) {
 				log.info("REMITTANCE type pending txn completion started for txnId: {}", transactionHistory.getTransactionId());
@@ -100,21 +105,26 @@ public class CompletionTicketRequest implements TicketRequest {
 				HttpEntity<Object> entity = new HttpEntity<>(transactionHistory, headers);
 				ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
 				responseDTO = response.getBody();
-				log.info("Response for txn completion!");
+				log.info("Response for txn completion : {}", responseDTO);
 			} else {
 				log.info("Transaction type at this ticketId : {} is not valid request to APPROVE txn.", ticket.getTicketId());
 				throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
 			}
 			
 		} 
-		else if (ApprovalStatus.REJECTED.name().equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())
-				&& ApprovalStatus.APPROVED.equals(agentActionDto.getApproveStatus())) {
+		else if (ApplicationConstants.REJECTED_STATUS.equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())
+				&& ApplicationConstants.APPROVED_STATUS.equals(agentActionDto.getApproveStatus().toString())) {
 			responseCode = ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY;
 			if (isDeregistered(request, transactionHistory)) {
 				responseDTO = paymentService.chargeBackInUnSettle(request, transactionHistory, null, null);
 			} 
 			else if (TransactionType.PEERTOPEER_TRANSFER.equals(transactionHistory.getTransactionType())
-					|| TransactionType.PEER_TO_MERCHANT.equals(transactionHistory.getTransactionType())) {
+					|| TransactionType.PEER_TO_MERCHANT.equals(transactionHistory.getTransactionType())
+					|| TransactionType.DIGITAL_PAYMENT.equals(transactionHistory.getTransactionType())
+					|| TransactionType.DOMESTIC_TRANSFER.equals(transactionHistory.getTransactionType())
+					|| TransactionType.PEERTOPEER_OUTWARD_TRANSFER.equals(transactionHistory.getTransactionType())
+					|| TransactionType.PEERTOMERCHANT_OUTWARD_TRANSFER.equals(transactionHistory.getTransactionType())
+					|| TransactionType.P2P_NONREG.equals(transactionHistory.getTransactionType())) {
 				responseDTO = paymentService.chargeBack(request, transactionHistory, payeeTransactionHistory, null);
 			} else if(TransactionType.REMITTANCE.equals(transactionHistory.getTransactionType())) {
 				
@@ -129,16 +139,16 @@ public class CompletionTicketRequest implements TicketRequest {
 				HttpEntity<Object> entity = new HttpEntity<>(transactionHistory, headers);
 				ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
 				responseDTO = response.getBody();
-				log.info("Response for txn completion!");
+				log.info("Response for txn completion : {}", responseDTO);
 			} else {
 				log.info("Transaction type at this ticketId : {} is not valid request to REJECT txn.", ticket.getTicketId());
 				throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
 			}
 		} 
-		else if ((ApprovalStatus.REJECTED.name().equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())
-				&& ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus()))
-				|| ApprovalStatus.APPROVED.name().equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())
-						&& ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
+		else if ((ApplicationConstants.REJECTED_STATUS.equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())
+				&& ApplicationConstants.REJECTED_STATUS.equals(agentActionDto.getApproveStatus().toString()))
+				|| ApplicationConstants.APPROVED_STATUS.equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())
+						&& ApplicationConstants.REJECTED_STATUS.equals(agentActionDto.getApproveStatus().toString())) {
 			transactionHistory.setTransactionStatusRemarks("L1: " + agentActionDto.getAgentLevelData().getL1ApproveStatus() +" && L2: "+ agentActionDto.getApproveComment());
 			transactionHistory = transactionHistoryRepository.save(transactionHistory);
 			responseCode = ResponseCodeConstants.SUCCESS_CODE;
