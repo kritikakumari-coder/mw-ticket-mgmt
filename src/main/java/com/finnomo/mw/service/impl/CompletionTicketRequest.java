@@ -169,6 +169,11 @@ public class CompletionTicketRequest implements TicketRequest {
 	private TransactionHistory buildInternalTxnHistory(TransactionHistory transactionHistory) {
 		
 		log.info("Inside buildInternalTxnHistory for Pending txn Completion.");
+		
+		if(TransactionType.REMITTANCE.equals(transactionHistory.getTransactionType())) {
+			return null;
+		}
+		
 		double customerClosingBalance = customerWalletRepo.findByCustomerId(transactionHistory.getPayeeCustomerId()).getBalance();
 		
 		TransactionHistory payeeTransactionHistory = new TransactionHistory();
