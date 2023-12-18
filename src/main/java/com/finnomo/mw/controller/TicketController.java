@@ -16,6 +16,7 @@ import javax.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.InputStreamResource;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -35,6 +36,7 @@ import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.core.repo.AgentLevelDataRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
+import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SearchTicketCategoryDto;
 import com.finnomo.mw.dto.SearchTicketDto;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
@@ -71,7 +73,9 @@ public class TicketController {
 	public ResponseEntity<Object> searchUserTicket(HttpServletRequest request, @RequestBody SearchTicketDto searchTicketDto,
 			@RequestParam Map<String, String> urlParams) {
 		String url = SEARCH_TICKET;
-		return searchTicketService.searchTicket(request, url, searchTicketDto.buildSearchUserTicketDTO(), urlParams);
+		ResponseDTO responseDTO = searchTicketService.searchTicket(request, url, searchTicketDto.buildSearchUserTicketDTO(), urlParams);
+		log.info("Returning response from search ticket API : {}", responseDTO);
+		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}
 
 	@GetMapping(value = VIEW)
