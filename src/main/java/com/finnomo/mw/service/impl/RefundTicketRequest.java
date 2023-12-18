@@ -27,15 +27,22 @@ public class RefundTicketRequest implements TicketRequest {
 
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
-	
+
 	@Autowired
 	private BankPaymentReversalServiceImpl bankPaymentReversalServiceImpl;
-	
+
 	@Autowired
 	private IMTPaymentReversalServiceImpl imtPaymentReversalServiceImpl;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
+
+		log.info("Taking action on ticket id : {}", agentActionDto.getTicketId());
+		if (!ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
+			log.info("status is not success, so returning back");
+			return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
+		}
+		
 		Ticket ticket = agentActionDto.getTicket();
 		ReversalDto reversalDto = Utility.getObjectFromTicketData(ticket.getTicketData(), ReversalDto.class);
 		ValidatorUtility.isNotNull(reversalDto, ResponseCodeConstants.NO_DATA_FOUND_CODE);
@@ -54,23 +61,23 @@ public class RefundTicketRequest implements TicketRequest {
 
 		ResponseDTO responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
 		switch (reversalDto.getTransactionType()) {
-		case REMITTANCE:
-			try {
-				responseDTO = imtPaymentReversalServiceImpl.reversalTxn(request, reversalDto);
-			} catch (Exception e) {
-				log.error("exception in : IMT reversalTxn : {}", e.getMessage());
-			}
-			break;
-		case PEERTOBANK_TRANSFER:
-			try {
-				responseDTO = bankPaymentReversalServiceImpl.reversalTxn(request, reversalDto);
-			} catch (Exception e) {
-				log.error("exception in : PEERTOBANK reversalTxn : {}", e.getMessage());
-			}
-			break;
+			case REMITTANCE:
+				try {
+					responseDTO = imtPaymentReversalServiceImpl.reversalTxn(request, reversalDto);
+				} catch (Exception e) {
+					log.error("exception in : IMT reversalTxn : {}", e.getMessage());
+				}
+				break;
+			case PEERTOBANK_TRANSFER:
+				try {
+					responseDTO = bankPaymentReversalServiceImpl.reversalTxn(request, reversalDto);
+				} catch (Exception e) {
+					log.error("exception in : PEERTOBANK reversalTxn : {}", e.getMessage());
+				}
+				break;
 
-		default:
-			break;
+			default:
+				break;
 		}
 
 		return responseDTO;
