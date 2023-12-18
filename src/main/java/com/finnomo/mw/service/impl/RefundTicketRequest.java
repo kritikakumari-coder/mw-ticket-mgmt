@@ -30,9 +30,6 @@ public class RefundTicketRequest implements TicketRequest {
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
 
-	@Autowired
-	private BankPaymentReversalServiceImpl bankPaymentReversalServiceImpl;
-
 	private BankPaymentReversalService bankPaymentReversalService;
 	
 	@Autowired
