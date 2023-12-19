@@ -89,7 +89,8 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 
 			if (!ApplicationConstants.PENDING_STATUS.equalsIgnoreCase(ticket.getTicketStatus())) {
 				log.info("ticket: {} is already completed", agentActionDto.getTicketId());
-				throw new ValidationException(ResponseCodeConstants.TICKET_ALREADY_CLOSED);
+				//throw new ValidationException(ResponseCodeConstants.TICKET_ALREADY_CLOSED);
+				return responseDTOBuilder.build(ResponseCodeConstants.TICKET_ALREADY_CLOSED);
 			}
 
 			log.info("ticket is valid");
