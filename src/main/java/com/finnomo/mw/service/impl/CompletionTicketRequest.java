@@ -79,7 +79,7 @@ public class CompletionTicketRequest implements TicketRequest {
 		transactionHistory.setTransactionStatusRemarks(agentActionDto.getApproveComment());
 
 		TransactionHistory payeeTransactionHistory = buildInternalTxnHistory(transactionHistory);
-		payeeTransactionHistory.setDeviceLocation(request.getHeader(ApplicationConstants.DEVICE_LOCATION));
+//		payeeTransactionHistory.setDeviceLocation(request.getHeader(ApplicationConstants.DEVICE_LOCATION));
 		
 		if (ApplicationConstants.APPROVED_STATUS.equals(agentActionDto.getApproveStatus().toString())
 				&& ApplicationConstants.APPROVED_STATUS.equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())) {
@@ -91,6 +91,8 @@ public class CompletionTicketRequest implements TicketRequest {
 					|| TransactionType.PEERTOPEER_OUTWARD_TRANSFER.equals(transactionHistory.getTransactionType())
 					|| TransactionType.PEERTOMERCHANT_OUTWARD_TRANSFER.equals(transactionHistory.getTransactionType())
 					|| TransactionType.P2P_NONREG.equals(transactionHistory.getTransactionType())) {
+				log.info("Transaction completion started for SUCCESS from L1 & L2 on txnType : {}",
+						transactionHistory.getTransactionType());
 				responseDTO = paymentService.completePaymentSuccess(request, transactionHistory, payeeTransactionHistory, null);
 				log.info("Response for txn completion : {}", responseDTO);
 			}
@@ -103,12 +105,14 @@ public class CompletionTicketRequest implements TicketRequest {
 				headers.setContentType(MediaType.APPLICATION_JSON);
 				headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
 				HttpEntity<Object> entity = new HttpEntity<>(transactionHistory, headers);
+				log.info("Transaction completion started for SUCCESS from L1 & L2 on txnType : {} and RestCall : {}",
+						transactionHistory.getTransactionType(), entity);
 				ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
 				responseDTO = response.getBody();
 				log.info("Response for txn completion : {}", responseDTO);
 			} else {
 				log.info("Transaction type at this ticketId : {} is not valid request to APPROVE txn.", ticket.getTicketId());
-				throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
+				return responseDTOBuilder.build(ResponseCodeConstants.INVALID_REQUEST_CODE);
 			}
 			
 		} 
@@ -125,6 +129,8 @@ public class CompletionTicketRequest implements TicketRequest {
 					|| TransactionType.PEERTOPEER_OUTWARD_TRANSFER.equals(transactionHistory.getTransactionType())
 					|| TransactionType.PEERTOMERCHANT_OUTWARD_TRANSFER.equals(transactionHistory.getTransactionType())
 					|| TransactionType.P2P_NONREG.equals(transactionHistory.getTransactionType())) {
+				log.info("Transaction completion started for REJECTED from L1 & L2 on txnType : {}",
+						transactionHistory.getTransactionType());
 				responseDTO = paymentService.chargeBack(request, transactionHistory, payeeTransactionHistory, null);
 			} else if(TransactionType.REMITTANCE.equals(transactionHistory.getTransactionType())) {
 				
@@ -137,18 +143,22 @@ public class CompletionTicketRequest implements TicketRequest {
 				headers.setContentType(MediaType.APPLICATION_JSON);
 				headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
 				HttpEntity<Object> entity = new HttpEntity<>(transactionHistory, headers);
+				log.info("Transaction completion started for REJECTED from L1 & L2 on txnType : {} and RestCall : {}",
+						transactionHistory.getTransactionType(), entity);
 				ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
 				responseDTO = response.getBody();
 				log.info("Response for txn completion : {}", responseDTO);
 			} else {
 				log.info("Transaction type at this ticketId : {} is not valid request to REJECT txn.", ticket.getTicketId());
-				throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
+				return responseDTOBuilder.build(ResponseCodeConstants.INVALID_REQUEST_CODE);
 			}
 		} 
 		else if ((ApplicationConstants.REJECTED_STATUS.equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())
 				&& ApplicationConstants.REJECTED_STATUS.equals(agentActionDto.getApproveStatus().toString()))
 				|| ApplicationConstants.APPROVED_STATUS.equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())
 						&& ApplicationConstants.REJECTED_STATUS.equals(agentActionDto.getApproveStatus().toString())) {
+			log.info("No Transaction Completion action to be taken for L1 : {} and L2 : {}. PENDING",
+					agentActionDto.getAgentLevelData().getL1ApproveStatus(), agentActionDto.getApproveComment());
 			transactionHistory.setTransactionStatusRemarks("L1: " + agentActionDto.getAgentLevelData().getL1ApproveStatus() +" && L2: "+ agentActionDto.getApproveComment());
 			transactionHistory = transactionHistoryRepository.save(transactionHistory);
 			responseCode = ResponseCodeConstants.SUCCESS_CODE;
@@ -157,10 +167,10 @@ public class CompletionTicketRequest implements TicketRequest {
 		}
 		else {
 			log.info("approvedStatus is neither Success not Failure");
-			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
+			return responseDTOBuilder.build(ResponseCodeConstants.INVALID_REQUEST_CODE);
 		}
-		if(responseDTO != null && responseDTO.getStatusCode() < ResponseCodeConstants.SUCCESS_CODE) {
-			return null;
+		if(responseDTO == null || responseDTO.getStatusCode() < ResponseCodeConstants.SUCCESS_CODE) {
+			return responseDTO;
 		}
 		log.info("Transaction responseDTO for L1 && L2 action for pending txn: {}", responseDTO.getData());
 		return responseDTOBuilder.build(responseCode);
