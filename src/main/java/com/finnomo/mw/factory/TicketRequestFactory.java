@@ -118,6 +118,8 @@ public class TicketRequestFactory {
 	private OffusSettlementCBQ offusSettlementCBQ;
 	@Autowired
 	private OffusSettlementATN offusSettlementATN;
+	@Autowired
+	private OffusSettlementATN offusSettlementMismatch;
 
 	@Autowired
 	private PeriodicRejectTransferServiceImpl periodicRejectTransferServiceImpl;
@@ -253,6 +255,9 @@ public class TicketRequestFactory {
 				break;
 			case NO_ATN:
 				ticketRequest = offusSettlementATN;
+				break;
+			case MISMATCH:
+				ticketRequest = offusSettlementMismatch;
 				break;
 			default:
 				break;
