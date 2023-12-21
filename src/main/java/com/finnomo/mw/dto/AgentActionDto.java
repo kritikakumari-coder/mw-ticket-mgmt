@@ -70,6 +70,8 @@ public class AgentActionDto {
 	private Ticket ticket;
 	@JsonIgnore
 	private AgentLevelData agentLevelData;
-	
+	private String externalReferenceId;
+	private String orgId;
+
 
 }

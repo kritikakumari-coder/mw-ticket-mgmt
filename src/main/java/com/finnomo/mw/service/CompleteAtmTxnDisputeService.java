@@ -1,5 +1,6 @@
 package com.finnomo.mw.service;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -11,6 +12,7 @@ import com.finnomo.mw.grpc.config.CompleteAtmTxnDispute.CompleteAtmTxnDisputeReq
 import com.finnomo.mw.grpc.config.CompleteAtmTxnDispute.CompleteAtmTxnDisputeResponse;
 import com.finnomo.mw.grpc.config.CompleteAtmTxnDisputeServiceGrpc;
 import com.finnomo.mw.grpc.config.CompleteAtmTxnDisputeServiceGrpc.CompleteAtmTxnDisputeServiceBlockingStub;
+import com.finnomo.mw.utility.CorrelationClientInterceptor;
 import com.finnomo.mw.utility.Utility;
 
 import io.grpc.ManagedChannel;
@@ -26,14 +28,16 @@ public class CompleteAtmTxnDisputeService {
 
 	@Value("${atm.grpc.port}")
 	private String port;
+	@Autowired
+	private Utility utility;
 
 	public ResponseDTO completeAtmTxnDispute(CompleteAtmTxnDisputeDTO completeAtmTxnDisputeDTO)
 
 	{
 		try {
-
+			String correlationId = utility.getCorrelationIdForNextCall();
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
-					.build();
+					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 
 			CompleteAtmTxnDisputeServiceBlockingStub stub = CompleteAtmTxnDisputeServiceGrpc.newBlockingStub(channel);
 			String data = Utility.getString(completeAtmTxnDisputeDTO);
@@ -54,9 +58,10 @@ public class CompleteAtmTxnDisputeService {
 
 	{
 		try {
-
+			String correlationId = utility.getCorrelationIdForNextCall();
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
-					.build();
+					.intercept(new CorrelationClientInterceptor(correlationId)).build();
+
 
 			CompleteAtmTxnDisputeServiceBlockingStub stub = CompleteAtmTxnDisputeServiceGrpc.newBlockingStub(channel);
 			String data = Utility.getString(completeCommissionPostingDTO);

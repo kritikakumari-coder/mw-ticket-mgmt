@@ -29,6 +29,7 @@ import com.finnomo.mw.core.repo.OrgSubKycRepository;
 import com.finnomo.mw.core.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
+import com.finnomo.mw.dto.ManualWpsSubmitReqDTO;
 import com.finnomo.mw.dto.MerchantCoreMasterData;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
@@ -40,6 +41,7 @@ import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.DateUtility;
 import com.finnomo.mw.utility.ValidatorUtility;
 import com.finnomo.mw.utility.WebClientUtility;
+import com.finnomo.mw.utility.WpsUtility;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -75,6 +77,9 @@ public class OrgKycTicketRequest implements TicketRequest {
 	
 	@Autowired
 	private OrganizationDetailsRepository orgDetailsRepository;
+	
+	@Autowired
+	private WpsUtility wpsUtility;
 
 	@Value("${brand.name}")
 	private String brandName;
@@ -117,6 +122,13 @@ public class OrgKycTicketRequest implements TicketRequest {
 		if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 			customerKyc.setKycStatus(KycStatus.SUCCESS);
 			orgSubKYCs.forEach(s -> s.setSubKycStatus(KycStatus.SUCCESS));
+
+			//wps
+			if(Boolean.TRUE.equals(customerProfile.getIsWpsEnabled())) {
+				log.info("calling manualWpsSubmit(Registration service) for kyc approved ticket. CustomerProfile : {})",customerProfile);
+				ManualWpsSubmitReqDTO manualWpsSubmitReqDTO = ManualWpsSubmitReqDTO.builder().orgId(customerProfile.getCustomerId()).build();
+				wpsUtility.manualWpsSubmit(request, manualWpsSubmitReqDTO);
+			}
 
 			eventLockService.unlockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.KYC_APPROVED, null, customerKyc.getKycStatus());
 

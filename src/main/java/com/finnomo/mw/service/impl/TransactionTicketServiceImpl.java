@@ -22,6 +22,7 @@ import com.finnomo.mw.core.enums.SettlementStatus;
 import com.finnomo.mw.core.enums.TransactionStatus;
 import com.finnomo.mw.core.enums.TransactionSubStatus;
 import com.finnomo.mw.core.model.AgentDetail;
+import com.finnomo.mw.core.model.AgentDetail.AgentLevel;
 import com.finnomo.mw.core.model.AgentLevelData;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.ReversalTransactionHistory;
@@ -37,6 +38,7 @@ import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.AtmTxnDisputeDTO;
 import com.finnomo.mw.dto.InitiateTransactionReversalDTO;
+import com.finnomo.mw.dto.MerchantTransferDTO;
 import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
@@ -318,6 +320,7 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		ticket.setL1Status(ApplicationConstants.APPROVED_STATUS);
 		ticket.setL2Status(ApplicationConstants.PENDING_STATUS);
 		ticket.setImageIds(reversalDto.getImageIds());
+		ticket.setOrderId(reversalDto.getTransactionId());
 
 		revTxnHistory.setVendorSettlementStatus(SettlementStatus.PENDING);
 		revTxnHistory.setTransactionStatus(TransactionStatus.PENDING);
@@ -351,7 +354,7 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 
 		if (agentAccessRights.getMakerChecker().equals(ApplicationConstants.NO_MC)
 				&& (requestType.equals(BORequestType.SALARY_REVERSAL)
-				|| requestType.equals(BORequestType.P2P_INWARD_REVERSAL))) {
+						|| requestType.equals(BORequestType.P2P_INWARD_REVERSAL))) {
 			AgentActionDto agentActionDto = AgentActionDto.builder().approveReason("no_mc agent")
 					.agentId(String.valueOf(agentDetail.getAgentDetailId()))
 					.ticketId(Long.valueOf(revTxnHistory.getTicketId())).approveComment("auto-approved")
@@ -488,8 +491,7 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 				|| TransactionType.PEERTOBANK_TRANSFER.equals(txnType) || TransactionType.BANK_CASHOUT.equals(txnType)
 				|| TransactionType.PEERTOPEER_INWARD_TRANSFER.equals(txnType)
 				|| TransactionType.SALARY_DISBURSAL.equals(txnType)
-				|| TransactionType.SSM_CUSTOMER_CASHIN.equals(txnType)
-				|| TransactionType.REMITTANCE.equals(txnType));
+				|| TransactionType.SSM_CUSTOMER_CASHIN.equals(txnType) || TransactionType.REMITTANCE.equals(txnType));
 	}
 
 	private boolean validateTxnHistory(TransactionHistory txnHistory) {
@@ -538,7 +540,7 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 					new Object[] { transactionHistory.getTicketNum() });
 		}
 
-		BORequestType requestType = BORequestType.COMPLETION;
+		BORequestType requestType = transactionIdDto.getTicketCategory();
 		TicketRequest ticketRequest = ticketRequestFactory.getInstance(requestType);
 		ValidatorUtility.isNotNull(ticketRequest, ResponseCodeConstants.INVALID_TICKET_CATEGORY);
 
@@ -548,22 +550,26 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 				.customerId(transactionHistory.getCustomerId()).recordId(transactionHistory.getTransactionId()).build();
 		agentLevelData.setL1AgentId(String.valueOf(agentDetail.getAgentDetailId()));
 		agentLevelData.setL1AgentName(agentDetail.getAgentName());
-		agentLevelData.setL1ApproveComment(ApplicationConstants.AUTO_APPROVED);
-		agentLevelData.setL1ApproveReason(ApplicationConstants.AUTO_APPROVED);
-		agentLevelData.setL1ApproveStatus(ApprovalStatus.SUCCESS.name());
+		agentLevelData.setL1ApproveComment(transactionIdDto.getL1ApproveComment() != null ? transactionIdDto.getL1ApproveComment() : ApplicationConstants.AUTO_APPROVED);
+		agentLevelData.setL1ApproveReason(transactionIdDto.getL1ApproveReason() != null ? transactionIdDto.getL1ApproveReason() : ApplicationConstants.AUTO_APPROVED);
+		agentLevelData.setL1ApproveStatus(transactionIdDto.getL1ApproveStatus() != null ? transactionIdDto.getL1ApproveStatus() : ApprovalStatus.SUCCESS.name());
 		agentLevelData.setL1ApproveDateTime(DateUtility.getCurrentTimeStamp());
 		agentLevelData.setCustomerId(transactionHistory.getCustomerId());
 
 		Ticket ticket = new Ticket();
 		ticket.setTicketCategory(requestType.name());
 		ticket.setCustomerId(String.valueOf(transactionHistory.getCustomerId()));
-		ticket.setRequesterUserType(ApplicationConstants.MAKER.toUpperCase());
-		ticket.setRequestDescription("Completion Ticket Request");
-		ticket.setRequestSubject(ApplicationConstants.TRANSACTIONS);
+		ticket.setRequesterUserType(transactionIdDto.getRequesterUserType() != null ? transactionIdDto.getRequesterUserType() : AgentLevel.L1.name());
+		ticket.setRequestDescription(transactionIdDto.getRequestDescription());
+		ticket.setRequestSubject(transactionIdDto.getRequestSubject() != null ? transactionIdDto.getRequestSubject() : ApplicationConstants.TRANSACTIONS);
 		ticket.setTicketData(Utility.getString(transactionIdDto));
-		ticket.setL1Status(ApplicationConstants.APPROVED_STATUS);
-		ticket.setL2Status(ApplicationConstants.PENDING_STATUS);
-
+		ticket.setL1Status(transactionIdDto.getL1ApproveStatus() != null ? transactionIdDto.getL1ApproveStatus() : ApplicationConstants.APPROVED_STATUS);
+		ticket.setL2Status(transactionIdDto.getL2ApproveStatus() != null ? transactionIdDto.getL2ApproveStatus() : ApplicationConstants.PENDING_STATUS);
+		ticket.setInitiatedBy(transactionIdDto.getInitiatedBy());
+		ticket.setImageIds(transactionIdDto.getImageIds());
+		ticket.setOrderId(transactionIdDto.getTransactionId());
+		ticket.setNationality(transactionIdDto.getNationality());
+		
 		agentLevelData = agentLevelDataRepository.save(agentLevelData);
 		log.info("agentLevelData saved successfully: {}", agentLevelData);
 		ticket.setAgentLevelDataId(String.valueOf(agentLevelData.getAgentLevelId()));
@@ -573,6 +579,54 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		transactionHistory.setTicketNum(String.valueOf(saveTicketResponse.getTicketId()));
 
 		transactionHistoryRepository.save(transactionHistory);
+
+		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, saveTicketResponse);
+	}
+
+	@Override
+	public ResponseDTO createM2MTicket(HttpServletRequest request, MerchantTransferDTO m2mDto) {
+		BORequestType requestType = BORequestType.B2B_MONEY_MOVEMENT;
+		TicketRequest ticketRequest = ticketRequestFactory.getInstance(requestType);
+		ValidatorUtility.isNotNull(ticketRequest, ResponseCodeConstants.INVALID_TICKET_CATEGORY);
+
+		String agentId = m2mDto.getAgentId();
+		ValidatorUtility.isNotNull(agentId, ResponseCodeConstants.INVALID_AGENT_ID);
+
+		AgentDetail agentDetail = agentDetailRepository.findByAgentId(Long.valueOf(agentId));
+		ValidatorUtility.isNotNull(agentDetail, ResponseCodeConstants.INVALID_AGENT_DETAILS);
+		log.info("agentDetails found for agentId: {}", agentId);
+
+		AgentAccessRights agentAccessRights = agentAccessRightsRepository
+				.findFirstByModuleIgnoreCaseAndUserId(ticketRequest.getAgentModule(), agentId);
+		ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstants.INVALID_AGENT_ACCESS_RIGHTS,
+				new Object[] { agentId, ticketRequest.getAgentModule() });
+		log.info("agentAccessRights found for agentId: {}", agentId);
+
+		AgentLevelData agentLevelData = AgentLevelData.builder().module(requestType).customerId(m2mDto.getCustomerId())
+				.recordId(String.valueOf(m2mDto.getCustomerId())).build();
+		agentLevelData.setL1AgentId(String.valueOf(agentDetail.getAgentDetailId()));
+		agentLevelData.setL1AgentName(agentDetail.getAgentName());
+		agentLevelData.setL1ApproveComment(ApplicationConstants.AUTO_APPROVED);
+		agentLevelData.setL1ApproveReason(ApplicationConstants.AUTO_APPROVED);
+		agentLevelData.setL1ApproveStatus(ApprovalStatus.SUCCESS.name());
+		agentLevelData.setL1ApproveDateTime(DateUtility.getCurrentTimeStamp());
+		agentLevelData.setCustomerId(m2mDto.getCustomerId());
+
+		Ticket ticket = new Ticket();
+		ticket.setTicketCategory(requestType.name());
+		ticket.setCustomerId(String.valueOf(m2mDto.getCustomerId()));
+		ticket.setRequesterUserType(ApplicationConstants.MAKER.toUpperCase());
+		ticket.setRequestDescription("M2M Ticket creation");
+		ticket.setRequestSubject("Ticket for M2M");
+		ticket.setTicketData(Utility.getString(m2mDto));
+		ticket.setL1Status(ApplicationConstants.APPROVED_STATUS);
+		ticket.setL2Status(ApplicationConstants.PENDING_STATUS);
+
+		agentLevelData = agentLevelDataRepository.save(agentLevelData);
+		log.info("agentLevelData saved successfully: {}", agentLevelData);
+		ticket.setAgentLevelDataId(String.valueOf(agentLevelData.getAgentLevelId()));
+		SaveTicketResponse saveTicketResponse = coreTicketService.saveTicket(ticket);
+		ValidatorUtility.isNotNull(saveTicketResponse, ResponseCodeConstants.EXCEPTION_CODE);
 
 		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, saveTicketResponse);
 	}

@@ -18,7 +18,7 @@ spec:
         image: acripaydev.azurecr.io/mw-ticket-mgmt
         
         ports:
-        - containerPort: 9013
+        - containerPort: 8080
         env:
        # - name: JDBC_URL
         #  value: jdbc:properties:/etc/config/jdbc.properties

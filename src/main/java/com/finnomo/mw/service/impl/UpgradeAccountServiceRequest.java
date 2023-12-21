@@ -21,6 +21,7 @@ import com.finnomo.mw.grpc.config.UpdateAccountService.UserAccountStatusUpdateRe
 import com.finnomo.mw.grpc.config.UserAccountServiceGrpc;
 import com.finnomo.mw.grpc.config.UserAccountServiceGrpc.UserAccountServiceBlockingStub;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.utility.CorrelationClientInterceptor;
 import com.finnomo.mw.utility.One97PayWalletWebEncription;
 import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.ValidatorUtility;
@@ -41,6 +42,8 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 
 	@Value("${registration.grpc.port}")
 	String grpcPort;
+	@Autowired
+	private Utility utility;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -60,9 +63,10 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 				log.error("No existing L1 agent request found for ticketId : {}", agentActionDto.getTicketId());
 				return responseDTOBuilder.build(ResponseCodeConstants.NO_DATA_FOUND_CODE);
 			}
+			String correlationId = utility.getCorrelationIdForNextCall();
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(registrationUrl, Integer.valueOf(grpcPort))
-					.usePlaintext().build();
-
+					.usePlaintext().intercept(new CorrelationClientInterceptor(correlationId)).build();
+			
 			UserAccountServiceBlockingStub stub = UserAccountServiceGrpc.newBlockingStub(channel);
 
 			MessageResponse grpcResponse = stub.performUserStatusUpdateAction(

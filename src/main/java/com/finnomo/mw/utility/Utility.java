@@ -2,11 +2,16 @@ package com.finnomo.mw.utility;
 
 import java.io.IOException;
 import java.net.InetAddress;
+import java.util.Base64;
 import java.util.Optional;
+import java.util.UUID;
 
 import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -17,6 +22,7 @@ import com.finnomo.mw.enums.Channel;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
+@Component
 public class Utility {
 
 	private static ObjectMapper objectMapper = new ObjectMapper();
@@ -59,6 +65,9 @@ public class Utility {
 		}
 		return null;
 	}
+	
+	
+
 
 	public static <T> T getTicketData(String data, Class<T> elementClass) {
 		try {
@@ -157,4 +166,29 @@ public class Utility {
 		}
 	}
 
+
+	public String getCorrelationIdForNextCall() {
+		String token;
+		try {
+			HttpServletRequest servletRequest = ((ServletRequestAttributes) RequestContextHolder
+					.currentRequestAttributes()).getRequest();
+			if (servletRequest == null)
+				token = UUID.randomUUID().toString();
+			else
+				token = servletRequest.getHeader(ApplicationConstants.X_CORRELATION_ID);
+		} catch (Exception e) {
+			log.info("This is not http request");
+			token = UUID.randomUUID().toString();
+		}
+		log.info("correlation id to pass  in next call is : " + token);
+		return token;
+	}
+	
+	public static String encrypt(String object) {
+		return Base64.getEncoder().encodeToString(object.getBytes());
+	}
+
+	public static String decrypt(String object) {
+		return new String(Base64.getDecoder().decode(object.getBytes()));
+	}
 }

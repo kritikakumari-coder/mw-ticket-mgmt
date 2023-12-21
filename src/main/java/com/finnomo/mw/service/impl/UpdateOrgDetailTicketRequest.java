@@ -162,6 +162,19 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 			updateAddressFields(orgUpdateDetailDto.getAddressOfHq(), address);
 			masterData.addOrgAddress(address);
 		}
+		
+		if (orgUpdateDetailDto.getCardDeliveryAddress() != null) {
+			Address address = addressRepository.findFirstByCustomerIdAndCustomerAddressTypeAndUserType(customerId,
+					AddressTypeEnum.DELIVERY, AddressUserType.ORGANIZATION);
+			if (address == null)
+				address = Address.builder().customerId(customerId).addressType(AddressTypeEnum.DELIVERY)
+						.userType(AddressUserType.ORGANIZATION).build();
+
+			log.info("updating secondary address");
+			updateAddressFields(orgUpdateDetailDto.getCardDeliveryAddress(), address);
+			masterData.addOrgAddress(address);
+		}
+
 
 		List<SignatoryUpdateModel> signatories = orgUpdateDetailDto.getSignatories();
 		if (CollectionUtils.isNotEmpty(signatories)) {

@@ -1,5 +1,6 @@
 package com.finnomo.mw.mw.repo;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -12,6 +13,8 @@ import com.finnomo.mw.grpc.config.RegulatoryRequestRepository.RegulatoryResponse
 import com.finnomo.mw.grpc.config.RegulatoryRequestRepositoryServiceGrpc;
 import com.finnomo.mw.grpc.config.RegulatoryRequestRepositoryServiceGrpc.RegulatoryRequestRepositoryServiceBlockingStub;
 import com.finnomo.mw.model.MWRegulatoryRequest;
+import com.finnomo.mw.utility.CorrelationClientInterceptor;
+import com.finnomo.mw.utility.Utility;
 
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
@@ -26,13 +29,16 @@ public class MWRegulatoryRequestRepository {
 
 	@Value("${registration.grpc.port}")
 	private String port;
+	@Autowired
+	private Utility utility;
 
 	public MWRegulatoryRequest findFirstByCustomerIdAndActionAndRegulatoryRequestType(Long customerId,
 			ActionType action, RegulatoryRequestType requestType) {
 		try {
 			ObjectMapper mapper = new ObjectMapper();
+			String correlationId = utility.getCorrelationIdForNextCall();
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
-					.build();
+					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 
 			RegulatoryRequestRepositoryServiceBlockingStub stub = RegulatoryRequestRepositoryServiceGrpc
 					.newBlockingStub(channel);
@@ -53,8 +59,9 @@ public class MWRegulatoryRequestRepository {
 	public MWRegulatoryRequest findByCustomerIdAndAction(Long customerId, ActionType action) {
 		try {
 			ObjectMapper mapper = new ObjectMapper();
+			String correlationId = utility.getCorrelationIdForNextCall();
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
-					.build();
+					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 
 			RegulatoryRequestRepositoryServiceBlockingStub stub = RegulatoryRequestRepositoryServiceGrpc
 					.newBlockingStub(channel);
@@ -74,8 +81,9 @@ public class MWRegulatoryRequestRepository {
 	public MWRegulatoryRequest save(MWRegulatoryRequest mwRegulatoryRequest) {
 		try {
 			ObjectMapper mapper = new ObjectMapper();
+			String correlationId = utility.getCorrelationIdForNextCall();
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
-					.build();
+					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 
 			RegulatoryRequestRepositoryServiceBlockingStub stub = RegulatoryRequestRepositoryServiceGrpc
 					.newBlockingStub(channel);
