@@ -62,4 +62,7 @@ public class ApplicationConstants {
 	public static final String ALL = "all";
 	
 	public static final String X_CORRELATION_ID = "X-CorrelationID";
+	public static final String TXN_COMPLETION = "/txn-completion";
+	public static final String ADD_MONEY = "/addMoney";
+	public static final String COMPLETE = "/complete";
 }
