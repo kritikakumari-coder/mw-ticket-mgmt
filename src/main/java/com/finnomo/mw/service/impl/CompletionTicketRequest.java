@@ -50,9 +50,6 @@ public class CompletionTicketRequest implements TicketRequest {
 	private TransactionHistoryRepository transactionHistoryRepository;
 
 	@Autowired
-	private PaymentService paymentService;
-
-	@Autowired
 	private UserValidationService userValidationService;
 
 	@Override
@@ -77,9 +74,10 @@ public class CompletionTicketRequest implements TicketRequest {
 		if (ApplicationConstants.APPROVED_STATUS.equals(agentActionDto.getApproveStatus().toString())
 				&& ApplicationConstants.APPROVED_STATUS.equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())) {
 			responseCode = ResponseCodeConstants.SUCCESS_CODE;
-			if (isDeregistered(request, transactionHistory)) {
-				responseDTO = paymentService.chargeBackInUnSettle(request, transactionHistory, null, null);
-			} else if(TransactionType.ADD_MONEY.equals(transactionHistory.getTransactionType())){
+//			if (isDeregistered(request, transactionHistory)) {
+//				responseDTO = paymentService.chargeBackInUnSettle(request, transactionHistory, null, null);
+//			}
+				if(TransactionType.ADD_MONEY.equals(transactionHistory.getTransactionType())){
 				log.info("pending txn completion started for txnId: {} and txnType: {}",
 						transactionHistory.getTransactionId(), transactionHistory.getTransactionType());
 				String url = mwPaymentUrl + ApplicationConstants.ADD_MONEY + ApplicationConstants.COMPLETE;
@@ -125,9 +123,10 @@ public class CompletionTicketRequest implements TicketRequest {
 		} else if (ApplicationConstants.REJECTED_STATUS.equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())
 				&& ApplicationConstants.APPROVED_STATUS.equals(agentActionDto.getApproveStatus().toString())) {
 			responseCode = ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY;
-			if (isDeregistered(request, transactionHistory)) {
-				responseDTO = paymentService.chargeBackInUnSettle(request, transactionHistory, null, null);
-			} else if(TransactionType.ADD_MONEY.equals(transactionHistory.getTransactionType())){
+//			if (isDeregistered(request, transactionHistory)) {
+//				responseDTO = paymentService.chargeBackInUnSettle(request, transactionHistory, null, null);
+//			}
+				if(TransactionType.ADD_MONEY.equals(transactionHistory.getTransactionType())){
 				log.info("pending txn completion started for txnId: {} and txnType: {}",
 						transactionHistory.getTransactionId(), transactionHistory.getTransactionType());
 				String url = mwPaymentUrl + ApplicationConstants.ADD_MONEY + ApplicationConstants.COMPLETE;
@@ -194,6 +193,7 @@ public class CompletionTicketRequest implements TicketRequest {
 		return responseDTOBuilder.build(responseCode);
 	}
 
+	@SuppressWarnings("unused")
 	private boolean isDeregistered(HttpServletRequest request, TransactionHistory transactionHistory) {
 		try {
 			UserValidationDto userValidationDto = UserValidationDto.builder()
