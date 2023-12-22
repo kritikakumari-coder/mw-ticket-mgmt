@@ -81,6 +81,7 @@ public class CompletionTicketRequest implements TicketRequest {
 				log.info("pending txn completion started for txnId: {} and txnType: {}",
 						transactionHistory.getTransactionId(), transactionHistory.getTransactionType());
 				String url = mwPaymentUrl + ApplicationConstants.ADD_MONEY + ApplicationConstants.COMPLETE;
+				log.info("Url : {} to call another service.", url);
 				
 				TxnCompletionDTO txnCompletionDto = new TxnCompletionDTO();
 				txnCompletionDto.setPayerTransactionHistory(transactionHistory);
@@ -102,6 +103,7 @@ public class CompletionTicketRequest implements TicketRequest {
 				log.info("pending txn completion started for txnId: {} and txnType: {}",
 						transactionHistory.getTransactionId(), transactionHistory.getTransactionType());
 				String url = mwPaymentUrl + ApplicationConstants.TXN_COMPLETION;
+				log.info("Url : {} to call another service.", url);
 				
 				TxnCompletionDTO txnCompletionDto = new TxnCompletionDTO();
 				txnCompletionDto.setPayerTransactionHistory(transactionHistory);
@@ -130,6 +132,7 @@ public class CompletionTicketRequest implements TicketRequest {
 				log.info("pending txn completion started for txnId: {} and txnType: {}",
 						transactionHistory.getTransactionId(), transactionHistory.getTransactionType());
 				String url = mwPaymentUrl + ApplicationConstants.ADD_MONEY + ApplicationConstants.COMPLETE;
+				log.info("Url : {} to call another service.", url);
 				
 				TxnCompletionDTO txnCompletionDto = new TxnCompletionDTO();
 				txnCompletionDto.setPayerTransactionHistory(transactionHistory);
@@ -151,6 +154,7 @@ public class CompletionTicketRequest implements TicketRequest {
 				log.info("pending txn completion started for txnId: {} and txnType: {}",
 						transactionHistory.getTransactionId(), transactionHistory.getTransactionType());
 				String url = mwPaymentUrl + ApplicationConstants.TXN_COMPLETION;
+				log.info("Url : {} to call another service.", url);
 				
 				TxnCompletionDTO txnCompletionDto = new TxnCompletionDTO();
 				txnCompletionDto.setPayerTransactionHistory(transactionHistory);
