@@ -35,7 +35,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class SsmCustomerCashinReversal implements TicketRequest{
 	
-	@Value("${mw.payment.url}")
+	@Value("${mw.payment.grpc.url}")
 	String paymentUrl;
 
 	@Value("${payment.grpc.port}")
