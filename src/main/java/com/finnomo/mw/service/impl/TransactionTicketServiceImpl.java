@@ -11,6 +11,7 @@ import javax.validation.Valid;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -19,15 +20,20 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.enums.SettlementStatus;
+import com.finnomo.mw.core.enums.TransactionAction;
 import com.finnomo.mw.core.enums.TransactionStatus;
 import com.finnomo.mw.core.enums.TransactionSubStatus;
+import com.finnomo.mw.core.enums.TransactionSubType;
 import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.AgentDetail.AgentLevel;
 import com.finnomo.mw.core.model.AgentLevelData;
 import com.finnomo.mw.core.model.CustomerProfile;
+import com.finnomo.mw.core.model.PayerPayee;
+import com.finnomo.mw.core.model.PayerPayeeBuilder;
 import com.finnomo.mw.core.model.ReversalTransactionHistory;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.core.model.TransactionHistory;
+import com.finnomo.mw.core.model.TransactionHistoryBuilder;
 import com.finnomo.mw.core.repo.AgentDetailRepository;
 import com.finnomo.mw.core.repo.AgentLevelDataRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
@@ -46,9 +52,11 @@ import com.finnomo.mw.dto.ReversalDto;
 import com.finnomo.mw.dto.SaveTicketResponse;
 import com.finnomo.mw.dto.TransactionIdDto;
 import com.finnomo.mw.enums.BORequestType;
+import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.ClickAction;
 import com.finnomo.mw.enums.TransactionType;
 import com.finnomo.mw.exception.ValidationException;
+import com.finnomo.mw.exception.WebClientException;
 import com.finnomo.mw.factory.TicketRequestFactory;
 import com.finnomo.mw.model.AgentAccessRights;
 import com.finnomo.mw.mw.repo.AgentAccessRightsRepository;
@@ -58,7 +66,9 @@ import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.service.TransactionTicketService;
 import com.finnomo.mw.service.UpdateTicketService;
 import com.finnomo.mw.service.UserBasedMessageService;
+import com.finnomo.mw.utility.AmountUtility;
 import com.finnomo.mw.utility.DateUtility;
+import com.finnomo.mw.utility.IdGeneration;
 import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.ValidatorUtility;
 
@@ -352,6 +362,13 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 				.transactionHistory(transactionHistory).reversalTransactionHistory(revTxnHistory)
 				.transactionType(revTxnHistory.getTransactionType()).build());
 
+		// saving reversal entry into txn history entity also
+		TransactionHistory reversalHistory = buildReversalEntryInTxnHistory(request,
+				transactionHistory);
+		
+		log.info("Reversal Transaction History saved successfully: {}", reversalHistory);
+		transactionHistoryRepository.save(reversalHistory);
+
 		if (agentAccessRights.getMakerChecker().equals(ApplicationConstants.NO_MC)
 				&& (requestType.equals(BORequestType.SALARY_REVERSAL)
 						|| requestType.equals(BORequestType.P2P_INWARD_REVERSAL))) {
@@ -366,6 +383,66 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		sendReversalInitiateNotification(transactionHistory);
 
 		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, saveTicketResponse);
+	}
+
+	private TransactionHistory buildReversalEntryInTxnHistory(HttpServletRequest request,
+			TransactionHistory txnHistory) {
+		TransactionHistory reversalTransactionHistory = new TransactionHistory();
+		try {
+			log.info("build Reversal Txn History");
+			Channel channel = Utility.getChannel(request);
+			PayerPayee payerPayeeParams = PayerPayeeBuilder.buildReversalPayerPayee(txnHistory);
+			Double actualAmount = txnHistory.getTransactionAmount();
+			Double fee = txnHistory.getTransactionFee();
+			Double balance = txnHistory.getCustomerClosingBalance();
+			Double totalAmount = AmountUtility.calculateTotalAmount(actualAmount, fee, 0.0, 0.0);
+			String txnId = IdGeneration.getTransactionId(txnHistory.getPayerMobileNo(),
+					ResponseCodeConstants.TXN_REVERSAL_CODE);
+
+			TransactionType txnType = txnHistory.getTransactionType().getReversalTxnType();
+
+			TransactionHistory childTxnHistory = TransactionHistoryBuilder
+					.setRequiredParams(payerPayeeParams, txnHistory.getCustomerId(), txnId, balance, actualAmount,
+							txnType, txnHistory.getRequestId())
+					.setTransactionTotalAmount(totalAmount).setTransactionFee(fee)
+					.setTransactionAction(TransactionAction.CREDIT)
+					.setTransactionDateTime(new Timestamp(System.currentTimeMillis()))
+					.setTransactionStatus(txnHistory.getTransactionStatus()).setChannel(channel)
+					.setPurposeOfTransaction("Transaction Reversal").build();
+
+			childTxnHistory.setPayeeAmount(actualAmount);
+			childTxnHistory.setTransactionSubType(TransactionSubType.REVERSAL);
+			childTxnHistory.setCreditStatus(TransactionStatus.PENDING);
+			childTxnHistory.setReferenceNum(txnHistory.getReferenceNum());
+			childTxnHistory.setParentTransactionId(txnHistory.getTransactionId());
+			childTxnHistory.setNar1ReferenceNum(txnHistory.getNar1ReferenceNum());
+			childTxnHistory.setNar2ReferenceNum(txnHistory.getNar2ReferenceNum());
+			childTxnHistory.setNar3ReferenceNum(txnHistory.getNar3ReferenceNum());
+			childTxnHistory.setNar4ReferenceNum(txnHistory.getNar4ReferenceNum());
+			childTxnHistory.setNar5ReferenceNum(txnHistory.getNar5ReferenceNum());
+			childTxnHistory.setNar6ReferenceNum(txnHistory.getNar6ReferenceNum());
+			childTxnHistory.setNar7ReferenceNum(txnHistory.getNar7ReferenceNum());
+			childTxnHistory.setNar8ReferenceNum(txnHistory.getNar8ReferenceNum());
+			childTxnHistory.setNar9ReferenceNum(txnHistory.getNar9ReferenceNum());
+			childTxnHistory.setNar10ReferenceNum(txnHistory.getNar10ReferenceNum());
+			childTxnHistory.setCostEquivalentAmount(txnHistory.getCostEquivalentAmount());
+			childTxnHistory.setVodafoneComission(txnHistory.getVodafoneComission());
+			childTxnHistory.setVendorComission(txnHistory.getVendorComission());
+			childTxnHistory.setFxCurrency(txnHistory.getFxCurrency());
+			childTxnHistory.setFxGainAmount(txnHistory.getFxGainAmount());
+			childTxnHistory.setFxGainExchangeRate(txnHistory.getFxGainExchangeRate());
+			childTxnHistory.setFxGainVendorCommission(txnHistory.getFxGainVendorCommission());
+			childTxnHistory.setFxGainVodafoneCommission(txnHistory.getFxGainVodafoneCommission());
+
+			BeanUtils.copyProperties(childTxnHistory, reversalTransactionHistory);
+
+			log.info("ReversalTxnHIstory :{} ", reversalTransactionHistory);
+			return reversalTransactionHistory;
+
+		} catch (Exception e) {
+			log.error("Error in buildReversalTxnHistory: {}, {}", e.getMessage(), ExceptionUtils.getStackTrace(e));
+			throw new WebClientException(e.getMessage());
+		}
 	}
 
 	private AgentAccessDetailMasterData getAgentAccessDetail(HttpServletRequest request, TicketRequest ticketRequest) {
