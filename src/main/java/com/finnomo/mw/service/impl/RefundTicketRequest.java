@@ -93,9 +93,11 @@ public class RefundTicketRequest implements TicketRequest {
 				break;
 		}
 
-		if(responseDTO != null && responseDTO.getStatusCode() == ResponseCodeConstants.SUCCESS_CODE) {
+		if (responseDTO != null && responseDTO.getStatusCode() == ResponseCodeConstants.SUCCESS_CODE) {
 			HashMap<String, Object> hm = new HashMap<String, Object>();
 			hm.put("transactionStatus", reversalDto.getTxnStatus());
+			hm.put("creditStatus", reversalDto.getTxnStatus());
+
 			transactionHistoryRepository.update(reversalDto.getTransactionId(), hm);
 		}
 		log.info("Response from reversalTxn : {}", responseDTO);
