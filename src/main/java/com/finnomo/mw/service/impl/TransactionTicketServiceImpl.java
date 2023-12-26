@@ -545,6 +545,11 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		ValidatorUtility.isNotNull(ticketRequest, ResponseCodeConstants.INVALID_TICKET_CATEGORY);
 
 		AgentDetail agentDetail = getAgentDetail(request, ticketRequest);
+		if (transactionIdDto.getL1ApproveStatus() != null
+				&& (TransactionStatus.FAILURE.name().equals(transactionIdDto.getL1ApproveStatus())
+						|| TransactionStatus.REJECTED.name().equals(transactionIdDto.getL1ApproveStatus()))) {
+			transactionIdDto.setL1ApproveStatus(TransactionStatus.REJECTED.name());
+		}
 
 		AgentLevelData agentLevelData = AgentLevelData.builder().module(requestType)
 				.customerId(transactionHistory.getCustomerId()).recordId(transactionHistory.getTransactionId()).build();
