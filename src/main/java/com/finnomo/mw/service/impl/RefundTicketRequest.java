@@ -1,5 +1,7 @@
 package com.finnomo.mw.service.impl;
 
+import java.util.HashMap;
+
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,6 +11,7 @@ import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.enums.TransactionStatus;
 import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.Ticket;
+import com.finnomo.mw.core.repo.TransactionHistoryRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.ResponseDTO;
@@ -35,6 +38,9 @@ public class RefundTicketRequest implements TicketRequest {
 	
 	@Autowired
 	private IMTPaymentReversalService imtPaymentReversalService;
+
+	@Autowired
+	private TransactionHistoryRepository transactionHistoryRepository;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -87,6 +93,12 @@ public class RefundTicketRequest implements TicketRequest {
 				break;
 		}
 
+		if(responseDTO != null && responseDTO.getStatusCode() == ResponseCodeConstants.SUCCESS_CODE) {
+			HashMap<String, Object> hm = new HashMap<String, Object>();
+			hm.put("transactionStatus", reversalDto.getTxnStatus());
+			transactionHistoryRepository.update(reversalDto.getTransactionId(), hm);
+		}
+		log.info("Response from reversalTxn : {}", responseDTO);
 		return responseDTO;
 	}
 
