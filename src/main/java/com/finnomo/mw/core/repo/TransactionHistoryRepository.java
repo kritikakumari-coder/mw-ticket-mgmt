@@ -2,6 +2,7 @@ package com.finnomo.mw.core.repo;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 import javax.annotation.PostConstruct;
 
@@ -9,6 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.constants.APIConstants;
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.core.model.TransactionHistory;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.utility.SearchCriteria;
@@ -50,9 +53,16 @@ public class TransactionHistoryRepository {
 
 	public TransactionHistory save(TransactionHistory transactionHistory) {
 
-		ResponseDTO responseDTO = webClient.callCorePost(transactionHistoryBaseUrl.concat(SAVE), transactionHistory,
+	    ResponseDTO responseDTO = webClient.callCorePost(transactionHistoryBaseUrl.concat(SAVE), transactionHistory,
 				null);
 		return webClient.getFirstInstance(responseDTO, TransactionHistory.class);
+	}
+
+	public ResponseDTO update(String txnId, Map<String, Object> hm) {
+
+		return webClient.updateCore(TRANSACTION_HISTORY.concat(APIConstants.UPDATE)
+				.concat(ApplicationConstants.FORWARD_SLASH).concat(txnId), hm, ResponseDTO.class);
+
 	}
 
 }
