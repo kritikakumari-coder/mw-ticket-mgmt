@@ -17,18 +17,22 @@ import lombok.ToString;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class OrganisationServiceChargeDTO implements Serializable{
-	
+public class OrganisationServiceChargeDTO implements Serializable {
+
 	/**
 	 * 
 	 */
 	private static final long serialVersionUID = 1L;
-	
+
 	private Double startRange;
 	private Double endRange;
 	private Double vodafoneComm;
 	private Double vodafoneCommFlat;
-	
+
 	private CommssionType commisionType;
-	
+	private Double merchantCommissionValue;
+	private Double merchantCommissionValueFlat;
+	private String txnSubType;
+	private String commissionSource;
+
 }
