@@ -300,6 +300,13 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 			if (updateDetails.getIsNotificationEnabled() != null)
 				profile.setIsNotificationEnabled(updateDetails.getIsNotificationEnabled());
 			profile.setIsBiometricPopUp(ObjectUtils.defaultIfNull(updateDetails.getIsBiometricPopUp(), profile.getIsBiometricPopUp()));
+			if (orgUpdateDetailDto.getAddressOfHq() != null) {
+				profile.setLongitude(StringUtils.defaultIfBlank(orgUpdateDetailDto.getAddressOfHq().getLongitude()
+						, profile.getLongitude()));
+				profile.setLatitude(StringUtils.defaultIfBlank(orgUpdateDetailDto.getAddressOfHq().getLatitude()
+						, profile.getLatitude()));
+			}
+
 			masterData.setCustomerProfile(profile);
 		}
 	}
