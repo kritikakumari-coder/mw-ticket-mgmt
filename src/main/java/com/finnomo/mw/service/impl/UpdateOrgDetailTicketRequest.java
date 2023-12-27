@@ -408,8 +408,15 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		OrgCommission.builder().orgCode(String.valueOf(customerId)).slabStart(orgServiceChargeDTO.getStartRange())
 				.slabEnd(orgServiceChargeDTO.getEndRange()).commissionValue(orgServiceChargeDTO.getVodafoneComm())
 				.commissionType(orgServiceChargeDTO.getCommisionType())
-				.dateTimeOfLastUpdate(DateUtility.getCurrentTimeStamp()).commissionSource("MERCHANT")
-				.commissionValueFlat(orgServiceChargeDTO.getVodafoneCommFlat()).build()
+				.dateTimeOfLastUpdate(DateUtility.getCurrentTimeStamp())
+				.commissionSource(
+						orgServiceChargeDTO.getCommissionSource() != null ? orgServiceChargeDTO.getCommissionSource()
+								: "MERCHANT")
+				.commissionValueFlat(orgServiceChargeDTO.getVodafoneCommFlat())
+				.merchantCommissionValue(orgServiceChargeDTO.getMerchantCommissionValue())
+				.merchantCommissionValueFlat(orgServiceChargeDTO.getMerchantCommissionValueFlat())
+				.txnSubType(orgServiceChargeDTO.getTxnSubType())
+				.commissionSource(orgServiceChargeDTO.getCommissionSource()).build()
 
 		).collect(Collectors.toList());
 		masterData.setOrgServiceCharge(updatedServiceCharge);
