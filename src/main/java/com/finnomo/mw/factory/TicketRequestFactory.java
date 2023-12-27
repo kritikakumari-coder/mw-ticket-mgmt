@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.service.impl.AddMoneyViaVibanServiceImpl;
 import com.finnomo.mw.service.impl.AmlUpdateTicketRequest;
 import com.finnomo.mw.service.impl.AtmCommissionPostingTicketRequest;
 import com.finnomo.mw.service.impl.B2BMoneyMovementServiceImpl;
@@ -120,6 +121,8 @@ public class TicketRequestFactory {
 	private OffusSettlementATN offusSettlementATN;
 	@Autowired
 	private OffusSettlementATN offusSettlementMismatch;
+	@Autowired
+	private AddMoneyViaVibanServiceImpl addMoneyViaVibanServiceImpl;
 
 	@Autowired
 	private PeriodicRejectTransferServiceImpl periodicRejectTransferServiceImpl;
@@ -127,140 +130,143 @@ public class TicketRequestFactory {
 	public TicketRequest getInstance(BORequestType requestType) {
 		TicketRequest ticketRequest = null;
 		switch (requestType) {
-			case UPDATE_KYC:
-				ticketRequest = updateKycTicketRequest;
-				break;
-			case RESUBMIT_KYC:
-				ticketRequest = resubmitKycTicketRequest;
-				break;
-			case REGISTRATION:
-			case REGISTRATION_BO:
-				ticketRequest = registrationTicketRequest;
-				break;
-			case RESUBMIT_ORG_KYC:
-				ticketRequest = orgResubmitKycTicketRequest;
-				break;
-			case DEREGISTRATION:
-				ticketRequest = deregisterTicketRequest;
-				break;
-			case ORGANIZATION_UPDATE:
-				ticketRequest = updateOrgDetailTicketRequest;
-				break;
-			case ORGANIZATION_BANK_ACCOUNT_UPDATE:
-				ticketRequest = updateOrgBankTicketRequest;
-				break;
-			case MERCHANT_FUNCTIONALITY_MODIFICATION:
-				ticketRequest = updateOrgFunctionalityTicketRequest;
-				break;
-			case MERCHANT_UPGRADE:
-				ticketRequest = merchantUpgradeTicketRequest;
-				break;
-			case MERCHANT_CR_EXPIRY_UPDATE:
-				ticketRequest = merCrExpiryUpdateTicketRequest;
-				break;
-			case FRAUD_LOCK:
-			case FRAUD_UNLOCK:
-			case UPD_TXN_STS_LOCK:
-			case UPD_TXN_STS_UNLOCK:
-			case UPD_TXN_ACT_STS_LOCK:
-			case UPD_TXN_ACT_STS_UNLOCK:
-			case PERMANENT_BLACKLIST:
-			case ACTIVE:
-			case DORMAT_UNLOCK:
-			case PERMANENT_LOCK:
-			case PERMANENT_UNLOCK:
-			case ORG_FRAUD_LOCK:
-			case ORG_FRAUD_UNLOCK:
-			case ORG_TRANSACTION_LOCK:
-			case ORG_TRANSACTION_UNLOCK:
-			case ORG_TRANSACTION_AND_PROFILE_LOCK:
-			case ORG_TRANSACTION_AND_PROFILE_UNLOCK:
-			case ORG_PERMANENT_BLACKLIST:
-			case ORG_ACTIVE:
-			case ORG_DORMAT_UNLOCK:
-			case ORG_PERMANENT_LOCK:
-			case ORG_PERMANENT_UNLOCK:
-				ticketRequest = upgradeAccountServiceRequest;
-				break;
-			case CLAIM_ACCOUNT:
-				ticketRequest = claimAccountServiceRequest;
-				break;
-			case DELINK_ACCOUNT:
-				ticketRequest = delinkAccountServiceRequest;
-				break;
-			case ORG_KYC:
-				ticketRequest = orgKycTicketRequest;
-				break;
-			case AML_PENDING_FOR_CUSTOMER_ON_BOARD:
-			case AML_PENDING_FOR_ORGANIZATION_ON_BOARD:
-				ticketRequest = amlUpdateTicketRequest;
-				break;
-			case B2B_MONEY_MOVEMENT:
-				ticketRequest = b2bMoneyMovementServiceImpl;
-				break;
-			case CASHOUT_ATM:
-			case CASHIN_ATM:
-				ticketRequest = cashInATM;
-				break;
-			case NO_COMMISSION_POSTING:
-				ticketRequest = atmCommissionPostingTicketRequest;
-				break;
-			case SALARY_REVERSAL:
-				ticketRequest = salaryReversal;
-				break;
-			case SSM_CUSTOMER_CASHIN_REVERSAL:
-				ticketRequest = ssmCustomerCashinReversal;
-				break;
-			case REFUND:
-				ticketRequest = refund;
-				break;
-			case EXTEND_CASHBACK:
-				ticketRequest = extendCashback;
-				break;
-			case CASHBACK:
-				ticketRequest = cashback;
-				break;
-			case RESET_PASSWORD:
-				ticketRequest = resetPassword;
-				break;
-			case COMPLETION:
-				ticketRequest = completionTicketRequest;
-				break;
-			case MANUAL_REGISTRATION:
-				ticketRequest = manualRegistration;
-				break;
-			case QCB_TECH_TICKET:
-				ticketRequest = qcbTechTicketRequest;
-				break;
-			case P2P_INWARD_REVERSAL:
-				ticketRequest = p2pInwardTransferReversal;
-				break;
-			case PERIODIC_REJECTED_TRANSFER:
-				ticketRequest = periodicRejectTransferServiceImpl;
-				break;
-			case WPS_CONSENT_REMOVAL:
-				ticketRequest = removeConsentServiceImpl;
-				break;
-			case MANUAL_ADJUSTMENT:
-				ticketRequest = manualAdjustment;
-				break;
-			case WPS_AMOUNT_RELEASE:
-				ticketRequest = releaseTicketRequest;
-				break;
-			case NO_SETTLEMENT_FILE_CBQ:
-				ticketRequest = offusSettlementCBQ;
-				break;
-			case NO_SETTLEMENT_FILE_VFQ:
-				ticketRequest = offusSettlementCBQ;
-				break;
-			case NO_ATN:
-				ticketRequest = offusSettlementATN;
-				break;
-			case MISMATCH:
-				ticketRequest = offusSettlementMismatch;
-				break;
-			default:
-				break;
+		case UPDATE_KYC:
+			ticketRequest = updateKycTicketRequest;
+			break;
+		case RESUBMIT_KYC:
+			ticketRequest = resubmitKycTicketRequest;
+			break;
+		case REGISTRATION:
+		case REGISTRATION_BO:
+			ticketRequest = registrationTicketRequest;
+			break;
+		case RESUBMIT_ORG_KYC:
+			ticketRequest = orgResubmitKycTicketRequest;
+			break;
+		case DEREGISTRATION:
+			ticketRequest = deregisterTicketRequest;
+			break;
+		case ORGANIZATION_UPDATE:
+			ticketRequest = updateOrgDetailTicketRequest;
+			break;
+		case ORGANIZATION_BANK_ACCOUNT_UPDATE:
+			ticketRequest = updateOrgBankTicketRequest;
+			break;
+		case MERCHANT_FUNCTIONALITY_MODIFICATION:
+			ticketRequest = updateOrgFunctionalityTicketRequest;
+			break;
+		case MERCHANT_UPGRADE:
+			ticketRequest = merchantUpgradeTicketRequest;
+			break;
+		case MERCHANT_CR_EXPIRY_UPDATE:
+			ticketRequest = merCrExpiryUpdateTicketRequest;
+			break;
+		case FRAUD_LOCK:
+		case FRAUD_UNLOCK:
+		case UPD_TXN_STS_LOCK:
+		case UPD_TXN_STS_UNLOCK:
+		case UPD_TXN_ACT_STS_LOCK:
+		case UPD_TXN_ACT_STS_UNLOCK:
+		case PERMANENT_BLACKLIST:
+		case ACTIVE:
+		case DORMAT_UNLOCK:
+		case PERMANENT_LOCK:
+		case PERMANENT_UNLOCK:
+		case ORG_FRAUD_LOCK:
+		case ORG_FRAUD_UNLOCK:
+		case ORG_TRANSACTION_LOCK:
+		case ORG_TRANSACTION_UNLOCK:
+		case ORG_TRANSACTION_AND_PROFILE_LOCK:
+		case ORG_TRANSACTION_AND_PROFILE_UNLOCK:
+		case ORG_PERMANENT_BLACKLIST:
+		case ORG_ACTIVE:
+		case ORG_DORMAT_UNLOCK:
+		case ORG_PERMANENT_LOCK:
+		case ORG_PERMANENT_UNLOCK:
+			ticketRequest = upgradeAccountServiceRequest;
+			break;
+		case CLAIM_ACCOUNT:
+			ticketRequest = claimAccountServiceRequest;
+			break;
+		case DELINK_ACCOUNT:
+			ticketRequest = delinkAccountServiceRequest;
+			break;
+		case ORG_KYC:
+			ticketRequest = orgKycTicketRequest;
+			break;
+		case AML_PENDING_FOR_CUSTOMER_ON_BOARD:
+		case AML_PENDING_FOR_ORGANIZATION_ON_BOARD:
+			ticketRequest = amlUpdateTicketRequest;
+			break;
+		case B2B_MONEY_MOVEMENT:
+			ticketRequest = b2bMoneyMovementServiceImpl;
+			break;
+		case CASHOUT_ATM:
+		case CASHIN_ATM:
+			ticketRequest = cashInATM;
+			break;
+		case NO_COMMISSION_POSTING:
+			ticketRequest = atmCommissionPostingTicketRequest;
+			break;
+		case SALARY_REVERSAL:
+			ticketRequest = salaryReversal;
+			break;
+		case SSM_CUSTOMER_CASHIN_REVERSAL:
+			ticketRequest = ssmCustomerCashinReversal;
+			break;
+		case REFUND:
+			ticketRequest = refund;
+			break;
+		case EXTEND_CASHBACK:
+			ticketRequest = extendCashback;
+			break;
+		case CASHBACK:
+			ticketRequest = cashback;
+			break;
+		case RESET_PASSWORD:
+			ticketRequest = resetPassword;
+			break;
+		case COMPLETION:
+			ticketRequest = completionTicketRequest;
+			break;
+		case MANUAL_REGISTRATION:
+			ticketRequest = manualRegistration;
+			break;
+		case QCB_TECH_TICKET:
+			ticketRequest = qcbTechTicketRequest;
+			break;
+		case P2P_INWARD_REVERSAL:
+			ticketRequest = p2pInwardTransferReversal;
+			break;
+		case PERIODIC_REJECTED_TRANSFER:
+			ticketRequest = periodicRejectTransferServiceImpl;
+			break;
+		case WPS_CONSENT_REMOVAL:
+			ticketRequest = removeConsentServiceImpl;
+			break;
+		case MANUAL_ADJUSTMENT:
+			ticketRequest = manualAdjustment;
+			break;
+		case WPS_AMOUNT_RELEASE:
+			ticketRequest = releaseTicketRequest;
+			break;
+		case NO_SETTLEMENT_FILE_CBQ:
+			ticketRequest = offusSettlementCBQ;
+			break;
+		case NO_SETTLEMENT_FILE_VFQ:
+			ticketRequest = offusSettlementCBQ;
+			break;
+		case NO_ATN:
+			ticketRequest = offusSettlementATN;
+			break;
+		case MISMATCH:
+			ticketRequest = offusSettlementMismatch;
+			break;
+		case ADD_MONEY_VIBAN_REFUND:
+			ticketRequest = addMoneyViaVibanServiceImpl;
+			break;
+		default:
+			break;
 		}
 		return ticketRequest;
 	}

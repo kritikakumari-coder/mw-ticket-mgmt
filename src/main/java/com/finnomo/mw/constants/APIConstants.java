@@ -39,5 +39,6 @@ public class APIConstants {
 	public static final String HOLD_AMOUNT_RELEASE_COMPLETE = "/m2p/release/complete";
 	public static final String MANUAL_ADJUSTMENT = "/manualAdjustment";
 	public static final String COMPLETE = "/complete";
+	public static final String TXN_COMPLETION_ADD_MONEY = "/completeVibanAddMoneyRefund";
 
 }
