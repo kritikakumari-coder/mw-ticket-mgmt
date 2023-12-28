@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.service.impl.AddMoneyViaVibanServiceImpl;
 import com.finnomo.mw.service.impl.AmlUpdateTicketRequest;
 import com.finnomo.mw.service.impl.AtmCommissionPostingTicketRequest;
 import com.finnomo.mw.service.impl.B2BMoneyMovementServiceImpl;
@@ -123,6 +124,8 @@ public class TicketRequestFactory {
 	private OffusSettlementATN offusSettlementATN;
 	@Autowired
 	private OffusSettlementATN offusSettlementMismatch;
+	@Autowired
+	private AddMoneyViaVibanServiceImpl addMoneyViaVibanServiceImpl;
 
 	@Autowired
 	private PeriodicRejectTransferServiceImpl periodicRejectTransferServiceImpl;
@@ -263,6 +266,8 @@ public class TicketRequestFactory {
 		case MISMATCH:
 			ticketRequest = offusSettlementMismatch;
 			break;
+		case ADD_MONEY_VIBAN_REFUND:
+			ticketRequest = addMoneyViaVibanServiceImpl;
 		default:
 			break;
 		}
