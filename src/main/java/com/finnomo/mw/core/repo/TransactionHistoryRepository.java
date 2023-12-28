@@ -58,11 +58,5 @@ public class TransactionHistoryRepository {
 		return webClient.getFirstInstance(responseDTO, TransactionHistory.class);
 	}
 
-	public ResponseDTO update(String txnId, Map<String, Object> hm) {
-
-		return webClient.updateCore(TRANSACTION_HISTORY.concat(APIConstants.UPDATE)
-				.concat(ApplicationConstants.FORWARD_SLASH).concat(txnId), hm, ResponseDTO.class);
-
-	}
 
 }

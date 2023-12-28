@@ -38,5 +38,9 @@ public class CustomerAddressDTO {
 	private String customerTown;
 	
 	private String buildingNumber;
+	
+	private String longitude;
+	
+	private String latitude;
 
 }

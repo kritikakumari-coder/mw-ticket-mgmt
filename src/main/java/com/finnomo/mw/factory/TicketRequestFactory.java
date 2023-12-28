@@ -11,6 +11,7 @@ import com.finnomo.mw.service.impl.AtmCommissionPostingTicketRequest;
 import com.finnomo.mw.service.impl.B2BMoneyMovementServiceImpl;
 import com.finnomo.mw.service.impl.Cashback;
 import com.finnomo.mw.service.impl.CashinATM;
+import com.finnomo.mw.service.impl.CashoutAtm;
 import com.finnomo.mw.service.impl.ClaimAccountServiceRequest;
 import com.finnomo.mw.service.impl.CompletionTicketRequest;
 import com.finnomo.mw.service.impl.DelinkAccountServiceRequest;
@@ -89,6 +90,8 @@ public class TicketRequestFactory {
 	private MerchantUpgradeTicketRequest merchantUpgradeTicketRequest;
 	@Autowired
 	private CashinATM cashInATM;
+	@Autowired
+	private CashoutAtm cashOutATM;
 	@Autowired
 	private SalaryReversal salaryReversal;
 	@Autowired
@@ -202,6 +205,7 @@ public class TicketRequestFactory {
 			ticketRequest = b2bMoneyMovementServiceImpl;
 			break;
 		case CASHOUT_ATM:
+			ticketRequest = cashOutATM;
 		case CASHIN_ATM:
 			ticketRequest = cashInATM;
 			break;
@@ -264,7 +268,6 @@ public class TicketRequestFactory {
 			break;
 		case ADD_MONEY_VIBAN_REFUND:
 			ticketRequest = addMoneyViaVibanServiceImpl;
-			break;
 		default:
 			break;
 		}
