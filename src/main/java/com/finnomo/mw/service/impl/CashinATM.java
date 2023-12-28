@@ -49,7 +49,7 @@ public class CashinATM implements TicketRequest {
 
 	@Override
 	public String getAgentModule() {
-		return "complete_atm_dispute";
+		return "ticket_action_on_cashin_atm";
 
 	}
 
