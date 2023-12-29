@@ -492,7 +492,8 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 				|| TransactionType.PEERTOBANK_TRANSFER.equals(txnType) || TransactionType.BANK_CASHOUT.equals(txnType)
 				|| TransactionType.PEERTOPEER_INWARD_TRANSFER.equals(txnType)
 				|| TransactionType.SALARY_DISBURSAL.equals(txnType)
-				|| TransactionType.SSM_CUSTOMER_CASHIN.equals(txnType) || TransactionType.REMITTANCE.equals(txnType));
+				|| TransactionType.SSM_CUSTOMER_CASHIN.equals(txnType) || TransactionType.REMITTANCE.equals(txnType)
+				|| TransactionType.MERCHANT_TO_BANK.equals(txnType));
 	}
 
 	private boolean validateTxnHistory(TransactionHistory txnHistory) {
@@ -556,26 +557,37 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 				.customerId(transactionHistory.getCustomerId()).recordId(transactionHistory.getTransactionId()).build();
 		agentLevelData.setL1AgentId(String.valueOf(agentDetail.getAgentDetailId()));
 		agentLevelData.setL1AgentName(agentDetail.getAgentName());
-		agentLevelData.setL1ApproveComment(transactionIdDto.getL1ApproveComment() != null ? transactionIdDto.getL1ApproveComment() : ApplicationConstants.AUTO_APPROVED);
-		agentLevelData.setL1ApproveReason(transactionIdDto.getL1ApproveReason() != null ? transactionIdDto.getL1ApproveReason() : ApplicationConstants.AUTO_APPROVED);
-		agentLevelData.setL1ApproveStatus(transactionIdDto.getL1ApproveStatus() != null ? transactionIdDto.getL1ApproveStatus() : ApprovalStatus.SUCCESS.name());
+		agentLevelData.setL1ApproveComment(
+				transactionIdDto.getL1ApproveComment() != null ? transactionIdDto.getL1ApproveComment()
+						: ApplicationConstants.AUTO_APPROVED);
+		agentLevelData.setL1ApproveReason(
+				transactionIdDto.getL1ApproveReason() != null ? transactionIdDto.getL1ApproveReason()
+						: ApplicationConstants.AUTO_APPROVED);
+		agentLevelData.setL1ApproveStatus(
+				transactionIdDto.getL1ApproveStatus() != null ? transactionIdDto.getL1ApproveStatus()
+						: ApprovalStatus.SUCCESS.name());
 		agentLevelData.setL1ApproveDateTime(DateUtility.getCurrentTimeStamp());
 		agentLevelData.setCustomerId(transactionHistory.getCustomerId());
 
 		Ticket ticket = new Ticket();
 		ticket.setTicketCategory(requestType.name());
 		ticket.setCustomerId(String.valueOf(transactionHistory.getCustomerId()));
-		ticket.setRequesterUserType(transactionIdDto.getRequesterUserType() != null ? transactionIdDto.getRequesterUserType() : AgentLevel.L1.name());
+		ticket.setRequesterUserType(
+				transactionIdDto.getRequesterUserType() != null ? transactionIdDto.getRequesterUserType()
+						: AgentLevel.L1.name());
 		ticket.setRequestDescription(transactionIdDto.getRequestDescription());
-		ticket.setRequestSubject(transactionIdDto.getRequestSubject() != null ? transactionIdDto.getRequestSubject() : ApplicationConstants.TRANSACTIONS);
+		ticket.setRequestSubject(transactionIdDto.getRequestSubject() != null ? transactionIdDto.getRequestSubject()
+				: ApplicationConstants.TRANSACTIONS);
 		ticket.setTicketData(Utility.getString(transactionIdDto));
-		ticket.setL1Status(transactionIdDto.getL1ApproveStatus() != null ? transactionIdDto.getL1ApproveStatus() : ApplicationConstants.APPROVED_STATUS);
-		ticket.setL2Status(transactionIdDto.getL2ApproveStatus() != null ? transactionIdDto.getL2ApproveStatus() : ApplicationConstants.PENDING_STATUS);
+		ticket.setL1Status(transactionIdDto.getL1ApproveStatus() != null ? transactionIdDto.getL1ApproveStatus()
+				: ApplicationConstants.APPROVED_STATUS);
+		ticket.setL2Status(transactionIdDto.getL2ApproveStatus() != null ? transactionIdDto.getL2ApproveStatus()
+				: ApplicationConstants.PENDING_STATUS);
 		ticket.setInitiatedBy(transactionIdDto.getInitiatedBy());
 		ticket.setImageIds(transactionIdDto.getImageIds());
 		ticket.setOrderId(transactionIdDto.getTransactionId());
 		ticket.setNationality(transactionIdDto.getNationality());
-		
+
 		agentLevelData = agentLevelDataRepository.save(agentLevelData);
 		log.info("agentLevelData saved successfully: {}", agentLevelData);
 		ticket.setAgentLevelDataId(String.valueOf(agentLevelData.getAgentLevelId()));
