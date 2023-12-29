@@ -74,8 +74,9 @@ public class RefundTicketRequest implements TicketRequest {
 				log.error("exception in : IMT reversalTxn : {}", e.getMessage());
 			}
 			break;
+		case MERCHANT_TO_BANK:	
 		case PEERTOBANK_TRANSFER:
-			log.info("doing p2b reversal");
+			log.info("doing p2b/M2B reversal");
 			try {
 				responseDTO = bankPaymentReversalService.reversalTxn(request, reversalDto);
 			} catch (Exception e) {
