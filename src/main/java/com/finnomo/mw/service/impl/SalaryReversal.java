@@ -33,7 +33,7 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 public class SalaryReversal implements TicketRequest{
 
-	@Value("${mw.payment.url}")
+	@Value("${mw.payment.grpc.url}")
 	String paymentUrl;
 
 	@Value("${payment.grpc.port}")

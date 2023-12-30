@@ -1,6 +1,7 @@
 package com.finnomo.mw.service.impl;
 
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -41,27 +42,33 @@ public class SearchTicketServiceImpl implements SearchTicketService{
 	
 	
 	@Override
-	public ResponseEntity<Object> searchTicket(HttpServletRequest request, String url, SearchUserTicketDTO data, Map<String, String> urlParams) {
+	public ResponseDTO searchTicket(HttpServletRequest request, String url, SearchUserTicketDTO data,
+			Map<String, String> urlParams) {
 		ResponseDTO responseDTO = null;
+		List<UserTicketEntity> userTicket = new ArrayList<>();
 		try {
-			if(null != data.getAssignedTo() && !data.getAssignedTo().equalsIgnoreCase(ApplicationConstants.ALL)) {
+			if (null != data.getAssignedTo() && !data.getAssignedTo().equalsIgnoreCase(ApplicationConstants.ALL)) {
 				log.info("Searching ticket for agent id : {}", data.getAssignedTo());
 				data.setTechUserId(Long.valueOf(Utility.getAgentId(request)));
 			}
-		
+			log.info("Searching ticket from core");
 			responseDTO = webClientUtility.searchTicket(url, data, urlParams);
-			log.info("Response from core ticket is : {}", responseDTO.getStatusCode());
-			List<UserTicketEntity> userTicket = webClientUtility.getInstances(responseDTO, UserTicketEntity.class);
-			for(UserTicketEntity ticket : userTicket) {
-				SearchTicketAdditionalDetails additionalDetails = searchTicketFactory.getInstance(ticket);
-				if(!ObjectUtils.isEmpty(additionalDetails)) {
-					additionalDetails.getAdditionalDetails(ticket);
+			userTicket = webClientUtility.getInstances(responseDTO, UserTicketEntity.class);
+			if (!ObjectUtils.isEmpty(userTicket)) {
+				log.info("Number of tickets are : {}", userTicket.size());
+				for (UserTicketEntity ticket : userTicket) {
+					log.info("Taking additional actions on ticket id : {}", ticket.getTicketId());
+					SearchTicketAdditionalDetails additionalDetails = searchTicketFactory.getInstance(ticket);
+					if (!ObjectUtils.isEmpty(additionalDetails)) {
+						additionalDetails.getAdditionalDetails(ticket);
+					}
 				}
+
 			}
-			return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+			return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE,userTicket);
 		} catch (Exception e) {
 			log.error("Error occured while searching ticket : {}", ExceptionUtils.getStackTrace(e));
-			return new ResponseEntity<>(responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE), HttpStatus.OK);
+			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
 		}
 
 	}

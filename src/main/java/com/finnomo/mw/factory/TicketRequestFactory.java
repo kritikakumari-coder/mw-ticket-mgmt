@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.service.impl.AddMoneyViaVibanServiceImpl;
 import com.finnomo.mw.service.impl.AmlUpdateTicketRequest;
 import com.finnomo.mw.service.impl.AtmCommissionPostingTicketRequest;
 import com.finnomo.mw.service.impl.B2BMoneyMovementServiceImpl;
@@ -20,6 +21,8 @@ import com.finnomo.mw.service.impl.ManualAdjustment;
 import com.finnomo.mw.service.impl.ManualRegistration;
 import com.finnomo.mw.service.impl.MerchantCRExpiryUpdateTicketRequest;
 import com.finnomo.mw.service.impl.MerchantUpgradeTicketRequest;
+import com.finnomo.mw.service.impl.OffusSettlementATN;
+import com.finnomo.mw.service.impl.OffusSettlementCBQ;
 import com.finnomo.mw.service.impl.OrgKycTicketRequest;
 import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.P2PInwardTransferReversalService;
@@ -86,9 +89,9 @@ public class TicketRequestFactory {
 	@Autowired
 	private MerchantUpgradeTicketRequest merchantUpgradeTicketRequest;
 	@Autowired
-	private CashoutAtm cashoutAtm;
-	@Autowired
 	private CashinATM cashInATM;
+	@Autowired
+	private CashoutAtm cashOutATM;
 	@Autowired
 	private SalaryReversal salaryReversal;
 	@Autowired
@@ -115,6 +118,14 @@ public class TicketRequestFactory {
 	private ManualAdjustment manualAdjustment;
 	@Autowired
 	private ReleaseTicketRequest releaseTicketRequest;
+	@Autowired
+	private OffusSettlementCBQ offusSettlementCBQ;
+	@Autowired
+	private OffusSettlementATN offusSettlementATN;
+	@Autowired
+	private OffusSettlementATN offusSettlementMismatch;
+	@Autowired
+	private AddMoneyViaVibanServiceImpl addMoneyViaVibanServiceImpl;
 
 	@Autowired
 	private PeriodicRejectTransferServiceImpl periodicRejectTransferServiceImpl;
@@ -194,6 +205,7 @@ public class TicketRequestFactory {
 			ticketRequest = b2bMoneyMovementServiceImpl;
 			break;
 		case CASHOUT_ATM:
+			ticketRequest = cashOutATM;
 		case CASHIN_ATM:
 			ticketRequest = cashInATM;
 			break;
@@ -242,6 +254,20 @@ public class TicketRequestFactory {
 		case WPS_AMOUNT_RELEASE:
 			ticketRequest = releaseTicketRequest;
 			break;
+		case NO_SETTLEMENT_FILE_CBQ:
+			ticketRequest = offusSettlementCBQ;
+			break;
+		case NO_SETTLEMENT_FILE_VFQ:
+			ticketRequest = offusSettlementCBQ;
+			break;
+		case NO_ATN:
+			ticketRequest = offusSettlementATN;
+			break;
+		case MISMATCH:
+			ticketRequest = offusSettlementMismatch;
+			break;
+		case ADD_MONEY_VIBAN_REFUND:
+			ticketRequest = addMoneyViaVibanServiceImpl;
 		default:
 			break;
 		}

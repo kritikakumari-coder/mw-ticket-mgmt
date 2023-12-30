@@ -29,7 +29,7 @@ public class RefundTicketRequest implements TicketRequest {
 
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
-	
+
 	@Autowired
 	private BankPaymentReversalService bankPaymentReversalService;
 	
@@ -38,6 +38,13 @@ public class RefundTicketRequest implements TicketRequest {
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
+
+		log.info("Taking action on ticket id : {}", agentActionDto.getTicketId());
+		if (!ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
+			log.info("status is not success, so returning back");
+			return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
+		}
+		
 		Ticket ticket = agentActionDto.getTicket();
 		
 		log.info("insisde RefundTicketRequest ");
@@ -67,8 +74,9 @@ public class RefundTicketRequest implements TicketRequest {
 				log.error("exception in : IMT reversalTxn : {}", e.getMessage());
 			}
 			break;
+		case MERCHANT_TO_BANK:	
 		case PEERTOBANK_TRANSFER:
-			log.info("doing p2b reversal");
+			log.info("doing p2b/M2B reversal");
 			try {
 				responseDTO = bankPaymentReversalService.reversalTxn(request, reversalDto);
 			} catch (Exception e) {
@@ -76,10 +84,11 @@ public class RefundTicketRequest implements TicketRequest {
 			}
 			break;
 
-		default:
-			break;
+			default:
+				break;
 		}
 
+		log.info("Response from reversalTxn : {}", responseDTO);
 		return responseDTO;
 	}
 
