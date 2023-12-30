@@ -45,8 +45,8 @@ public class WebClientUtility {
 	@Autowired
 	private Builder webClientBuilder;
 
-	@Value("${core.ticket.url}")
-	private String ticketingSystemUrl;
+//	@Value("${core.ticket.url}")
+	private String ticketingSystemUrl="http://localhost:8083/TicketingService/ticket";
 
 	@Value("${core.profile.url}")
 	private String coreProfileBaseUrl;
