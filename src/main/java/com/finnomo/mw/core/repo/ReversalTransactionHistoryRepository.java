@@ -35,6 +35,7 @@ public class ReversalTransactionHistoryRepository {
 	private WebClientUtility webClient;
 
 	private static final String PARENT_TRANSACTION_ID = "parentTransactionId";
+	private static final String TRANSACTION_ID = "parentTransactionId";
 
 //	use this for all searchCriterias call
 	private String reversalTransactionHistoryBaseUrl;
@@ -65,6 +66,14 @@ public class ReversalTransactionHistoryRepository {
 		ResponseDTO responseDTO = webClient.callCorePost(reversalTransactionHistoryBaseUrl.concat(SAVE),
 				reversalTransactionHistory, null);
 		log.info("Saved reversal txn history, dto:{}: " + responseDTO);
+	}
+	
+	public ReversalTransactionHistory findFirstByTransactionId(String txnId) {
+		List<SearchCriteria> criterias = Arrays
+				.asList(new SearchCriteria(TRANSACTION_ID, txnId, SearchOperation.EQUAL));
+
+		ResponseDTO responseDTO = webClient.callCorePost(reversalTransactionHistoryBaseUrl, criterias, null);
+		return webClient.getFirstInstance(responseDTO, ReversalTransactionHistory.class);
 	}
 
 }
