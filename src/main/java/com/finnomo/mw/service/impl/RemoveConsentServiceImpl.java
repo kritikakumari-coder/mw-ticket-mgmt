@@ -19,9 +19,12 @@ import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.NotifyConsentDTO;
+import com.finnomo.mw.dto.QueueDTO;
+import com.finnomo.mw.dto.QueueDTO.NotificationChannels;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.enums.ClickAction;
+import com.finnomo.mw.enums.NotificationType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.mw.repo.WpsConsentRepository;
 import com.finnomo.mw.service.NotificationService;
@@ -96,7 +99,7 @@ public class RemoveConsentServiceImpl implements TicketRequest {
 
 	private void sendCommunicationForConsentRemoval(Long requestId, CustomerProfile profile, Long orgId) {
 		try {
-			log.info("Get Org Details for orgId : {} ", orgId);
+			log.info("requestId: {} Get Org Details for orgId : {} ",requestId, orgId);
 			CustomerProfile orgProfile = customerProfileRepository.findFirstByCustomerIdAndUserType(orgId,
 					UserType.ORGANIZATION);
 
@@ -104,11 +107,15 @@ public class RemoveConsentServiceImpl implements TicketRequest {
 			log.info("Creating notification map for orgId : {} ", profile.getCustomerId());
 			String employerName = orgProfile != null ? orgProfile.getFullName() : "";
 			additionalFields.put(EngagementConstants.EMP_NAME, employerName);
-			notificationService.sendEmailAndSmsToCustomer(orgId, EngagementConstants.WPS_CONSENT_REMOVAL,
+			notificationService.sendEmailAndSmsToCustomer(profile.getCustomerId(),
+					EngagementConstants.WPS_CONSENT_REMOVAL,
 					additionalFields);
-			log.info("sendInAPP for orgId : {} ", profile.getCustomerId());
-			notificationService.sendInAppNotification(profile.getCustomerId(), ClickAction.WPS_CONSENT_REMOVAL.name(),
-					additionalFields, null);
+			log.info("sendInAPP for CustomerId : {} ", profile.getCustomerId());
+			QueueDTO queueDTO = QueueDTO.builder().additionalFields(additionalFields).customerId(profile.getCustomerId())
+					.notificationType(NotificationType.INAPP.name()).codeConstant(EngagementConstants.WPS_CONSENT_REMOVAL)
+					.notificationChannel(NotificationChannels.INAPP).txnType(ClickAction.WPS_CONSENT_REMOVAL.name())
+					.build();
+			producer.sendMsgToTopic(queueDTO);
 		} catch (Exception e) {
 			log.error("Error while sending notification :{}", e.getMessage());
 		}
