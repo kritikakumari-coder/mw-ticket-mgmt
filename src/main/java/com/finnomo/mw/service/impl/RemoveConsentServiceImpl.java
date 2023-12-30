@@ -110,7 +110,7 @@ public class RemoveConsentServiceImpl implements TicketRequest {
 			notificationService.sendEmailAndSmsToCustomer(profile.getCustomerId(),
 					EngagementConstants.WPS_CONSENT_REMOVAL,
 					additionalFields);
-			log.info("sendInAPP for CustomerId : {} ", profile.getCustomerId());
+			log.info("sendInAPP for CustomerId  : {} ", profile.getCustomerId());
 			QueueDTO queueDTO = QueueDTO.builder().additionalFields(additionalFields).customerId(profile.getCustomerId())
 					.notificationType(NotificationType.INAPP.name()).codeConstant(EngagementConstants.WPS_CONSENT_REMOVAL)
 					.notificationChannel(NotificationChannels.INAPP).txnType(ClickAction.WPS_CONSENT_REMOVAL.name())
