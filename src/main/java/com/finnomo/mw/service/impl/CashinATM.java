@@ -12,7 +12,6 @@ import com.finnomo.mw.dto.CompleteAtmTxnDisputeDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.service.CompleteAtmTxnDisputeService;
-import com.finnomo.mw.service.NotificationService;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.One97PayWalletWebEncription;
 import com.finnomo.mw.utility.Utility;
@@ -26,8 +25,6 @@ public class CashinATM implements TicketRequest {
 
 	@Autowired
 	ResponseDTOBuilder responseDTOBuilder;
-	@Autowired
-	private NotificationService notificationService;
 
 	@Autowired
 	private CompleteAtmTxnDisputeService completeAtmTxnDisputeService;
