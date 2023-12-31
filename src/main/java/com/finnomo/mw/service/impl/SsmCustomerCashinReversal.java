@@ -3,6 +3,7 @@ package com.finnomo.mw.service.impl;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -80,8 +81,8 @@ public class SsmCustomerCashinReversal implements TicketRequest{
 			log.info("Response code from profile grpc service : {}", response.getStatusCode());
 		}
 		catch (Exception e) {
-			log.error("Error while taking action on transaction id : {} and transaction type : {}",
-					reversalDto.getTransactionId(), reversalDto.getTransactionType());
+			log.error("Error while taking action on transaction id : {} and transaction type : {}, EXCEPTION : {}",
+					reversalDto.getTransactionId(), reversalDto.getTransactionType(), ExceptionUtils.getStackTrace(e));
 		}
 		return response;
 	
