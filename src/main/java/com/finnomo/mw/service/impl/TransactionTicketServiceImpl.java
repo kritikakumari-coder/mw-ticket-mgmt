@@ -187,6 +187,7 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 			ticket.setTicketData(Utility.getString(atmTxnDisputeDTO));
 			ticket.setL1Status(ApplicationConstants.APPROVED_STATUS);
 			ticket.setL2Status(ApplicationConstants.PENDING_STATUS);
+			ticket.setOrderId(transactionHistory.getTransactionId());
 			revTxnHistory.setChannel(Utility.getChannel(request));
 			revTxnHistory.setTransactionAmount(0.0);
 			revTxnHistory.setTransactionFee(0.0);
@@ -351,7 +352,6 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		reversalTransactionHistoryRepository.saveReversalTransactionHistory(InitiateTransactionReversalDTO.builder()
 				.transactionHistory(transactionHistory).reversalTransactionHistory(revTxnHistory)
 				.transactionType(revTxnHistory.getTransactionType()).build());
-
 
 		if (agentAccessRights.getMakerChecker().equals(ApplicationConstants.NO_MC)
 				&& (requestType.equals(BORequestType.SALARY_REVERSAL)
