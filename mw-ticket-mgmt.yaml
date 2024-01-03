@@ -41,8 +41,8 @@ spec:
         resources:
           requests:
             cpu: "0.1"
-            memory: "500M"
+            memory: "100Mi"
           limits:
             cpu: "1"
-            memory: "1Gi"
+            memory: "2Gi"
        
