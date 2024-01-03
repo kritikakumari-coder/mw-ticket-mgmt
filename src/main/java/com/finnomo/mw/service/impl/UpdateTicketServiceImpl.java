@@ -89,7 +89,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 
 			if (!ApplicationConstants.PENDING_STATUS.equalsIgnoreCase(ticket.getTicketStatus())) {
 				log.info("ticket: {} is already completed", agentActionDto.getTicketId());
-				//throw new ValidationException(ResponseCodeConstants.TICKET_ALREADY_CLOSED);
+				// throw new ValidationException(ResponseCodeConstants.TICKET_ALREADY_CLOSED);
 				return responseDTOBuilder.build(ResponseCodeConstants.TICKET_ALREADY_CLOSED);
 			}
 
@@ -140,14 +140,15 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 //		Agent Check L1 or L2
 			AgentType agentType = agentTypeFactory.getInstance(agentAccessRights.getMakerChecker());
 			ValidatorUtility.isNotNull(agentType, ResponseCodeConstants.INVALID_AGENT_ID);
+			AgentLevelData agentLevelData = null;
+			if (requestType != BORequestType.NO_COMMISSION_POSTING) {
+				agentLevelData = agentType.getAgentLevelData(request, agentActionDto);
+				agentLevelData.setModule(requestType);
+				agentLevelData.setRecordId(String.valueOf(agentActionDto.getTicketId()));
+				agentLevelData.setCustomerId(ticketRequest.getCustomerId(agentActionDto));
 
-			AgentLevelData agentLevelData = agentType.getAgentLevelData(request, agentActionDto);
-			agentLevelData.setModule(requestType);
-			agentLevelData.setRecordId(String.valueOf(agentActionDto.getTicketId()));
-			agentLevelData.setCustomerId(ticketRequest.getCustomerId(agentActionDto));
-
-			agentActionDto.setAgentLevelData(agentLevelData);
-
+				agentActionDto.setAgentLevelData(agentLevelData);
+			}
 			Ticket updateTicketRequest = new Ticket(ticket.getTicketId(), ticket.getTechUserId());
 			updateTicketRequest.setImageIds(agentActionDto.getImageIds());
 
@@ -167,10 +168,10 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 				}
 			}
 			agentType.setUpdateTicketFields(request, agentActionDto, updateTicketRequest);
-
-			agentLevelData = agentLevelDataRepository.save(agentLevelData);
-			updateTicketRequest.setAgentLevelDataId(String.valueOf(agentLevelData.getAgentLevelId()));
-
+			if (requestType != BORequestType.NO_COMMISSION_POSTING) {
+				agentLevelData = agentLevelDataRepository.save(agentLevelData);
+				updateTicketRequest.setAgentLevelDataId(String.valueOf(agentLevelData.getAgentLevelId()));
+			}
 			log.info("fields updated");
 			coreTicketService.updateTicket(updateTicketRequest);
 
