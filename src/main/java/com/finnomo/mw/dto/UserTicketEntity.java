@@ -3,6 +3,7 @@ package com.finnomo.mw.dto;
 import java.util.Date;
 import java.util.List;
 
+import com.finnomo.mw.core.model.CommissionSettlementHistory;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.CustomerWallet;
 import com.finnomo.mw.core.model.TransactionHistory;
@@ -176,5 +177,7 @@ public class UserTicketEntity {
 	private TransactionHistory txnHistory;
 	
 	private CustomerWallet customerWallet;
+	
+	private CommissionSettlementHistory commissionSettlementHistory;
 
 }
