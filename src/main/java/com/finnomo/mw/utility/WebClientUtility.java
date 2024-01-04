@@ -439,5 +439,12 @@ public class WebClientUtility {
 		return responseDTO;
 
 	}
+	
+	public ResponseDTO coreServiceFallback(String baseUrl, String url, List<SearchCriteria> criteria,
+			Map<String, Object> params) {
+		log.info("HYSTRIX fallBack method called for url: {}, criteria: {}, params: {}", url, criteria, params);
+		return null;
+
+	}
 
 }
