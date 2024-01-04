@@ -45,11 +45,12 @@ public class CompleteAtmTxnDisputeService {
 
 			CompleteAtmTxnDisputeResponse grpcResponse = stub
 					.completeAtmTxnDispute(CompleteAtmTxnDisputeRequest.newBuilder().setData(data).build());
-
+			log.info("Response fron ATM service: {}", grpcResponse);
 			channel.shutdown();
 			log.info(LoggerConstants.GRPC_RESPONSE_STATUS, grpcResponse.getStatus());
 			return Utility.getObject(grpcResponse.getData(), ResponseDTO.class);
 		} catch (Exception e) {
+			log.info("Exception occured: {} ; message: {}", e, e.getMessage());
 			return null;
 		}
 
