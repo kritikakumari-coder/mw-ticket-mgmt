@@ -35,6 +35,7 @@ public class CompleteAtmTxnDisputeService {
 
 	{
 		try {
+			log.info("GRPC call to ATM service; url: {}", url);
 			String correlationId = utility.getCorrelationIdForNextCall();
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
 					.intercept(new CorrelationClientInterceptor(correlationId)).build();
@@ -61,7 +62,6 @@ public class CompleteAtmTxnDisputeService {
 			String correlationId = utility.getCorrelationIdForNextCall();
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
 					.intercept(new CorrelationClientInterceptor(correlationId)).build();
-
 
 			CompleteAtmTxnDisputeServiceBlockingStub stub = CompleteAtmTxnDisputeServiceGrpc.newBlockingStub(channel);
 			String data = Utility.getString(completeCommissionPostingDTO);

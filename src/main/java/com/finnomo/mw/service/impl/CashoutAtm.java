@@ -32,6 +32,7 @@ public class CashoutAtm implements TicketRequest {
 		Ticket ticket = agentActionDto.getTicket();
 		CompleteAtmTxnDisputeDTO completeAtmTxnDisputeDTO = Utility.getObjectFromTicketData(ticket.getTicketData(),
 				CompleteAtmTxnDisputeDTO.class);
+		log.info("CompleteAtmTxnDisputeDTO: {}", completeAtmTxnDisputeDTO);
 		ValidatorUtility.isNotNull(completeAtmTxnDisputeDTO, ResponseCodeConstants.NO_DATA_FOUND_CODE);
 		return completeAtmTxnDisputeService.completeAtmTxnDispute(completeAtmTxnDisputeDTO);
 
