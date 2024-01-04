@@ -5,6 +5,7 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -231,6 +232,14 @@ public class WebClientUtility {
 					return null;
 				return getAnInstance(list.get(0), elementClass);
 			}
+			else if (responseDTO.getData() instanceof LinkedHashMap<?, ?>) {
+                LinkedHashMap<?, ?> data = (LinkedHashMap<?, ?>) responseDTO.getData();
+                if (data == null)
+                    return null;
+                if (data.get("data") == null)
+                    return getAnInstance(data, elementClass);
+                return getAnInstance(data.get("data"), elementClass);
+            }
 			Map<String, Object> map = (Map<String, Object>) responseDTO.getData();
 			return getAnInstance(map, elementClass);
 		} catch (Exception e) {
@@ -407,6 +416,28 @@ public class WebClientUtility {
 				}
 			}
 		}).retrieve().bodyToMono(ResponseDTO.class).block();
+	}
+	
+	public <T> T getAnInstance(Object object, Class<T> elementClass)
+            throws InstantiationException, IllegalAccessException, IllegalArgumentException, InvocationTargetException,
+            NoSuchMethodException, SecurityException, JsonMappingException {
+        T t = elementClass.getDeclaredConstructor().newInstance();
+        objectMapper.updateValue(t, object);
+        log.info("converting to class : {}", elementClass.getSimpleName());
+        return t;
+    }
+	
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	public ResponseDTO getDataFromCoreWithCriteria(String baseUrl, String url, List<SearchCriteria> criteria,
+			Map<String, Object> params) {
+
+		URI uri = buildCoreUrl(baseUrl, url, params);
+		log.info("getDataFromCoreWithCriteria(), uri: {}", uri);
+		ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(criteria).retrieve()
+				.bodyToMono(ResponseDTO.class).block();
+		checkCoreException(responseDTO);
+		return responseDTO;
+
 	}
 
 }

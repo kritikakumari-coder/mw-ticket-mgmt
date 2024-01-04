@@ -46,8 +46,8 @@ public class CommissionSettlementHistoryRepository {
 
 		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(TICKET_ID, ticketId, SearchOperation.EQUAL));
 
-		ResponseDTO responseDTO = webClient
-				.getDataFromCoreWithCriteria(commissionSettlementHistoryBaseUrl + FORWARD_SLASH, criterias, null);
+		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(coreInternalPaymentUrl,
+				COMMISSION_SETTLEMENT_HISTORY + FORWARD_SLASH, criterias, null);
 		return webClient.getFirstInstance(responseDTO, CommissionSettlementHistory.class);
 	}
 
