@@ -45,7 +45,7 @@ public class AtmCommissionPostingTicketRequest implements TicketRequest {
 
 	@Override
 	public String getAgentModule() {
-		return "no_commission_posting";
+		return "view_and_approve_transactions";
 	}
 
 }

@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.AgentActionDto;
-import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.CompleteAtmTxnDisputeDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
@@ -33,11 +32,6 @@ public class CashinATM implements TicketRequest {
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		log.info("Taking action on ticket id : {}", agentActionDto.getTicketId());
-		if (!ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
-			log.info("status is not success, so returning back");
-			return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
-		}
-
 		Ticket ticket = agentActionDto.getTicket();
 		String ticketData = One97PayWalletWebEncription.decrypt(ticket.getTicketData());
 		CompleteAtmTxnDisputeDTO completeAtmTxnDisputeDTO = Utility.getTicketData(ticketData,
@@ -49,7 +43,7 @@ public class CashinATM implements TicketRequest {
 
 	@Override
 	public String getAgentModule() {
-		return "complete_atm_dispute";
+		return "ticket_action_on_cashin_atm";
 
 	}
 
