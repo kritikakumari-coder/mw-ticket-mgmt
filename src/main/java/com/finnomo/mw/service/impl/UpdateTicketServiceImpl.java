@@ -174,6 +174,10 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			}
 			log.info("fields updated");
 			coreTicketService.updateTicket(updateTicketRequest);
+			if (responseDTO.getStatusCode() == ResponseCodeConstants.PARKED_TXN_CODE) {
+				responseDTO.setStatusCode(ResponseCodeConstants.REVERSAL_TXN_PENDING_PARKED);
+				return responseDTO;
+			}
 
 			return responseDTO;
 		} catch (Exception e) {

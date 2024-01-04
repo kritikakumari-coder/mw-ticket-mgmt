@@ -49,4 +49,7 @@ public class ResponseCodeConstants {
 	public static final int NO_CUSTOMER_PROFILE_FOUND_CODE = 904;
 	public static final int INTERNAL_ERROR = 4039;
 	public static final int FAILURE_CODE = 4007;
+	public static final int PARKED_TXN_CODE = 22982;
+	public static final int REVERSAL_TXN_PENDING_PARKED = 9780;
+
 }
