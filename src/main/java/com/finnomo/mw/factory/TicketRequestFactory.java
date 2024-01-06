@@ -199,6 +199,7 @@ public class TicketRequestFactory {
 			break;
 		case AML_PENDING_FOR_CUSTOMER_ON_BOARD:
 		case AML_PENDING_FOR_ORGANIZATION_ON_BOARD:
+        case AML_PENDING_FOR_BENEFICIARY_ON_BOARD:
 			ticketRequest = amlUpdateTicketRequest;
 			break;
 		case B2B_MONEY_MOVEMENT:
