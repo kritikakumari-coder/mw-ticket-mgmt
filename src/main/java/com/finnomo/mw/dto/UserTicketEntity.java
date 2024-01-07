@@ -177,7 +177,5 @@ public class UserTicketEntity {
 	private TransactionHistory txnHistory;
 	
 	private CustomerWallet customerWallet;
-	
-	private CommissionSettlementHistory commissionSettlementHistory;
 
 }
