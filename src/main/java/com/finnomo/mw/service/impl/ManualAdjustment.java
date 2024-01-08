@@ -52,7 +52,7 @@ public class ManualAdjustment implements TicketRequest {
 	@Override
 	public String getAgentModule() {
 		// TODO Auto-generated method stub
-		return "manual_adjustment";
+		return "change_status_for_pending_transaction";
 	}
 
 }
