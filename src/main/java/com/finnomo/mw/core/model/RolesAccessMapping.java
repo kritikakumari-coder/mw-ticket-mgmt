@@ -10,6 +10,9 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.Type;
+
+import javax.persistence.Column;
 
 /**
  * @author sagar.kalra
@@ -51,5 +54,11 @@ public class RolesAccessMapping {
 	private String roles;
 
 	private Boolean isAllowed;
+
+	private Boolean cashInPOS;
+
+	private Boolean utilityPayment;
+
+	private Boolean customerPaymentPOS;
 
 }
