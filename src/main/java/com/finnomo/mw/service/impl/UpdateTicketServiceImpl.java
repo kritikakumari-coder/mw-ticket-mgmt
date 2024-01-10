@@ -115,6 +115,12 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 				requestType = BORequestType.QCB_TECH_TICKET;
 			}
 
+			if (requestType.equals(BORequestType.REGISTRATION)
+					&& BORequestType.UPDATE_KYC.equals(agentActionDto.getModule())) {
+				requestType = BORequestType.UPDATE_KYC;
+				log.info("Updating request type for update kyc");
+			}
+
 			TicketRequest ticketRequest = ticketRequestFactory.getInstance(requestType);
 			log.info(" Ticket Request for :  {} ", ticketRequest);
 			String module = BORequestType.PERIODIC_REJECTED_TRANSFER.name().equalsIgnoreCase(
@@ -137,7 +143,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			agentActionDto.setAgentId(agentId);
 			agentActionDto.setAgentDetail(agentDetail);
 
-//		Agent Check L1 or L2
+			// Agent Check L1 or L2
 			AgentType agentType = agentTypeFactory.getInstance(agentAccessRights.getMakerChecker());
 			ValidatorUtility.isNotNull(agentType, ResponseCodeConstants.INVALID_AGENT_ID);
 			AgentLevelData agentLevelData = agentType.getAgentLevelData(request, agentActionDto);
