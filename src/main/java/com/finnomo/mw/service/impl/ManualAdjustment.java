@@ -15,6 +15,7 @@ import org.springframework.web.client.RestTemplate;
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.CompleteManualAdjReqDTO;
+import com.finnomo.mw.dto.ManualAdjustmentTicketDto;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.Utility;
@@ -25,8 +26,8 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 public class ManualAdjustment implements TicketRequest {
 
-//	@Value("${wps.url}")
-//	String wpsUrl;
+	@Value("${wps.url}")
+	String wpsUrl;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -35,13 +36,13 @@ public class ManualAdjustment implements TicketRequest {
 		headers.setContentType(MediaType.APPLICATION_JSON);
 		headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
 		headers.add("Channel", "WEB");
-		CompleteManualAdjReqDTO requestDto = Utility.getObjectFromTicketData(agentActionDto.getTicket().getTicketData(),
-				CompleteManualAdjReqDTO.class);
-		requestDto.setTicketStatus(agentActionDto.getApproveStatus());
+		ManualAdjustmentTicketDto ticketData = Utility
+				.getObjectFromTicketData(agentActionDto.getTicket().getTicketData(), ManualAdjustmentTicketDto.class);
+		CompleteManualAdjReqDTO requestDto = ticketData.getData();
+		requestDto.setTicketStatus(agentActionDto.getApproveStatus().name());
 		HttpEntity<Object> entity = new HttpEntity<>(requestDto, headers);
 		ResponseEntity<ResponseDTO> releaseTicketResponse;
-		String url =  APIConstants.API_VERSIONING + APIConstants.API_WEB_VERSIONING
-				+ APIConstants.MANUAL_ADJUSTMENT + APIConstants.COMPLETE;
+		String url = wpsUrl + APIConstants.API_WEB_VERSIONING + APIConstants.MANUAL_ADJUSTMENT + APIConstants.COMPLETE;
 		releaseTicketResponse = restTemplate.postForEntity(url, entity, ResponseDTO.class);
 		log.info("response from registration : {}", releaseTicketResponse.getBody());
 		ResponseDTO resp = releaseTicketResponse.getBody();
@@ -51,7 +52,7 @@ public class ManualAdjustment implements TicketRequest {
 	@Override
 	public String getAgentModule() {
 		// TODO Auto-generated method stub
-		return "manual_adjustment";
+		return "change_status_for_pending_transaction";
 	}
 
 }
