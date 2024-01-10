@@ -11,6 +11,7 @@ import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.AgentLevelData;
 import com.finnomo.mw.core.model.OrgSubKYC.OrgSubKYCTypes;
 import com.finnomo.mw.core.model.Ticket;
+import com.finnomo.mw.enums.BORequestType;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -72,6 +73,6 @@ public class AgentActionDto {
 	private AgentLevelData agentLevelData;
 	private String externalReferenceId;
 	private String orgId;
-
+	private BORequestType module;
 
 }
