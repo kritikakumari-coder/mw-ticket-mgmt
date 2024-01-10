@@ -13,6 +13,7 @@ import com.finnomo.mw.service.impl.Cashback;
 import com.finnomo.mw.service.impl.CashinATM;
 import com.finnomo.mw.service.impl.CashoutAtm;
 import com.finnomo.mw.service.impl.ClaimAccountServiceRequest;
+import com.finnomo.mw.service.impl.CommissionSettlementImpl;
 import com.finnomo.mw.service.impl.CompletionTicketRequest;
 import com.finnomo.mw.service.impl.DelinkAccountServiceRequest;
 import com.finnomo.mw.service.impl.DeregisterTicketRequest;
@@ -129,6 +130,8 @@ public class TicketRequestFactory {
 
 	@Autowired
 	private PeriodicRejectTransferServiceImpl periodicRejectTransferServiceImpl;
+	@Autowired
+	private CommissionSettlementImpl commissionSettlementImpl;
 
 	public TicketRequest getInstance(BORequestType requestType) {
 		TicketRequest ticketRequest = null;
@@ -269,6 +272,9 @@ public class TicketRequestFactory {
 			break;
 		case ADD_MONEY_VIBAN_REFUND:
 			ticketRequest = addMoneyViaVibanServiceImpl;
+		case COMMISSION_SETTLEMENT:
+			ticketRequest = commissionSettlementImpl;
+			break;	
 		default:
 			break;
 		}
