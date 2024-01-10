@@ -116,6 +116,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			}
 
 			if (requestType.equals(BORequestType.REGISTRATION)
+					&& agentActionDto.getModule() != null
 					&& BORequestType.UPDATE_KYC.equals(agentActionDto.getModule())) {
 				requestType = BORequestType.UPDATE_KYC;
 				log.info("Updating request type for update kyc");
