@@ -36,7 +36,7 @@ public class CashinATM implements TicketRequest {
 		String ticketData = One97PayWalletWebEncription.decrypt(ticket.getTicketData());
 		CompleteAtmTxnDisputeDTO completeAtmTxnDisputeDTO = Utility.getTicketData(ticketData,
 				CompleteAtmTxnDisputeDTO.class);
-
+		log.info("CompleteAtmTxnDisputeDTO: {}", completeAtmTxnDisputeDTO);
 		ValidatorUtility.isNotNull(completeAtmTxnDisputeDTO, ResponseCodeConstants.NO_DATA_FOUND_CODE);
 		return completeAtmTxnDisputeService.completeAtmTxnDispute(completeAtmTxnDisputeDTO);
 	}

@@ -202,7 +202,7 @@ public class TicketRequestFactory {
 			break;
 		case AML_PENDING_FOR_CUSTOMER_ON_BOARD:
 		case AML_PENDING_FOR_ORGANIZATION_ON_BOARD:
-        case AML_PENDING_FOR_BENEFICIARY_ON_BOARD:
+		case AML_PENDING_FOR_BENEFICIARY_ON_BOARD:
 			ticketRequest = amlUpdateTicketRequest;
 			break;
 		case B2B_MONEY_MOVEMENT:
@@ -210,6 +210,7 @@ public class TicketRequestFactory {
 			break;
 		case CASHOUT_ATM:
 			ticketRequest = cashOutATM;
+			break;
 		case CASHIN_ATM:
 			ticketRequest = cashInATM;
 			break;
@@ -274,7 +275,7 @@ public class TicketRequestFactory {
 			ticketRequest = addMoneyViaVibanServiceImpl;
 		case COMMISSION_SETTLEMENT:
 			ticketRequest = commissionSettlementImpl;
-			break;	
+			break;
 		default:
 			break;
 		}

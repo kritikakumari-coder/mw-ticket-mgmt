@@ -8,7 +8,7 @@ public class EngagementConstants {
 	public static final String WAIT_TIME = "waitTime";
 	public static final String MOBILE = "mobile";
 	public static final String EMAIL = "email";
-
+	public static final String ATM_DISPUTE_REJECT = "4049";
 	public static final String ATM_DISPUTE_INITIATE = "4047";
 
 	private EngagementConstants() {
