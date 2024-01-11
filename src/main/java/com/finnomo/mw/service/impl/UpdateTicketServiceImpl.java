@@ -115,12 +115,12 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 				requestType = BORequestType.QCB_TECH_TICKET;
 			}
 
-			if (requestType.equals(BORequestType.REGISTRATION)
-					&& agentActionDto.getModuleName() != null
-					&& BORequestType.UPDATE_KYC.equals(agentActionDto.getModuleName())) {
-				requestType = BORequestType.UPDATE_KYC;
-				log.info("Updating request type for update kyc");
-			}
+			// if (requestType.equals(BORequestType.REGISTRATION)
+			// 		&& agentActionDto.getModuleName() != null
+			// 		&& BORequestType.UPDATE_KYC.equals(agentActionDto.getModuleName())) {
+			// 	requestType = BORequestType.UPDATE_KYC;
+			// 	log.info("Updating request type for update kyc");
+			// }
 
 			TicketRequest ticketRequest = ticketRequestFactory.getInstance(requestType);
 			log.info(" Ticket Request for :  {} ", ticketRequest);
