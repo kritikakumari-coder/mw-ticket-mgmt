@@ -40,7 +40,7 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 @Slf4j
 public class CompletionTicketRequest implements TicketRequest {
-	
+
 	@Value("${mw.imt.payment.url}")
 	private String mwImtPaymentUrl;
 	@Value("${mw.payment.url}")
@@ -54,9 +54,12 @@ public class CompletionTicketRequest implements TicketRequest {
 
 	@Autowired
 	private UserValidationService userValidationService;
-	
+
 	@Autowired
 	private ReversalTransactionHistoryRepository reversalTransactionHistoryRepository;
+
+	@Autowired
+	private PaymentService paymentService;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -70,7 +73,7 @@ public class CompletionTicketRequest implements TicketRequest {
 				.findFirstByTransactionId(transactionIdDto.getTransactionId());
 		ValidatorUtility.isNotNull(transactionHistory, ResponseCodeConstants.NO_DATA_FOUND_CODE);
 		log.info("TransactionHistory Found for transactionId: {}", transactionHistory.getTransactionId());
-		
+
 		String api = APIConstants.REVERSAL + APIConstants.PENDING + APIConstants.TXN_COMPLETION;
 		ReversalTransactionHistory revTransactionHistory = reversalTransactionHistoryRepository
 				.findFirstByTransactionId(transactionIdDto.getTransactionId());
@@ -80,159 +83,167 @@ public class CompletionTicketRequest implements TicketRequest {
 		Utility.setRequestId(request, transactionHistory.getRequestId());
 		Utility.setCustomrId(request, transactionHistory.getCustomerId());
 		transactionHistory.setTransactionStatusRemarks(agentActionDto.getApproveComment());
-		
+
 		if (ApplicationConstants.APPROVED_STATUS.equals(agentActionDto.getApproveStatus().toString())
-				&& ApplicationConstants.APPROVED_STATUS.equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())) {
+				&& ApplicationConstants.APPROVED_STATUS
+						.equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())) {
 			responseCode = ResponseCodeConstants.SUCCESS_CODE;
-//			if (isDeregistered(request, transactionHistory)) {
-//				responseDTO = paymentService.chargeBackInUnSettle(request, transactionHistory, null, null);
-//			}
-			if(revTransactionHistory != null) {
+			// if (isDeregistered(request, transactionHistory)) {
+			// responseDTO = paymentService.chargeBackInUnSettle(request,
+			// transactionHistory, null, null);
+			// }
+			if (revTransactionHistory != null) {
 				log.info("pending txn completion started for txnId: {} and txnType: {}, txnSubType : {}",
 						transactionHistory.getTransactionId(), transactionHistory.getTransactionType(),
 						transactionHistory.getTransactionSubType());
 				String url = mwImtPaymentUrl + api;
 				log.info("Url : {} to call another service.", url);
-				
+
 				TxnCompletionDTO txnCompletionDto = new TxnCompletionDTO();
 				txnCompletionDto.setPayerTransactionHistory(transactionHistory);
 				txnCompletionDto.setTxnStatus(TransactionStatus.SUCCESS);
 				txnCompletionDto.setRemarks(agentActionDto.getApproveComment());
 				txnCompletionDto.setTransactionId(transactionIdDto.getTransactionId());
-				
+
 				RestTemplate restTemplate = new RestTemplate();
 				HttpHeaders headers = new HttpHeaders();
 				headers.setContentType(MediaType.APPLICATION_JSON);
 				headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
 				HttpEntity<Object> entity = new HttpEntity<>(txnCompletionDto, headers);
-				log.info("Reversal transaction completion started for SUCCESS from L1 & L2 on txnType : {} and RestCall : {}",
+				log.info(
+						"Reversal transaction completion started for SUCCESS from L1 & L2 on txnType : {} and RestCall : {}",
 						transactionHistory.getTransactionType(), entity);
 				ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
 				responseDTO = response.getBody();
 				log.info("Response for txn completion : {}", responseDTO);
 			} else {
-				if(TransactionType.ADD_MONEY.equals(transactionHistory.getTransactionType())){
-				log.info("pending txn completion started for txnId: {} and txnType: {}",
-						transactionHistory.getTransactionId(), transactionHistory.getTransactionType());
-				String url = mwPaymentUrl + ApplicationConstants.ADD_MONEY + ApplicationConstants.COMPLETE;
-				log.info("Url : {} to call another service.", url);
-				
-				TxnCompletionDTO txnCompletionDto = new TxnCompletionDTO();
-				txnCompletionDto.setPayerTransactionHistory(transactionHistory);
-				txnCompletionDto.setTxnStatus(TransactionStatus.SUCCESS);
-				txnCompletionDto.setRemarks(agentActionDto.getApproveComment());
-				txnCompletionDto.setTransactionId(transactionHistory.getTransactionId());
-				
-				RestTemplate restTemplate = new RestTemplate();
-				HttpHeaders headers = new HttpHeaders();
-				headers.setContentType(MediaType.APPLICATION_JSON);
-				headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
-				HttpEntity<Object> entity = new HttpEntity<>(txnCompletionDto, headers);
-				log.info("Transaction completion started for SUCCESS from L1 & L2 on txnType : {} and RestCall : {}",
-						transactionHistory.getTransactionType(), entity);
-				ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
-				responseDTO = response.getBody();
-				log.info("Response for txn completion : {}", responseDTO);
-			} else {
-				log.info("pending txn completion started for txnId: {} and txnType: {}",
-						transactionHistory.getTransactionId(), transactionHistory.getTransactionType());
-				String url = mwPaymentUrl + ApplicationConstants.TXN_COMPLETION;
-				log.info("Url : {} to call another service.", url);
-				
-				TxnCompletionDTO txnCompletionDto = new TxnCompletionDTO();
-				txnCompletionDto.setPayerTransactionHistory(transactionHistory);
-				txnCompletionDto.setTxnStatus(TransactionStatus.SUCCESS);
-				txnCompletionDto.setRemarks(agentActionDto.getApproveComment());
-				txnCompletionDto.setTransactionId(transactionHistory.getTransactionId());
-				
-				RestTemplate restTemplate = new RestTemplate();
-				HttpHeaders headers = new HttpHeaders();
-				headers.setContentType(MediaType.APPLICATION_JSON);
-				headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
-				HttpEntity<Object> entity = new HttpEntity<>(txnCompletionDto, headers);
-				log.info("Transaction completion started for SUCCESS from L1 & L2 on txnType : {} and RestCall : {}",
-						transactionHistory.getTransactionType(), entity);
-				ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
-				responseDTO = response.getBody();
-				log.info("Response for txn completion : {}", responseDTO);
-			} 
-		}
+				if (TransactionType.ADD_MONEY.equals(transactionHistory.getTransactionType())) {
+					log.info("pending txn completion started for txnId: {} and txnType: {}",
+							transactionHistory.getTransactionId(), transactionHistory.getTransactionType());
+					String url = mwPaymentUrl + ApplicationConstants.ADD_MONEY + ApplicationConstants.COMPLETE;
+					log.info("Url : {} to call another service.", url);
+
+					TxnCompletionDTO txnCompletionDto = new TxnCompletionDTO();
+					txnCompletionDto.setPayerTransactionHistory(transactionHistory);
+					txnCompletionDto.setTxnStatus(TransactionStatus.SUCCESS);
+					txnCompletionDto.setRemarks(agentActionDto.getApproveComment());
+					txnCompletionDto.setTransactionId(transactionHistory.getTransactionId());
+
+					RestTemplate restTemplate = new RestTemplate();
+					HttpHeaders headers = new HttpHeaders();
+					headers.setContentType(MediaType.APPLICATION_JSON);
+					headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+					HttpEntity<Object> entity = new HttpEntity<>(txnCompletionDto, headers);
+					log.info(
+							"Transaction completion started for SUCCESS from L1 & L2 on txnType : {} and RestCall : {}",
+							transactionHistory.getTransactionType(), entity);
+					ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
+					responseDTO = response.getBody();
+					log.info("Response for txn completion : {}", responseDTO);
+				} else {
+					log.info("pending txn completion started for txnId: {} and txnType: {}",
+							transactionHistory.getTransactionId(), transactionHistory.getTransactionType());
+					String url = mwPaymentUrl + ApplicationConstants.TXN_COMPLETION;
+					log.info("Url : {} to call another service.", url);
+
+					TxnCompletionDTO txnCompletionDto = new TxnCompletionDTO();
+					txnCompletionDto.setPayerTransactionHistory(transactionHistory);
+					txnCompletionDto.setTxnStatus(TransactionStatus.SUCCESS);
+					txnCompletionDto.setRemarks(agentActionDto.getApproveComment());
+					txnCompletionDto.setTransactionId(transactionHistory.getTransactionId());
+
+					RestTemplate restTemplate = new RestTemplate();
+					HttpHeaders headers = new HttpHeaders();
+					headers.setContentType(MediaType.APPLICATION_JSON);
+					headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+					HttpEntity<Object> entity = new HttpEntity<>(txnCompletionDto, headers);
+					log.info(
+							"Transaction completion started for SUCCESS from L1 & L2 on txnType : {} and RestCall : {}",
+							transactionHistory.getTransactionType(), entity);
+					ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
+					responseDTO = response.getBody();
+					log.info("Response for txn completion : {}", responseDTO);
+				}
+			}
 		} else if (ApplicationConstants.REJECTED_STATUS.equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())
 				&& ApplicationConstants.APPROVED_STATUS.equals(agentActionDto.getApproveStatus().toString())) {
 			responseCode = ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY;
-//			if (isDeregistered(request, transactionHistory)) {
-//				responseDTO = paymentService.chargeBackInUnSettle(request, transactionHistory, null, null);
-//			}
-			if(revTransactionHistory != null) {
+			if (isDeregistered(request, transactionHistory)) {
+				paymentService.chargeBackInUnSettle(request, transactionHistory, null, null);
+			}
+			if (revTransactionHistory != null) {
 				log.info("pending txn completion started for txnId: {} and txnType: {}, txnSubType : {}",
 						transactionHistory.getTransactionId(), transactionHistory.getTransactionType(),
 						transactionHistory.getTransactionSubType());
 				String url = mwImtPaymentUrl + api;
 				log.info("Url : {} to call another service.", url);
-				
+
 				TxnCompletionDTO txnCompletionDto = new TxnCompletionDTO();
 				txnCompletionDto.setPayerTransactionHistory(transactionHistory);
 				txnCompletionDto.setTxnStatus(TransactionStatus.FAILURE);
 				txnCompletionDto.setRemarks(agentActionDto.getApproveComment());
 				txnCompletionDto.setTransactionId(transactionIdDto.getTransactionId());
-				
+
 				RestTemplate restTemplate = new RestTemplate();
 				HttpHeaders headers = new HttpHeaders();
 				headers.setContentType(MediaType.APPLICATION_JSON);
 				headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
 				HttpEntity<Object> entity = new HttpEntity<>(txnCompletionDto, headers);
-				log.info("Reversal transaction completion started for FAILURE from L1 & L2 on txnType : {} and RestCall : {}",
+				log.info(
+						"Reversal transaction completion started for FAILURE from L1 & L2 on txnType : {} and RestCall : {}",
 						transactionHistory.getTransactionType(), entity);
 				ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
 				responseDTO = response.getBody();
 				log.info("Response for txn completion : {}", responseDTO);
 			} else {
-				if(TransactionType.ADD_MONEY.equals(transactionHistory.getTransactionType())){
-				log.info("pending txn completion started for txnId: {} and txnType: {}",
-						transactionHistory.getTransactionId(), transactionHistory.getTransactionType());
-				String url = mwPaymentUrl + ApplicationConstants.ADD_MONEY + ApplicationConstants.COMPLETE;
-				log.info("Url : {} to call another service.", url);
-				
-				TxnCompletionDTO txnCompletionDto = new TxnCompletionDTO();
-				txnCompletionDto.setPayerTransactionHistory(transactionHistory);
-				txnCompletionDto.setTxnStatus(TransactionStatus.FAILURE);
-				txnCompletionDto.setRemarks(agentActionDto.getApproveComment());
-				txnCompletionDto.setTransactionId(transactionHistory.getTransactionId());
-				
-				RestTemplate restTemplate = new RestTemplate();
-				HttpHeaders headers = new HttpHeaders();
-				headers.setContentType(MediaType.APPLICATION_JSON);
-				headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
-				HttpEntity<Object> entity = new HttpEntity<>(txnCompletionDto, headers);
-				log.info("Transaction completion started for SUCCESS from L1 & L2 on txnType : {} and RestCall : {}",
-						transactionHistory.getTransactionType(), entity);
-				ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
-				responseDTO = response.getBody();
-				log.info("Response for txn completion : {}", responseDTO);
-			} else {
-				log.info("pending txn completion started for txnId: {} and txnType: {}",
-						transactionHistory.getTransactionId(), transactionHistory.getTransactionType());
-				String url = mwPaymentUrl + ApplicationConstants.TXN_COMPLETION;
-				log.info("Url : {} to call another service.", url);
-				
-				TxnCompletionDTO txnCompletionDto = new TxnCompletionDTO();
-				txnCompletionDto.setPayerTransactionHistory(transactionHistory);
-				txnCompletionDto.setTxnStatus(TransactionStatus.FAILURE);
-				txnCompletionDto.setRemarks(agentActionDto.getApproveComment());
-				txnCompletionDto.setTransactionId(transactionHistory.getTransactionId());
-				
-				RestTemplate restTemplate = new RestTemplate();
-				HttpHeaders headers = new HttpHeaders();
-				headers.setContentType(MediaType.APPLICATION_JSON);
-				headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
-				HttpEntity<Object> entity = new HttpEntity<>(txnCompletionDto, headers);
-				log.info("Transaction completion started for SUCCESS from L1 & L2 on txnType : {} and RestCall : {}",
-						transactionHistory.getTransactionType(), entity);
-				ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
-				responseDTO = response.getBody();
-				log.info("Response for txn completion : {}", responseDTO);
+				if (TransactionType.ADD_MONEY.equals(transactionHistory.getTransactionType())) {
+					log.info("pending txn completion started for txnId: {} and txnType: {}",
+							transactionHistory.getTransactionId(), transactionHistory.getTransactionType());
+					String url = mwPaymentUrl + ApplicationConstants.ADD_MONEY + ApplicationConstants.COMPLETE;
+					log.info("Url : {} to call another service.", url);
+
+					TxnCompletionDTO txnCompletionDto = new TxnCompletionDTO();
+					txnCompletionDto.setPayerTransactionHistory(transactionHistory);
+					txnCompletionDto.setTxnStatus(TransactionStatus.FAILURE);
+					txnCompletionDto.setRemarks(agentActionDto.getApproveComment());
+					txnCompletionDto.setTransactionId(transactionHistory.getTransactionId());
+
+					RestTemplate restTemplate = new RestTemplate();
+					HttpHeaders headers = new HttpHeaders();
+					headers.setContentType(MediaType.APPLICATION_JSON);
+					headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+					HttpEntity<Object> entity = new HttpEntity<>(txnCompletionDto, headers);
+					log.info(
+							"Transaction completion started for SUCCESS from L1 & L2 on txnType : {} and RestCall : {}",
+							transactionHistory.getTransactionType(), entity);
+					ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
+					responseDTO = response.getBody();
+					log.info("Response for txn completion : {}", responseDTO);
+				} else {
+					log.info("pending txn completion started for txnId: {} and txnType: {}",
+							transactionHistory.getTransactionId(), transactionHistory.getTransactionType());
+					String url = mwPaymentUrl + ApplicationConstants.TXN_COMPLETION;
+					log.info("Url : {} to call another service.", url);
+
+					TxnCompletionDTO txnCompletionDto = new TxnCompletionDTO();
+					txnCompletionDto.setPayerTransactionHistory(transactionHistory);
+					txnCompletionDto.setTxnStatus(TransactionStatus.FAILURE);
+					txnCompletionDto.setRemarks(agentActionDto.getApproveComment());
+					txnCompletionDto.setTransactionId(transactionHistory.getTransactionId());
+
+					RestTemplate restTemplate = new RestTemplate();
+					HttpHeaders headers = new HttpHeaders();
+					headers.setContentType(MediaType.APPLICATION_JSON);
+					headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+					HttpEntity<Object> entity = new HttpEntity<>(txnCompletionDto, headers);
+					log.info(
+							"Transaction completion started for SUCCESS from L1 & L2 on txnType : {} and RestCall : {}",
+							transactionHistory.getTransactionType(), entity);
+					ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
+					responseDTO = response.getBody();
+					log.info("Response for txn completion : {}", responseDTO);
+				}
 			}
-		} 
 		} else if ((ApplicationConstants.REJECTED_STATUS.equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())
 				&& ApplicationConstants.REJECTED_STATUS.equals(agentActionDto.getApproveStatus().toString()))
 				|| ApplicationConstants.APPROVED_STATUS.equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())
@@ -242,14 +253,14 @@ public class CompletionTicketRequest implements TicketRequest {
 			transactionHistory.setTransactionStatusRemarks(agentActionDto.getApproveComment());
 			transactionHistory = transactionHistoryRepository.save(transactionHistory);
 			responseCode = ResponseCodeConstants.SUCCESS_CODE;
-			responseDTO.setData(transactionHistory); // same txn update with transactionStatusRemark = L1 & l2 approve comment.
+			responseDTO.setData(transactionHistory); // same txn update with transactionStatusRemark = L1 & l2 approve
+														// comment.
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
-		}
-		else {
+		} else {
 			log.info("approvedStatus is neither Success not Failure");
 			return responseDTOBuilder.build(ResponseCodeConstants.INVALID_REQUEST_CODE);
 		}
-		if(responseDTO == null || responseDTO.getStatusCode() < ResponseCodeConstants.SUCCESS_CODE) {
+		if (responseDTO == null || responseDTO.getStatusCode() < ResponseCodeConstants.SUCCESS_CODE) {
 			return responseDTO;
 		}
 		log.info("Transaction responseDTO for L1 && L2 action for pending txn: {}", responseDTO.getData());
