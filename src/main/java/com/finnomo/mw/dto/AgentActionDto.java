@@ -38,7 +38,7 @@ public class AgentActionDto {
 	@NotNull
 	@Schema(description = "This is approve reason field")
 	private String approveReason;
-	
+
 	@NotNull
 	@Schema(description = "This is approve status field")
 	private ApprovalStatus approveStatus;
@@ -74,5 +74,6 @@ public class AgentActionDto {
 	private String externalReferenceId;
 	private String orgId;
 	private BORequestType moduleName;
+	private String ticketData;
 
 }
