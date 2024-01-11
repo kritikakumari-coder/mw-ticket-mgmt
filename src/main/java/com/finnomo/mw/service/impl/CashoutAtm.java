@@ -28,6 +28,7 @@ public class CashoutAtm implements TicketRequest {
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
+		
 		log.info("Taking action on ticket id : {}", agentActionDto.getTicketId());
 		Ticket ticket = agentActionDto.getTicket();
 		CompleteAtmTxnDisputeDTO completeAtmTxnDisputeDTO = Utility.getObjectFromTicketData(ticket.getTicketData(),
