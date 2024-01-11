@@ -170,6 +170,7 @@ public class CompletionTicketRequest implements TicketRequest {
 			responseCode = ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY;
 			if (isDeregistered(request, transactionHistory)) {
 				paymentService.chargeBackInUnSettle(request, transactionHistory, null, null);
+				return responseDTOBuilder.build(responseCode);
 			}
 			if (revTransactionHistory != null) {
 				log.info("pending txn completion started for txnId: {} and txnType: {}, txnSubType : {}",
