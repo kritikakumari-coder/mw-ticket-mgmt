@@ -248,6 +248,7 @@ public class TicketRequestFactory {
 			ticketRequest = p2pInwardTransferReversal;
 			break;
 		case PERIODIC_REJECTED_TRANSFER:
+		case AML_REJECT_TRANSACTION:
 			ticketRequest = periodicRejectTransferServiceImpl;
 			break;
 		case WPS_CONSENT_REMOVAL:
