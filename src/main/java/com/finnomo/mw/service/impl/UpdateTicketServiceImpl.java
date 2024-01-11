@@ -139,7 +139,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 					.findFirstByModuleIgnoreCaseAndUserId(module, agentId);
 			ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstants.INVALID_AGENT_ACCESS_RIGHTS,
 					new Object[] { agentId, module });
-			log.info("agentAccessRights found for agentId: {}", agentId);
+			log.info("agentAccessRights found for agentId: {}, data :{}", agentId, agentAccessRights);
 
 			agentActionDto.setAgentId(agentId);
 			agentActionDto.setAgentDetail(agentDetail);
