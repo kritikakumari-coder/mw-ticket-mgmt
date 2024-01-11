@@ -6,7 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ResponseCodeConstants;
-import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.CompleteAtmTxnDisputeDTO;
 import com.finnomo.mw.dto.ResponseDTO;
@@ -28,11 +27,10 @@ public class CashoutAtm implements TicketRequest {
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
-		
+
 		log.info("Taking action on ticket id : {}", agentActionDto.getTicketId());
-		Ticket ticket = agentActionDto.getTicket();
-		CompleteAtmTxnDisputeDTO completeAtmTxnDisputeDTO = Utility.getObjectFromTicketData(ticket.getTicketData(),
-				CompleteAtmTxnDisputeDTO.class);
+		CompleteAtmTxnDisputeDTO completeAtmTxnDisputeDTO = Utility
+				.getObjectFromTicketData(agentActionDto.getTicketData(), CompleteAtmTxnDisputeDTO.class);
 		log.info("CompleteAtmTxnDisputeDTO: {}", completeAtmTxnDisputeDTO);
 		ValidatorUtility.isNotNull(completeAtmTxnDisputeDTO, ResponseCodeConstants.NO_DATA_FOUND_CODE);
 		return completeAtmTxnDisputeService.completeAtmTxnDispute(completeAtmTxnDisputeDTO);

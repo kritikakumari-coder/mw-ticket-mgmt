@@ -32,8 +32,7 @@ public class CashinATM implements TicketRequest {
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		log.info("Taking action on ticket id : {}", agentActionDto.getTicketId());
-		Ticket ticket = agentActionDto.getTicket();
-		String ticketData = One97PayWalletWebEncription.decrypt(ticket.getTicketData());
+		String ticketData = One97PayWalletWebEncription.decrypt(agentActionDto.getTicketData());
 		CompleteAtmTxnDisputeDTO completeAtmTxnDisputeDTO = Utility.getTicketData(ticketData,
 				CompleteAtmTxnDisputeDTO.class);
 		log.info("CompleteAtmTxnDisputeDTO: {}", completeAtmTxnDisputeDTO);
