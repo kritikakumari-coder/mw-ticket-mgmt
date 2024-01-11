@@ -73,6 +73,6 @@ public class AgentActionDto {
 	private AgentLevelData agentLevelData;
 	private String externalReferenceId;
 	private String orgId;
-	private BORequestType module;
+	private BORequestType moduleName;
 
 }
