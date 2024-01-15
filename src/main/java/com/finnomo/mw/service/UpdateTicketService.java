@@ -16,5 +16,5 @@ public interface UpdateTicketService {
 
 	ResponseDTO updateBulkTicket(HttpServletRequest request, BulkAgentActionDto bulkAgentActionDto);
 
-	ResponseDTO updateRevertTicket(HttpServletRequest request, RevertTicketDTO bulkAgentActionDto);
+	ResponseDTO updateRevertTicket(HttpServletRequest request, RevertTicketDTO revertTicketDTO);
 }

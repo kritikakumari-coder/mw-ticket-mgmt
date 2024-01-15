@@ -63,9 +63,9 @@ public class UpdateTicketController {
 	@PostMapping(value = APIConstants.REVERT)
 	@Operation(summary = "This API is used to take action on list of tickets")
 	public ResponseEntity<ResponseDTO> updateRevertTicket(HttpServletRequest request,
-			@RequestBody RevertTicketDTO bulkAgentActionDto) {
-		log.info("updateBulkTicket() started with request: {}", bulkAgentActionDto);
-		ResponseDTO responseDTO = updateTicketService.updateRevertTicket(request, bulkAgentActionDto);
+			@RequestBody RevertTicketDTO revertTicketDTO) {
+		log.info("updateBulkTicket() started with request: {}", revertTicketDTO);
+		ResponseDTO responseDTO = updateTicketService.updateRevertTicket(request, revertTicketDTO);
 		log.info("updateBulkTicket() completed with request: {}", responseDTO);
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}
