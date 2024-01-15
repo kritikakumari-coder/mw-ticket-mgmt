@@ -15,6 +15,7 @@ import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.BulkAgentActionDto;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.RevertTicketDTO;
 import com.finnomo.mw.dto.UpdateTicketDetailsDto;
 import com.finnomo.mw.service.UpdateTicketService;
 
@@ -55,6 +56,16 @@ public class UpdateTicketController {
 			@RequestBody BulkAgentActionDto bulkAgentActionDto) {
 		log.info("updateBulkTicket() started with request: {}", bulkAgentActionDto);
 		ResponseDTO responseDTO = updateTicketService.updateBulkTicket(request, bulkAgentActionDto);
+		log.info("updateBulkTicket() completed with request: {}", responseDTO);
+		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
+	}
+	
+	@PostMapping(value = APIConstants.REVERT)
+	@Operation(summary = "This API is used to take action on list of tickets")
+	public ResponseEntity<ResponseDTO> updateRevertTicket(HttpServletRequest request,
+			@RequestBody RevertTicketDTO bulkAgentActionDto) {
+		log.info("updateBulkTicket() started with request: {}", bulkAgentActionDto);
+		ResponseDTO responseDTO = updateTicketService.updateRevertTicket(request, bulkAgentActionDto);
 		log.info("updateBulkTicket() completed with request: {}", responseDTO);
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}

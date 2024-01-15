@@ -5,6 +5,7 @@ import javax.servlet.http.HttpServletRequest;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.BulkAgentActionDto;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.RevertTicketDTO;
 import com.finnomo.mw.dto.UpdateTicketDetailsDto;
 
 public interface UpdateTicketService {
@@ -15,4 +16,5 @@ public interface UpdateTicketService {
 
 	ResponseDTO updateBulkTicket(HttpServletRequest request, BulkAgentActionDto bulkAgentActionDto);
 
+	ResponseDTO updateRevertTicket(HttpServletRequest request, RevertTicketDTO bulkAgentActionDto);
 }
