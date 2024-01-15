@@ -198,7 +198,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 	}
 
 	private void updateForBeneOnboard(AgentActionDto agentActionDto, BORequestType requestType) {
-		if(requestType.equals(BORequestType.AML_PENDING_FOR_AGENT_ON_BOARD)){
+		if(requestType.equals(BORequestType.AML_PENDING_FOR_BENEFICIARY_ON_BOARD)){
 			RfiForTicketDTO rfiForTicketDTO = agentActionDto.getAmlForTicketDTO();
 			rfiForTicketDTO.setEntityType("B");
 			agentActionDto.setAmlForTicketDTO(rfiForTicketDTO);
