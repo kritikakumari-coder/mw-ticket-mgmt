@@ -25,6 +25,7 @@ import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.SaveTicketResponse;
 import com.finnomo.mw.dto.TicketResponseDto;
+import com.finnomo.mw.dto.RfiForTicketDTO;
 import com.finnomo.mw.dto.UpdateTicketDetailsDto;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.Channel;
@@ -160,6 +161,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			ResponseDTO responseDTO = null;
 			if (agentType.isRequestCompleted(request, agentActionDto)) {
 				log.info("request is completed, so updating the ticket and kyc, profile instances");
+				updateForBeneOnboard(agentActionDto, requestType);
 				responseDTO = ticketRequest.takeAction(request, agentActionDto);
 			} else {
 				responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, agentLevelData);
@@ -189,6 +191,14 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			log.info("Exception caused while updating ticket for ticketId : {}, ERROR: {}",
 					agentActionDto.getTicketId(), e.getMessage());
 			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
+		}
+	}
+
+	private void updateForBeneOnboard(AgentActionDto agentActionDto, BORequestType requestType) {
+		if(requestType.equals(BORequestType.AML_PENDING_FOR_AGENT_ON_BOARD)){
+			RfiForTicketDTO rfiForTicketDTO = agentActionDto.getAmlForTicketDTO();
+			rfiForTicketDTO.setEntityType("B");
+			agentActionDto.setAmlForTicketDTO(rfiForTicketDTO);
 		}
 	}
 
