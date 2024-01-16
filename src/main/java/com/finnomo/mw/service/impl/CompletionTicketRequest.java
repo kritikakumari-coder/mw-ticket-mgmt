@@ -140,7 +140,33 @@ public class CompletionTicketRequest implements TicketRequest {
 					ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
 					responseDTO = response.getBody();
 					log.info("Response for txn completion : {}", responseDTO);
-				} else {
+				} else if (TransactionType.PEERTOPEER_INWARD_TRANSFER.equals(transactionHistory.getTransactionType())
+						|| TransactionType.PEERTOMERCHANT_INWARD_TRANSFER
+								.equals(transactionHistory.getTransactionType())) {
+					log.info("pending inward txn completion started for txnId: {} and txnType: {}",
+							transactionHistory.getTransactionId(), transactionHistory.getTransactionType());
+					String url = mwPaymentUrl + ApplicationConstants.INWARD_TRANSACTION + ApplicationConstants.COMPLETE;
+					log.info("Url : {} to call another service.", url);
+
+					TxnCompletionDTO txnCompletionDto = new TxnCompletionDTO();
+					txnCompletionDto.setPayerTransactionHistory(transactionHistory);
+					txnCompletionDto.setTxnStatus(TransactionStatus.SUCCESS);
+					txnCompletionDto.setRemarks(agentActionDto.getApproveComment());
+					txnCompletionDto.setTransactionId(transactionHistory.getTransactionId());
+
+					RestTemplate restTemplate = new RestTemplate();
+					HttpHeaders headers = new HttpHeaders();
+					headers.setContentType(MediaType.APPLICATION_JSON);
+					headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+					HttpEntity<Object> entity = new HttpEntity<>(txnCompletionDto, headers);
+					log.info(
+							"Transaction completion started for SUCCESS from L1 & L2 on txnType : {} and RestCall : {}",
+							transactionHistory.getTransactionType(), entity);
+					ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
+					responseDTO = response.getBody();
+					log.info("Response for txn completion : {}", responseDTO);
+				}
+				else {
 					log.info("pending txn completion started for txnId: {} and txnType: {}",
 							transactionHistory.getTransactionId(), transactionHistory.getTransactionType());
 					String url = mwPaymentUrl + ApplicationConstants.TXN_COMPLETION;
