@@ -191,7 +191,7 @@ public class ReversalTransactionHistory {
 
 	private String payerName;
 
-	private String payerMobileNumber;
+	private String payerMobileNo;
 
 	private String payerBankName;
 
