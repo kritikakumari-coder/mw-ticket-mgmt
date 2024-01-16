@@ -1,6 +1,9 @@
 package com.finnomo.mw.service.impl;
 
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Enumeration;
+import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -154,10 +157,14 @@ public class CompletionTicketRequest implements TicketRequest {
 					txnCompletionDto.setRemarks(agentActionDto.getApproveComment());
 					txnCompletionDto.setTransactionId(transactionHistory.getTransactionId());
 
+					Map<String, String> reqHeaders = extractHeaders(request);
 					RestTemplate restTemplate = new RestTemplate();
 					HttpHeaders headers = new HttpHeaders();
 					headers.setContentType(MediaType.APPLICATION_JSON);
 					headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+					headers.add(ApplicationConstants.APP_LANG, reqHeaders.get(ApplicationConstants.APP_LANG));
+					headers.add(ApplicationConstants.APP_NAME, reqHeaders.get(ApplicationConstants.APP_NAME));
+					headers.add(ApplicationConstants.CHANNEL, reqHeaders.get(ApplicationConstants.CHANNEL));
 					HttpEntity<Object> entity = new HttpEntity<>(txnCompletionDto, headers);
 					log.info(
 							"Transaction completion started for SUCCESS from L1 & L2 on txnType : {} and RestCall : {}",
@@ -312,6 +319,22 @@ public class CompletionTicketRequest implements TicketRequest {
 		}
 		return false;
 	}
+	
+	 public Map<String, String> extractHeaders(HttpServletRequest request) {
+	        Enumeration<String> headerNames = request.getHeaderNames();
+	        if (headerNames == null) {
+	            return Collections.emptyMap();
+	        }
+
+	        Map<String, String> headersMap = new java.util.HashMap<>();
+	        while (headerNames.hasMoreElements()) {
+	            String headerName = headerNames.nextElement();
+	            String headerValue = request.getHeader(headerName);
+	            headersMap.put(headerName, headerValue);
+	        }
+
+	        return headersMap;
+	    }
 
 	@Override
 	public String getAgentModule() {
