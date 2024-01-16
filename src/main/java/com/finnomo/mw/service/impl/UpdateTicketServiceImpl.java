@@ -323,8 +323,9 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 		}
 
 		Ticket updateTicketRequest = new Ticket(ticket.getTicketId(), ticket.getTechUserId());
-		updateTicketRequest.setL1Status(revertTicketDTO.getL1Status().name());
-		updateTicketRequest.setL2Status(revertTicketDTO.getL1Status().name());
+		if(revertTicketDTO.getL1Status() != null)
+			updateTicketRequest.setL1Status(revertTicketDTO.getL1Status().name());
+		updateTicketRequest.setL2Status(revertTicketDTO.getL2Status().name());
 		updateTicketRequest.setTicketStatus(TicketStatus.PENDING.name());
 		agentLevelData = agentLevelDataRepository.save(agentLevelData);
 		
