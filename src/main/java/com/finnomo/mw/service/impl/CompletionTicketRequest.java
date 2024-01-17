@@ -261,11 +261,10 @@ public class CompletionTicketRequest implements TicketRequest {
 
 					transactionHistory.setTicketNum("");
 					log.info("Removing ticket id");
-					if (TransactionStatus.SUCCESS != transactionHistory.getTransactionStatus()) {
-						transactionHistory = transactionHistoryRepository.save(transactionHistory);
-						log.info("Ticket id removed from transaction history with txn id : {}",
-								transactionHistory.getTransactionId());
-					}
+
+					transactionHistory = transactionHistoryRepository.save(transactionHistory);
+					log.info("Ticket id removed from transaction history with txn id : {}",
+							transactionHistory.getTransactionId());
 					TxnCompletionDTO txnCompletionDto = new TxnCompletionDTO();
 					txnCompletionDto.setPayerTransactionHistory(transactionHistory);
 					txnCompletionDto.setTxnStatus(TransactionStatus.FAILURE);
