@@ -14,6 +14,7 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.util.ObjectUtils;
 
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.EngagementConstants;
@@ -530,6 +531,10 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 				.findFirstByTransactionId(transactionIdDto.getTransactionId());
 		ValidatorUtility.isNotNull(transactionHistory, ResponseCodeConstants.INVALID_REQUEST_CODE);
 
+		if(ObjectUtils.isEmpty(transactionIdDto.getTransactionType())) {
+			log.info("Setting transaction type as : {}", transactionHistory.getTransactionType());
+			transactionIdDto.setTransactionType(transactionHistory.getTransactionType());
+		}
 		if (!TransactionStatus.PENDING.equals(transactionHistory.getTransactionStatus())) {
 			log.info("transaction is already completed");
 			throw new ValidationException(ResponseCodeConstants.TXN_ALREADY_COMPLETED);

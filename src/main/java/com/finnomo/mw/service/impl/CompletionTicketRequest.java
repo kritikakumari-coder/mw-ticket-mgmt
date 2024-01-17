@@ -259,6 +259,7 @@ public class CompletionTicketRequest implements TicketRequest {
 					String url = mwPaymentUrl + ApplicationConstants.TXN_COMPLETION;
 					log.info("Url : {} to call another service.", url);
 
+					transactionHistory.setTicketNum("");
 					TxnCompletionDTO txnCompletionDto = new TxnCompletionDTO();
 					txnCompletionDto.setPayerTransactionHistory(transactionHistory);
 					txnCompletionDto.setTxnStatus(TransactionStatus.FAILURE);
@@ -285,6 +286,7 @@ public class CompletionTicketRequest implements TicketRequest {
 			log.info("No Transaction Completion action to be taken for L1 : {} and L2 : {}. PENDING",
 					agentActionDto.getAgentLevelData().getL1ApproveStatus(), agentActionDto.getApproveComment());
 			transactionHistory.setTransactionStatusRemarks(agentActionDto.getApproveComment());
+			transactionHistory.setTicketNum("");
 			transactionHistory = transactionHistoryRepository.save(transactionHistory);
 			responseCode = ResponseCodeConstants.SUCCESS_CODE;
 			responseDTO.setData(transactionHistory); // same txn update with transactionStatusRemark = L1 & l2 approve
