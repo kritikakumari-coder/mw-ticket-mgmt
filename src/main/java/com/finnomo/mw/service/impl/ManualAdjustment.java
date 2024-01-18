@@ -26,7 +26,7 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 public class ManualAdjustment implements TicketRequest {
 
-	@Value("${wps.url:d}")
+	@Value("${wps.url}")
 	private String wpsUrl;
 
 	@Override
