@@ -1,6 +1,9 @@
 package com.finnomo.mw.service.impl;
 
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Enumeration;
+import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -140,7 +143,37 @@ public class CompletionTicketRequest implements TicketRequest {
 					ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
 					responseDTO = response.getBody();
 					log.info("Response for txn completion : {}", responseDTO);
-				} else {
+				} else if (TransactionType.PEERTOPEER_INWARD_TRANSFER.equals(transactionHistory.getTransactionType())
+						|| TransactionType.PEERTOMERCHANT_INWARD_TRANSFER
+								.equals(transactionHistory.getTransactionType())) {
+					log.info("pending inward txn completion started for txnId: {} and txnType: {}",
+							transactionHistory.getTransactionId(), transactionHistory.getTransactionType());
+					String url = mwPaymentUrl + ApplicationConstants.INWARD_TRANSACTION + ApplicationConstants.COMPLETE;
+					log.info("Url : {} to call another service.", url);
+
+					TxnCompletionDTO txnCompletionDto = new TxnCompletionDTO();
+					txnCompletionDto.setPayerTransactionHistory(transactionHistory);
+					txnCompletionDto.setTxnStatus(TransactionStatus.SUCCESS);
+					txnCompletionDto.setRemarks(agentActionDto.getApproveComment());
+					txnCompletionDto.setTransactionId(transactionHistory.getTransactionId());
+
+					Map<String, String> reqHeaders = extractHeaders(request);
+					RestTemplate restTemplate = new RestTemplate();
+					HttpHeaders headers = new HttpHeaders();
+					headers.setContentType(MediaType.APPLICATION_JSON);
+					headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+					headers.add(ApplicationConstants.APP_LANG, reqHeaders.get(ApplicationConstants.APP_LANG));
+					headers.add(ApplicationConstants.APP_NAME, reqHeaders.get(ApplicationConstants.APP_NAME));
+					headers.add(ApplicationConstants.CHANNEL, reqHeaders.get(ApplicationConstants.CHANNEL));
+					HttpEntity<Object> entity = new HttpEntity<>(txnCompletionDto, headers);
+					log.info(
+							"Transaction completion started for SUCCESS from L1 & L2 on txnType : {} and RestCall : {}",
+							transactionHistory.getTransactionType(), entity);
+					ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
+					responseDTO = response.getBody();
+					log.info("Response for txn completion : {}", responseDTO);
+				}
+				else {
 					log.info("pending txn completion started for txnId: {} and txnType: {}",
 							transactionHistory.getTransactionId(), transactionHistory.getTransactionType());
 					String url = mwPaymentUrl + ApplicationConstants.TXN_COMPLETION;
@@ -226,6 +259,12 @@ public class CompletionTicketRequest implements TicketRequest {
 					String url = mwPaymentUrl + ApplicationConstants.TXN_COMPLETION;
 					log.info("Url : {} to call another service.", url);
 
+					transactionHistory.setTicketNum("");
+					log.info("Removing ticket id");
+
+					transactionHistory = transactionHistoryRepository.save(transactionHistory);
+					log.info("Ticket id removed from transaction history with txn id : {}",
+							transactionHistory.getTransactionId());
 					TxnCompletionDTO txnCompletionDto = new TxnCompletionDTO();
 					txnCompletionDto.setPayerTransactionHistory(transactionHistory);
 					txnCompletionDto.setTxnStatus(TransactionStatus.FAILURE);
@@ -252,6 +291,7 @@ public class CompletionTicketRequest implements TicketRequest {
 			log.info("No Transaction Completion action to be taken for L1 : {} and L2 : {}. PENDING",
 					agentActionDto.getAgentLevelData().getL1ApproveStatus(), agentActionDto.getApproveComment());
 			transactionHistory.setTransactionStatusRemarks(agentActionDto.getApproveComment());
+			transactionHistory.setTicketNum("");
 			transactionHistory = transactionHistoryRepository.save(transactionHistory);
 			responseCode = ResponseCodeConstants.SUCCESS_CODE;
 			responseDTO.setData(transactionHistory); // same txn update with transactionStatusRemark = L1 & l2 approve
@@ -286,6 +326,22 @@ public class CompletionTicketRequest implements TicketRequest {
 		}
 		return false;
 	}
+	
+	 public Map<String, String> extractHeaders(HttpServletRequest request) {
+	        Enumeration<String> headerNames = request.getHeaderNames();
+	        if (headerNames == null) {
+	            return Collections.emptyMap();
+	        }
+
+	        Map<String, String> headersMap = new java.util.HashMap<>();
+	        while (headerNames.hasMoreElements()) {
+	            String headerName = headerNames.nextElement();
+	            String headerValue = request.getHeader(headerName);
+	            headersMap.put(headerName, headerValue);
+	        }
+
+	        return headersMap;
+	    }
 
 	@Override
 	public String getAgentModule() {

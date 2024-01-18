@@ -25,6 +25,7 @@ public class ApplicationConstants {
 	public static final String REJECTION_REASON = "rejectionReason";
 
 	public static final String APP_LANG = "appLanguage";
+	public static final String APP_NAME = "appName";
 	public static final String ENGLISH = "ENGLISH";
 	public static final String HINDI = "HINDI";
 	public static final String ARABIC = "ARABIC";
@@ -66,4 +67,5 @@ public class ApplicationConstants {
 	public static final String ADD_MONEY = "/addMoney";
 	public static final String COMPLETE = "/complete";
     public static final String FORWARD_SLASH = "/";
+	public static final String INWARD_TRANSACTION = "/inwardTransaction";
 }

@@ -23,11 +23,15 @@ import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.BulkAgentActionDto;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
+import com.finnomo.mw.dto.RevertTicketDTO;
+import com.finnomo.mw.dto.RevertTicketDTO.ApprovalStatus;
 import com.finnomo.mw.dto.SaveTicketResponse;
 import com.finnomo.mw.dto.TicketResponseDto;
+import com.finnomo.mw.dto.RfiForTicketDTO;
 import com.finnomo.mw.dto.UpdateTicketDetailsDto;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.Channel;
+import com.finnomo.mw.enums.TicketStatus;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.factory.AgentTypeFactory;
 import com.finnomo.mw.factory.TicketRequestFactory;
@@ -116,10 +120,10 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			}
 
 			// if (requestType.equals(BORequestType.REGISTRATION)
-			// 		&& agentActionDto.getModuleName() != null
-			// 		&& BORequestType.UPDATE_KYC.equals(agentActionDto.getModuleName())) {
-			// 	requestType = BORequestType.UPDATE_KYC;
-			// 	log.info("Updating request type for update kyc");
+			// && agentActionDto.getModuleName() != null
+			// && BORequestType.UPDATE_KYC.equals(agentActionDto.getModuleName())) {
+			// requestType = BORequestType.UPDATE_KYC;
+			// log.info("Updating request type for update kyc");
 			// }
 
 			TicketRequest ticketRequest = ticketRequestFactory.getInstance(requestType);
@@ -160,6 +164,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			ResponseDTO responseDTO = null;
 			if (agentType.isRequestCompleted(request, agentActionDto)) {
 				log.info("request is completed, so updating the ticket and kyc, profile instances");
+				updateForBeneOnboard(agentActionDto, requestType);
 				responseDTO = ticketRequest.takeAction(request, agentActionDto);
 			} else {
 				responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, agentLevelData);
@@ -189,6 +194,14 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			log.info("Exception caused while updating ticket for ticketId : {}, ERROR: {}",
 					agentActionDto.getTicketId(), e.getMessage());
 			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
+		}
+	}
+
+	private void updateForBeneOnboard(AgentActionDto agentActionDto, BORequestType requestType) {
+		if(requestType.equals(BORequestType.AML_PENDING_FOR_BENEFICIARY_ON_BOARD)){
+			RfiForTicketDTO rfiForTicketDTO = agentActionDto.getAmlForTicketDTO();
+			rfiForTicketDTO.setEntityType("B");
+			agentActionDto.setAmlForTicketDTO(rfiForTicketDTO);
 		}
 	}
 
@@ -281,5 +294,57 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
 		}
 		return responseDTOBuilder.build(ResponseCodeConstants.BULK_TICKET_UPDATE_FAILURE, failedTickets);
+	}
+
+	@Override
+	public ResponseDTO updateRevertTicket(HttpServletRequest request, RevertTicketDTO revertTicketDTO) {
+		log.info("ticket id: {}", revertTicketDTO.getTicketId());
+		Channel channel = Utility.getChannel(request);
+		if (!Channel.WEB.equals(channel)) {
+			log.info("Invalid Request Code");
+			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
+		}
+
+
+		Ticket ticket = coreTicketService.getTicket(revertTicketDTO.getTicketId());
+		ValidatorUtility.isNotNull(ticket, ResponseCodeConstants.TICKET_NOT_FOUND);
+
+		log.info("found ticket : {}", revertTicketDTO.getTicketId());
+		AgentLevelData agentLevelData = agentLevelDataRepository
+				.findByAgentLevelId(Long.valueOf(ticket.getAgentLevelDataId()));
+
+		ValidatorUtility.isNotNull(agentLevelData, ResponseCodeConstants.TICKET_NOT_FOUND);
+
+		log.info("found agent level data : {}", revertTicketDTO.getTicketId());
+		if (ApprovalStatus.PENDING.equals(revertTicketDTO.getL2Status())) {
+			agentLevelData.setL2ApproveStatus(null);
+			agentLevelData.setL2AgentId(null);
+			agentLevelData.setL2AgentName(null);
+			agentLevelData.setL2ApproveComment(null);
+			agentLevelData.setL2ApproveReason(null);
+		}
+
+		if (ApprovalStatus.PENDING.equals(revertTicketDTO.getL1Status())) {
+			agentLevelData.setL1ApproveStatus(null);
+			agentLevelData.setL1AgentId(null);
+			agentLevelData.setL1AgentName(null);
+			agentLevelData.setL1ApproveComment(null);
+			agentLevelData.setL1ApproveReason(null);
+		}
+
+		Ticket updateTicketRequest = new Ticket(ticket.getTicketId(), ticket.getTechUserId());
+		if(revertTicketDTO.getL1Status() != null)
+			updateTicketRequest.setL1Status(revertTicketDTO.getL1Status().name());
+		updateTicketRequest.setL2Status(revertTicketDTO.getL2Status().name());
+		updateTicketRequest.setTicketStatus(TicketStatus.PENDING.name());
+		agentLevelData = agentLevelDataRepository.save(agentLevelData);
+		
+		log.info("saved agent level data : {}",agentLevelData);
+
+		SaveTicketResponse saveTicketResponse = coreTicketService.updateTicket(updateTicketRequest);
+		log.info("updated FAQ ticket, response: {}", saveTicketResponse);
+		if (saveTicketResponse == null)
+			throw new ValidationException(ResponseCodeConstants.EXCEPTION_CODE);
+		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, saveTicketResponse);
 	}
 }

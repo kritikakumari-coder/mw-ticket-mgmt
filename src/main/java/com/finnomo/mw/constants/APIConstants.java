@@ -44,5 +44,6 @@ public class APIConstants {
 	public static final String REVERSAL = "/reversal";
 	public static final String PENDING = "/pending";
 	public static final String TXN_COMPLETION = "/txnCompletion";
+	public static final String REVERT = "/revert";
 
 }
