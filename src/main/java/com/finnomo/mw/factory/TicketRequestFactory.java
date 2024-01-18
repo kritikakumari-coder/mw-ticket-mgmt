@@ -1,11 +1,48 @@
 package com.finnomo.mw.factory;
 
-import com.finnomo.mw.service.impl.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.service.impl.AddMoneyViaVibanServiceImpl;
+import com.finnomo.mw.service.impl.AmlUpdateTicketRequest;
+import com.finnomo.mw.service.impl.AtmCommissionPostingTicketRequest;
+import com.finnomo.mw.service.impl.B2BMoneyMovementServiceImpl;
+import com.finnomo.mw.service.impl.Cashback;
+import com.finnomo.mw.service.impl.CashinATM;
+import com.finnomo.mw.service.impl.CashoutAtm;
+import com.finnomo.mw.service.impl.ClaimAccountServiceRequest;
+import com.finnomo.mw.service.impl.CommissionSettlementImpl;
+import com.finnomo.mw.service.impl.CompletionTicketRequest;
+import com.finnomo.mw.service.impl.DelinkAccountServiceRequest;
+import com.finnomo.mw.service.impl.DeregisterTicketRequest;
+import com.finnomo.mw.service.impl.ExtendCashback;
+import com.finnomo.mw.service.impl.ManualAdjustment;
+import com.finnomo.mw.service.impl.ManualRegistration;
+import com.finnomo.mw.service.impl.MerchantCRExpiryUpdateTicketRequest;
+import com.finnomo.mw.service.impl.MerchantUpgradeTicketRequest;
+import com.finnomo.mw.service.impl.OffusSettlementATN;
+import com.finnomo.mw.service.impl.OffusSettlementCBQ;
+import com.finnomo.mw.service.impl.OrgKycTicketRequest;
+import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
+import com.finnomo.mw.service.impl.P2PInwardTransferReversalService;
+import com.finnomo.mw.service.impl.PeriodicRejectTransferServiceImpl;
+import com.finnomo.mw.service.impl.QcbTechTicketRequest;
+import com.finnomo.mw.service.impl.RefundTicketRequest;
+import com.finnomo.mw.service.impl.RegistrationTicketRequest;
+import com.finnomo.mw.service.impl.ReleaseTicketRequest;
+import com.finnomo.mw.service.impl.RemoveConsentServiceImpl;
+import com.finnomo.mw.service.impl.ResetPasswordRequestService;
+import com.finnomo.mw.service.impl.ResubmitKycTicketRequest;
+import com.finnomo.mw.service.impl.SalaryReversal;
+import com.finnomo.mw.service.impl.SsmCustomerCashinReversal;
+import com.finnomo.mw.service.impl.UpdateKycTicketRequest;
+import com.finnomo.mw.service.impl.UpdateOrgBankTicketRequest;
+import com.finnomo.mw.service.impl.UpdateOrgDetailTicketRequest;
+import com.finnomo.mw.service.impl.UpdateOrgFunctionalityTicketRequest;
+import com.finnomo.mw.service.impl.UpgradeAccountServiceRequest;
+import com.finnomo.mw.service.impl.AuthorizationReversalImpl;
 
 @Service
 public class TicketRequestFactory {
