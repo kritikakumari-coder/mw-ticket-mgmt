@@ -42,6 +42,7 @@ import com.finnomo.mw.service.impl.UpdateOrgBankTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgDetailTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgFunctionalityTicketRequest;
 import com.finnomo.mw.service.impl.UpgradeAccountServiceRequest;
+import com.finnomo.mw.service.impl.AuthorizationReversalImpl;
 
 @Service
 public class TicketRequestFactory {
@@ -132,6 +133,8 @@ public class TicketRequestFactory {
 	private PeriodicRejectTransferServiceImpl periodicRejectTransferServiceImpl;
 	@Autowired
 	private CommissionSettlementImpl commissionSettlementImpl;
+	@Autowired
+	private AuthorizationReversalImpl authReversalImpl;
 
 	public TicketRequest getInstance(BORequestType requestType) {
 		TicketRequest ticketRequest = null;
@@ -276,6 +279,9 @@ public class TicketRequestFactory {
 			ticketRequest = addMoneyViaVibanServiceImpl;
 		case COMMISSION_SETTLEMENT:
 			ticketRequest = commissionSettlementImpl;
+			break;
+		case CARD_AUTHORIZATION_REVERSAL:
+			ticketRequest = authReversalImpl;
 			break;
 		default:
 			break;
