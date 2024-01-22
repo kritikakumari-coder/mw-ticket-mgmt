@@ -47,6 +47,6 @@ public class AuthorizationReversalImpl implements TicketRequest {
 
     @Override
     public String getAgentModule() {
-        return "change_status_for_pending_transaction";
+        return "view_and_approve_transactions";
     }
 }
