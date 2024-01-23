@@ -63,7 +63,7 @@ public class QCBRejectedAdditionalDetails implements SearchTicketAdditionalDetai
 						}
 					}
 					else
-						log.error("Message id is null in ticket request data");
+						log.info("Message id is null in ticket request data");
 				}
 			}
 		} catch (Exception e) {
