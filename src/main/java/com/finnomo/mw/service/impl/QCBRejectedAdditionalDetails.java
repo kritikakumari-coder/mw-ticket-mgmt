@@ -40,19 +40,21 @@ public class QCBRejectedAdditionalDetails implements SearchTicketAdditionalDetai
 			log.info("Decrypted ticket data fetched is : {}", originalJson);
 			if (!ObjectUtils.isEmpty(originalJson)) {
 				JsonNode rootNode = mapper.readTree(originalJson);
+				log.info("rootNode value is : {}", mapper.writeValueAsString(rootNode));
 				JsonNode regulatoryDataNode = rootNode.get("regulatoryData");
+				log.info("regulatoryDataNode value is : {}", mapper.writeValueAsString(regulatoryDataNode));
 				if (!ObjectUtils.isEmpty(regulatoryDataNode)) {
 					log.debug("Parsing regulatory data.");
 					String regulatoryDataAsString = mapper.writeValueAsString(regulatoryDataNode);
 					MWRegulatoryRequest regulatoryData = mapper.readValue(regulatoryDataAsString,
 							MWRegulatoryRequest.class);
-					if (!ObjectUtils.isEmpty(regulatoryData) && ObjectUtils.isEmpty(regulatoryData.getMessageId())) {
+					if (!ObjectUtils.isEmpty(regulatoryData) && !ObjectUtils.isEmpty(regulatoryData.getMessageId())) {
 						log.info("Fetching regulatory request response id : {}", regulatoryData.getMessageId());
 						MWRequestResponseLogger reqRespLog = requRespRepo
 								.findFirstByOriginalMessageId(regulatoryData.getMessageId());
-						qcbResponse.setMessageId(reqRespLog.getOriginalMessageId());
-						qcbResponse.setRegulatoryRejectCode(reqRespLog.getResponseCode());
 						if (!ObjectUtils.isEmpty(reqRespLog)) {
+							qcbResponse.setMessageId(reqRespLog.getOriginalMessageId());
+							qcbResponse.setRegulatoryRejectCode(reqRespLog.getResponseCode());
 							log.info("Fetching qcb response message");
 							QcbResponseCodeMaster qcbResponseCodes = responseCodeRepo
 									.findByResponseCode(reqRespLog.getResponseCode());
@@ -60,6 +62,8 @@ public class QCBRejectedAdditionalDetails implements SearchTicketAdditionalDetai
 							userTicketEntity.setQcbData(qcbResponse);
 						}
 					}
+					else
+						log.info("Message id is null in ticket request data");
 				}
 			}
 		} catch (Exception e) {
