@@ -63,7 +63,7 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 				log.error("No existing L1 agent request found for ticketId : {}", agentActionDto.getTicketId());
 				return responseDTOBuilder.build(ResponseCodeConstants.NO_DATA_FOUND_CODE);
 			}
-			String correlationId = utility.getCorrelationIdForNextCall();
+			String correlationId = utility.getCorrelationIdForNextCall(registrationUrl);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(registrationUrl, Integer.valueOf(grpcPort))
 					.usePlaintext().intercept(new CorrelationClientInterceptor(correlationId)).build();
 			

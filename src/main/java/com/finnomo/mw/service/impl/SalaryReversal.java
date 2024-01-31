@@ -60,7 +60,7 @@ public class SalaryReversal implements TicketRequest{
 		else
 			reversalDto.setTxnStatus(TransactionStatus.FAILURE);
 		try {
-			String correlationId = utility.getCorrelationIdForNextCall();
+			String correlationId = utility.getCorrelationIdForNextCall(paymentUrl);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(paymentUrl, Integer.valueOf(grpcPort))
 					.usePlaintext().intercept(new CorrelationClientInterceptor(correlationId)).build();
 			log.info("creating grpc channel : {}", channel);

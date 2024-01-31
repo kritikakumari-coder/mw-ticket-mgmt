@@ -65,7 +65,7 @@ public class P2PInwardTransferReversalService implements TicketRequest{
 			else
 				reversalDto.setTxnStatus(TransactionStatus.FAILURE);
 			log.info("Reversal dto created : {}",mapper.writeValueAsString(reversalDto));
-			String correlationId = utility.getCorrelationIdForNextCall();
+			String correlationId = utility.getCorrelationIdForNextCall(paymentUrl);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(paymentUrl, Integer.valueOf(grpcPort))
 					.usePlaintext().intercept(new CorrelationClientInterceptor(correlationId)).build();
 			log.info("creating grpc channel : {}", channel);
