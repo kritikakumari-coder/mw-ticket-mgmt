@@ -42,7 +42,7 @@ public class LockingGridRepository {
 		List<LockingGrid> response = new ArrayList<>();
 		try {
 			ObjectMapper mapper = new ObjectMapper();
-			String correlationId = utility.getCorrelationIdForNextCall();
+			String correlationId = utility.getCorrelationIdForNextCall(url);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
 					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 
@@ -67,7 +67,7 @@ public class LockingGridRepository {
 	public LockingGrid saveAndFlush(LockingGrid data) {
 		try {
 			ObjectMapper mapper = new ObjectMapper();
-			String correlationId = utility.getCorrelationIdForNextCall();
+			String correlationId = utility.getCorrelationIdForNextCall(url);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
 					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 
@@ -90,7 +90,7 @@ public class LockingGridRepository {
 		List<LockingGrid> response = new ArrayList<>();
 		try {
 			ObjectMapper mapper = new ObjectMapper();
-			String correlationId = utility.getCorrelationIdForNextCall();
+			String correlationId = utility.getCorrelationIdForNextCall(url);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
 					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 
@@ -118,7 +118,7 @@ public class LockingGridRepository {
 		try {
 			
 			ObjectMapper mapper = new ObjectMapper();
-			String correlationId = utility.getCorrelationIdForNextCall();
+			String correlationId = utility.getCorrelationIdForNextCall(url);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
 					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 			
@@ -151,7 +151,7 @@ public class LockingGridRepository {
 	public void deleteAll(List<LockingGrid> lockGrid) {
 		try {
 			ObjectMapper mapper = new ObjectMapper();
-			String correlationId = utility.getCorrelationIdForNextCall();
+			String correlationId = utility.getCorrelationIdForNextCall(url);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
 					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 			

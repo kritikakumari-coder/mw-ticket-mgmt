@@ -37,7 +37,7 @@ public class MWRequestResponseRepository{
 	public MWRequestResponseLogger findFirstByOriginalMessageId(String messageId) {
 		try {
 			ObjectMapper mapper = new ObjectMapper();
-			String correlationId = utility.getCorrelationIdForNextCall();
+			String correlationId = utility.getCorrelationIdForNextCall(url);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
 					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 
@@ -61,7 +61,7 @@ public class MWRequestResponseRepository{
 	public MWRequestResponseLogger save(MWRequestResponseLogger data) {
 		try {
 			ObjectMapper mapper = new ObjectMapper();
-			String correlationId = utility.getCorrelationIdForNextCall();
+			String correlationId = utility.getCorrelationIdForNextCall(url);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
 					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 

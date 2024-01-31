@@ -9,9 +9,8 @@ import java.util.UUID;
 import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -167,20 +166,14 @@ public class Utility {
 	}
 
 
-	public String getCorrelationIdForNextCall() {
-		String token;
-		try {
-			HttpServletRequest servletRequest = ((ServletRequestAttributes) RequestContextHolder
-					.currentRequestAttributes()).getRequest();
-			if (servletRequest == null)
-				token = UUID.randomUUID().toString();
-			else
-				token = servletRequest.getHeader(ApplicationConstants.X_CORRELATION_ID);
-		} catch (Exception e) {
-			log.info("This is not http request");
+	public String getCorrelationIdForNextCall(String microServiceName) {
+		String token = MDC.get(ApplicationConstants.CORRELATION_ID);
+		if (token == null) {
 			token = UUID.randomUUID().toString();
+			MDC.put(ApplicationConstants.CORRELATION_ID, token);
 		}
-		log.info("correlation id to pass  in next call is : " + token);
+		log.info("microservice called is : {} with correlation id to pass  in next call is : {}", microServiceName,
+				token);
 		return token;
 	}
 	

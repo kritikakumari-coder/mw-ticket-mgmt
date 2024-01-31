@@ -49,7 +49,7 @@ public class ApplicationConstants {
 
 	public static final String AES_CBC_PKCS5PADDING = "AES/CBC/PKCS5PADDING";
 	public static final String REQUEST_ID = "requestId";
-	public static final String CORRELATION_ID = "CorrelationID";
+	public static final String CORRELATION_ID = "X-CorrelationID";
 
 	public static final String GE = "GE";
 	public static final String MC = "MC";
