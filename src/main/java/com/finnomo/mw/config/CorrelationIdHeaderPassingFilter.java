@@ -32,7 +32,7 @@ public class CorrelationIdHeaderPassingFilter implements ExchangeFilterFunction 
 		return next.exchange(ClientRequest.from(request).headers(headers -> {
 			String token = utility.getCorrelationIdForNextCall(requestUri.toString());
 
-			headers.set(ApplicationConstants.CORRELATION_ID, token);
+			headers.set(ApplicationConstants.CORRELATION_ID_FOR_LOGGING, token);
 			log.info("Calling URI : {} with correlation id to pass  in next call is : {}", requestUri, token);
 
 		}).build());

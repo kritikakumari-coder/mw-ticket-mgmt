@@ -167,10 +167,10 @@ public class Utility {
 
 
 	public String getCorrelationIdForNextCall(String microServiceName) {
-		String token = MDC.get(ApplicationConstants.CORRELATION_ID);
+		String token = MDC.get(ApplicationConstants.CORRELATION_ID_FOR_LOGGING);
 		if (token == null) {
 			token = UUID.randomUUID().toString();
-			MDC.put(ApplicationConstants.CORRELATION_ID, token);
+			MDC.put(ApplicationConstants.CORRELATION_ID_FOR_LOGGING, token);
 		}
 		log.info("microservice called is : {} with correlation id to pass  in next call is : {}", microServiceName,
 				token);
