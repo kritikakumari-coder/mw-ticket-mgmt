@@ -1,29 +1,17 @@
 package com.finnomo.mw.service.impl;
 
-import java.util.Arrays;
 
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 
-import com.finnomo.mw.constants.APIConstants;
+import org.springframework.stereotype.Service;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.dto.AgentActionDto;
-import com.finnomo.mw.dto.ReleaseRequestDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.service.TicketRequest;
-import com.finnomo.mw.utility.Utility;
-
-import lombok.extern.slf4j.Slf4j;
 
 @Service
-@Slf4j
 public class OffusSettlementCBQ implements TicketRequest {
 
 	@Value("${payment.url}")

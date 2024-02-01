@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
-import com.finnomo.mw.core.model.ReversalTransactionHistory;
 import com.finnomo.mw.core.model.TransactionHistory;
 import com.finnomo.mw.dto.CompleteTransactionHistoryDTO;
 import com.finnomo.mw.dto.ResponseDTO;

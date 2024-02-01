@@ -2,7 +2,6 @@ package com.finnomo.mw.core.repo;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 
 import javax.annotation.PostConstruct;
 
@@ -10,8 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.finnomo.mw.constants.APIConstants;
-import com.finnomo.mw.constants.ApplicationConstants;
+
+
 import com.finnomo.mw.core.model.TransactionHistory;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.utility.SearchCriteria;
