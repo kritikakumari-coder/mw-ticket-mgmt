@@ -14,9 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import com.finnomo.mw.constants.APIConstants;
-import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.dto.AgentActionDto;
-import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.RfiForTicketDTO;

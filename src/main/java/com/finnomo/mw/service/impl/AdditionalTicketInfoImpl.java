@@ -75,18 +75,18 @@ public class AdditionalTicketInfoImpl implements AdditionalTicketInfo {
 	@Override
 	public void getQcbRequestResponseDetails(UserTicketEntity ticket) {
 		RegulatoryResponseDTO qcbResponse = RegulatoryResponseDTO.builder().build();
-		if (null != ticket.getCustomerId()) {
+		if (ticket.getCustomerId() != null) {
 			MWRegulatoryRequest regulatoryRequest = regulatoryRequestRepo
 					.findFirstByCustomerIdAndActionAndRegulatoryRequestType(Long.valueOf(ticket.getCustomerId()),
 							ActionType.DE_REGISTRATION, RegulatoryRequestType.QCB);
-			if (!ObjectUtils.isEmpty(regulatoryRequest)) {
+			if (regulatoryRequest != null) {
 				qcbResponse.setReferanceId(regulatoryRequest.getReferenceId());
-				if (!ObjectUtils.isEmpty(regulatoryRequest) && null != regulatoryRequest.getMessageId()) {
+				if (regulatoryRequest.getMessageId() != null) {
 					MWRequestResponseLogger reqRespLog = reqRespLoggerRepo
 							.findFirstByOriginalMessageId(regulatoryRequest.getMessageId());
 					qcbResponse.setMessageId(reqRespLog.getOriginalMessageId());
 					qcbResponse.setRegulatoryRejectCode(reqRespLog.getResponseCode());
-					if (!ObjectUtils.isEmpty(reqRespLog)) {
+					if (reqRespLog != null) {
 						QcbResponseCodeMaster qcbResponseCodes = responseCodeRepo
 								.findByResponseCode(reqRespLog.getResponseCode());
 						qcbResponse.setRegulatoryRejectReason(qcbResponseCodes.getResponseReason());
@@ -94,7 +94,7 @@ public class AdditionalTicketInfoImpl implements AdditionalTicketInfo {
 					}
 				}
 			} else {
-				log.error("original message id is not present in regulatory request");
+				log.error("Original message id is not present in regulatory request");
 			}
 		} else {
 			log.error("Customer id not present in ticket details");
@@ -109,34 +109,27 @@ public class AdditionalTicketInfoImpl implements AdditionalTicketInfo {
 			FetchDto fetchDTO = FetchDto.builder().organizationId(String.valueOf(profile.getCustomerId())).build();
 			String uri = mwProfileUrl.concat(APIConstants.API_VERSIONING).concat(APIConstants.FETCH)
 					.concat(APIConstants.ORGANIZATION).concat(APIConstants.STORE);
-			log.info("URI to hit : {}", uri);
+			log.info("URI to hit: {}", uri);
 			ResponseDTO responseEntity = webClientBuilder.build().post().uri(uri).bodyValue(fetchDTO).retrieve()
 					.bodyToMono(ResponseDTO.class).block();
 			webClientUtility.checkCoreException(responseEntity);
-			log.info("converting to organiztionFetchMasterDataObject dto");
-			organizationDTO = webClientUtility.getFirstInstance(responseEntity,
-					OrganizationFetchMasterDataObject.class);
-			if (null != organizationDTO && !organizationDTO.getStoreList().isEmpty()) {
-				log.info("Inserting store data in ticket dto");
+			log.info("Converting to OrganizationFetchMasterDataObject DTO");
+			organizationDTO = webClientUtility.getFirstInstance(responseEntity, OrganizationFetchMasterDataObject.class);
+			if (organizationDTO != null && !organizationDTO.getStoreList().isEmpty()) {
+				log.info("Inserting store data in ticket DTO");
 				ticket.setStoreList(organizationDTO.getStoreList());
 			}
 		} catch (Exception e) {
-			log.error("Error occured while fetching store : {}", ExceptionUtils.getStackTrace(e));
+			log.error("Error occurred while fetching store: {}", ExceptionUtils.getStackTrace(e));
 		}
-
 	}
 
 	@Override
 	public void updateAgentTypeBasedTicket(List<UserTicketEntity> userTicket, SearchUserTicketDTO data) {
-		if(null != data.getTicketType() && data.getTicketType().equalsIgnoreCase("l1")) {
+		if (data.getTicketType() != null && data.getTicketType().equalsIgnoreCase("l1")) {
 			log.info("Searching ticket for L1 agent");
-			for(int i =0; i < userTicket.size() ;i++ ) {
-				if(!userTicket.get(i).getL2Status().equals("PENDING")) {
-					userTicket.remove(userTicket.get(i));
-				}
-			}
-		}
-		else {
+			userTicket.removeIf(ticket -> !ticket.getL2Status().equals("PENDING"));
+		} else {
 			log.info("Searching ticket for L2 agent");
 		}
 	}

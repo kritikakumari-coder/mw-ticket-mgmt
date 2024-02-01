@@ -10,8 +10,6 @@ import javax.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ApplicationConstants;
@@ -30,8 +28,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Service
 public class SearchTicketServiceImpl implements SearchTicketService{
-	
-	@Autowired
+
 	private WebClientUtility webClientUtility;
 	
 	@Autowired

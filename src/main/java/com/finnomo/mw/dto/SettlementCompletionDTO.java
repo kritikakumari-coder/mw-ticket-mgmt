@@ -2,8 +2,6 @@ package com.finnomo.mw.dto;
 
 import com.finnomo.mw.core.model.CommissionSettlementHistory;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
-import com.finnomo.mw.enums.TicketStatus;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

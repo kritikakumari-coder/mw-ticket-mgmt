@@ -6,7 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ResponseCodeConstants;
-import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.CompleteAtmTxnDisputeDTO;
 import com.finnomo.mw.dto.ResponseDTO;

@@ -1,11 +1,9 @@
 package com.finnomo.mw.service.impl;
 
 import java.net.URI;
-import java.util.Map.Entry;
 
 import javax.servlet.http.HttpServletRequest;
 
-import org.apache.commons.collections.MapUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -19,7 +17,6 @@ import com.finnomo.mw.dto.ReversalDto;
 import com.finnomo.mw.service.BankPaymentReversalService;
 import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.WebClientUtility;
-import com.netflix.hystrix.contrib.javanica.annotation.HystrixCommand;
 
 import lombok.extern.slf4j.Slf4j;
 
