@@ -36,7 +36,7 @@ public class MWRegulatoryRequestRepository {
 			ActionType action, RegulatoryRequestType requestType) {
 		try {
 			ObjectMapper mapper = new ObjectMapper();
-			String correlationId = utility.getCorrelationIdForNextCall();
+			String correlationId = utility.getCorrelationIdForNextCall(url);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
 					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 
@@ -59,7 +59,7 @@ public class MWRegulatoryRequestRepository {
 	public MWRegulatoryRequest findByCustomerIdAndAction(Long customerId, ActionType action) {
 		try {
 			ObjectMapper mapper = new ObjectMapper();
-			String correlationId = utility.getCorrelationIdForNextCall();
+			String correlationId = utility.getCorrelationIdForNextCall(url);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
 					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 
@@ -81,7 +81,7 @@ public class MWRegulatoryRequestRepository {
 	public MWRegulatoryRequest save(MWRegulatoryRequest mwRegulatoryRequest) {
 		try {
 			ObjectMapper mapper = new ObjectMapper();
-			String correlationId = utility.getCorrelationIdForNextCall();
+			String correlationId = utility.getCorrelationIdForNextCall(url);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(url, Integer.valueOf(port)).usePlaintext()
 					.intercept(new CorrelationClientInterceptor(correlationId)).build();
 
