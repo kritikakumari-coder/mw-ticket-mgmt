@@ -277,6 +277,7 @@ public class TicketRequestFactory {
 			break;
 		case ADD_MONEY_VIBAN_REFUND:
 			ticketRequest = addMoneyViaVibanServiceImpl;
+			break;
 		case COMMISSION_SETTLEMENT:
 			ticketRequest = commissionSettlementImpl;
 			break;
