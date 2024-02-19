@@ -24,7 +24,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class IMTPaymentReversalServiceImpl implements IMTPaymentReversalService {
 	
-	@Value("${mw.imt.payment.url:imt-payment-public-svc}")
+	@Value("${mw.imt.payment.url}")
 	private String url;
 
 	@Autowired
