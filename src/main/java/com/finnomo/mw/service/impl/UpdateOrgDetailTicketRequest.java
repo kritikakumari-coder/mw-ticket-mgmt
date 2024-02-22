@@ -26,6 +26,7 @@ import com.finnomo.mw.core.model.CustomerRFIFields.RFIField;
 import com.finnomo.mw.core.model.OrganizationDetails;
 import com.finnomo.mw.core.model.SignatoryModel;
 import com.finnomo.mw.core.model.SignatoryModel.SignatoryUserType;
+import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.core.repo.AddressRepository;
 import com.finnomo.mw.core.repo.CustomerKycRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
@@ -45,6 +46,7 @@ import com.finnomo.mw.enums.ActionType;
 import com.finnomo.mw.enums.AddressUserType;
 import com.finnomo.mw.model.OrgCommission;
 import com.finnomo.mw.mw.repo.OrgCommissionRepository;
+import com.finnomo.mw.service.CoreTicketService;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.DateUtility;
 import com.finnomo.mw.utility.NonNullBeanUtil;
@@ -87,6 +89,12 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 
 	@Autowired
 	private CustomerKycRepository customerKycRepository;
+	
+	@Autowired
+	private CompareDataService compareData;
+	
+	@Autowired
+	private CoreTicketService coreTicketService;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -110,7 +118,7 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		ValidatorUtility.isNotNull(ticketData, ResponseCodeConstants.INVALID_REQUEST_CODE);
 
 		OrgUpdateDetailDto orgUpdateDetailDto = Utility.getObjectFromTicketData(ticketData, OrgUpdateDetailDto.class);
-
+		updateTicketData(request, agentActionDto);
 		OrgUpdateRequestDto updateDetails = orgUpdateDetailDto.getUpdateDetails();
 		List<OrganisationServiceChargeDTO> orgServiceCharge = orgUpdateDetailDto.getOrganisationServiceCharge();
 		MerchantCoreMasterData masterData = MerchantCoreMasterData.builder().build();
@@ -197,8 +205,20 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		if (CollectionUtils.isNotEmpty(orgServiceCharge))
 			updateOrgServiceCharge(orgServiceCharge, customerId, masterData);
 		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
-
 		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
+	}
+	
+	public void updateTicketData(HttpServletRequest request, AgentActionDto agentActionDto) {
+		ResponseDTO comparisonResponse = compareData.getComparisonData(request,
+				String.valueOf(agentActionDto.getTicketId()));
+		Ticket ticket = coreTicketService.getTicket(agentActionDto.getTicketId());
+		String ticketData = Utility.getString(comparisonResponse.getData());
+		Ticket updateData = new Ticket();
+		updateData.setTicketId(ticket.getTicketId());
+		updateData.setTechUserId(Utility.getAgentId(request));
+		updateData.setIsAttachment(true);
+		updateData.setTicketData(Utility.encrypt(ticketData));
+		coreTicketService.updateTicket(updateData);
 	}
 
 	private void updateRfiForOrg(HttpServletRequest request, OrgUpdateDetailDto orgUpdateDetailDto, Long customerid) {
