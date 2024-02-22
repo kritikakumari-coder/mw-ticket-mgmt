@@ -4,7 +4,6 @@ import java.net.URI;
 
 import javax.servlet.http.HttpServletRequest;
 
-import org.apache.commons.lang.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -12,20 +11,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.util.DefaultUriBuilderFactory;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
-import com.finnomo.mw.constants.LoggerConstants;
 import com.finnomo.mw.dto.ResponseDTO;
-import com.finnomo.mw.grpc.config.ComparisionData.ComparisionRequest;
-import com.finnomo.mw.grpc.config.ComparisionData.ComparisionResponse;
-import com.finnomo.mw.grpc.config.ComparisionServiceGrpc;
-import com.finnomo.mw.grpc.config.ComparisionServiceGrpc.ComparisionServiceBlockingStub;
-import com.finnomo.mw.utility.CorrelationClientInterceptor;
-import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.WebClientUtility;
 
-import io.grpc.ManagedChannel;
-import io.grpc.ManagedChannelBuilder;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
