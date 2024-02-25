@@ -70,4 +70,6 @@ public class ApplicationConstants {
     public static final String FORWARD_SLASH = "/";
 	public static final String INWARD_TRANSACTION = "/inwardTransaction";
 	public static final String COMPARE_DETAILS = "/v1/update/organization/compare/";
+
+	public static final String MICROSERVICE_NAME = "mw-ticket-mgmt";
 }
