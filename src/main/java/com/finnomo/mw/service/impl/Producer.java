@@ -3,13 +3,18 @@ package com.finnomo.mw.service.impl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.KafkaHeaders;
+import org.springframework.messaging.Message;
+import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.dto.NotifyConsentDTO;
 import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.QueueDTO.NotificationChannels;
+import com.finnomo.mw.utility.Utility;
 
 /**
  * @author sagar.kalra
@@ -27,13 +32,22 @@ public class Producer {
 	private String topicNotifyConsent;
 
 	@Autowired
+	Utility utility;
+
+	@Autowired
 	private KafkaTemplate<String, String> kafkaTemplate;
 
 	public void sendMsgToTopic(QueueDTO queueRecord) {
 		ObjectMapper objectMapper = new ObjectMapper();
 		log.info("sending notification, Queue record: {}", queueRecord);
 		try {
-			kafkaTemplate.send(topicName, objectMapper.writeValueAsString(queueRecord));
+			Message<String> kafkaMessage = MessageBuilder
+                        .withPayload(objectMapper.writeValueAsString(queueRecord))
+                        .setHeader(KafkaHeaders.TOPIC, topicName)
+                        .setHeader(ApplicationConstants.CORRELATION_ID, 
+                                utility.getCorrelationIdForNextCall(ApplicationConstants.MICROSERVICE_NAME))
+                        .build();
+			kafkaTemplate.send(kafkaMessage);
 		} catch (Exception e) {
 			log.error("Error occurred in producer -> {}", e.getLocalizedMessage());
 		}
@@ -43,7 +57,13 @@ public class Producer {
 		ObjectMapper objectMapper = new ObjectMapper();
 		log.info("sending notification, Queue record: {}", notifyDto);
 		try {
-			kafkaTemplate.send(topicNotifyConsent, objectMapper.writeValueAsString(notifyDto));
+			Message<String> kafkaMessage = MessageBuilder
+                        .withPayload(objectMapper.writeValueAsString(notifyDto))
+                        .setHeader(KafkaHeaders.TOPIC, topicNotifyConsent)
+                        .setHeader(ApplicationConstants.CORRELATION_ID, 
+                                utility.getCorrelationIdForNextCall(ApplicationConstants.MICROSERVICE_NAME))
+                        .build();
+			kafkaTemplate.send(kafkaMessage);
 		} catch (Exception e) {
 			log.error("Error occurred in producer -> {}", e.getLocalizedMessage());
 		}
