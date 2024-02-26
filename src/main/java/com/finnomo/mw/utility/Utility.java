@@ -1,5 +1,6 @@
 package com.finnomo.mw.utility;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
@@ -186,15 +187,21 @@ public class Utility {
 
 	public static SearchUserTicketDTO decryptSearchUserTicketDTO (String encryptedDTO) {
 		log.info("Encrypted value receieved>>>> : {}", encryptedDTO);
+		encryptedDTO = encryptedDTO.replace(" ", "+");
 		String jsonString = One97PayWalletWebEncription.decrypt(encryptedDTO);
 		log.info("Value after web request decryption>>>> : {}", jsonString);
+
 		if (null == jsonString) {
 			log.info("Error In decryption>>>> : {}", encryptedDTO);
 		}
-
-		SearchUserTicketDTO searchUserTicketDTO = new Gson().fromJson(jsonString, SearchUserTicketDTO.class);
-		log.info("DTO values after json map>>>> : {}", searchUserTicketDTO);
-
-		return searchUserTicketDTO;
+		ObjectMapper obj = new ObjectMapper();
+        try {
+			SearchUserTicketDTO searchUserTicketDTO = obj.readValue(jsonString, SearchUserTicketDTO.class);
+			log.info("DTO values after json map>>>> : {}", searchUserTicketDTO);
+			return searchUserTicketDTO;
+		} catch (JsonProcessingException e) {
+			log.error("error while converting json string to object, reason: {}", e.getMessage());
+			return null;
+        }
 	}
 }

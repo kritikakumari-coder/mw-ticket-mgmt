@@ -13,6 +13,7 @@ import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
+import com.finnomo.mw.utility.One97PayWalletWebEncription;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.InputStreamResource;
@@ -161,6 +162,7 @@ public class TicketController {
 	@Operation(summary = "This API is used to download all categories")
 	public ResponseEntity<InputStreamResource> downloadAllTicketReport(@RequestParam("req") String reqBody) {
 		SearchUserTicketDTO searchUserTicketDTO = Utility.decryptSearchUserTicketDTO(reqBody);
+
 		log.info("downloadTickets: get {}", searchUserTicketDTO);
 		return webClientUtility.downlaodAllTickets(searchUserTicketDTO, APIConstants.DOWNLOAD);
 	}
