@@ -1,24 +1,24 @@
 package com.finnomo.mw.utility;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.core.model.CustomerProfile.UserType;
+import com.finnomo.mw.dto.SearchUserTicketDTO;
+import com.finnomo.mw.enums.Channel;
+import com.google.gson.Gson;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.slf4j.MDC;
+import org.springframework.stereotype.Component;
+
+import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.util.Base64;
 import java.util.Optional;
 import java.util.UUID;
-
-import javax.servlet.http.HttpServletRequest;
-
-import org.apache.commons.lang3.StringUtils;
-import org.slf4j.MDC;
-import org.springframework.stereotype.Component;
-
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.finnomo.mw.constants.ApplicationConstants;
-import com.finnomo.mw.core.model.CustomerProfile.UserType;
-import com.finnomo.mw.enums.Channel;
-
-import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Component
@@ -183,5 +183,25 @@ public class Utility {
 
 	public static String decrypt(String object) {
 		return new String(Base64.getDecoder().decode(object.getBytes()));
+	}
+
+	public static SearchUserTicketDTO decryptSearchUserTicketDTO (String encryptedDTO) {
+		log.info("Encrypted value receieved>>>> : {}", encryptedDTO);
+		encryptedDTO = encryptedDTO.replace(" ", "+");
+		String jsonString = One97PayWalletWebEncription.decrypt(encryptedDTO);
+		log.info("Value after web request decryption>>>> : {}", jsonString);
+
+		if (null == jsonString) {
+			log.info("Error In decryption>>>> : {}", encryptedDTO);
+		}
+		ObjectMapper obj = new ObjectMapper();
+        try {
+			SearchUserTicketDTO searchUserTicketDTO = obj.readValue(jsonString, SearchUserTicketDTO.class);
+			log.info("DTO values after json map>>>> : {}", searchUserTicketDTO);
+			return searchUserTicketDTO;
+		} catch (JsonProcessingException e) {
+			log.error("error while converting json string to object, reason: {}", e.getMessage());
+			return null;
+        }
 	}
 }
