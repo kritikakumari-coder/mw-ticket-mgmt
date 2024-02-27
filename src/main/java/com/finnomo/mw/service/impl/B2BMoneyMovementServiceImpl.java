@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
@@ -37,7 +38,7 @@ public class B2BMoneyMovementServiceImpl implements TicketRequest {
 			log.info("status is not success, so returning back");
 			return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
 		}
-		String mwTicketUrl = mwPaymentUrl + CoreConstants.VF_ORGANIZATION_M2M;
+		String mwTicketUrl = mwPaymentUrl + APIConstants.API_VERSIONING + CoreConstants.VF_ORGANIZATION_M2M;
 
 		ResponseDTO responseEntity = null;
 		try {
