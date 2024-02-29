@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.model.AgentAccessRights;
 import com.finnomo.mw.service.AgentType;
 import com.finnomo.mw.service.impl.CheckerAgentType;
 import com.finnomo.mw.service.impl.MakerAgentType;
@@ -45,5 +46,21 @@ public class AgentTypeFactory {
 		}
 		return agentType;
 	}
+	
+	public static int getPriority(AgentAccessRights rights) {
+        String makerChecker = rights.getMakerChecker();
+        switch (makerChecker) {
+            case "no_mc":
+                return 4;
+            case "maker_checker":
+                return 3;
+            case "checker":
+                return 2;
+            case "maker":
+                return 1;    
+            default :
+                return 0;  
+        }
+    }
 
 }
