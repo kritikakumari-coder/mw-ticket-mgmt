@@ -1,5 +1,6 @@
 package com.finnomo.mw.service.impl;
 
+import java.util.Arrays;
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
@@ -45,7 +46,7 @@ public class CashoutAtm implements TicketRequest {
 		String rights1 = "ticket_action_on_cashout_atm";
 		String rights2 = "ticket_view_cashout_atm";
 		String rights3 = "co_dispute_or_unknown_status_ticket_creation_option";
-		List<String> rightsList = List.of(rights1, rights2, rights3);
+		List<String> rightsList = Arrays.asList(rights1, rights2, rights3);
 		return String.join(ApplicationConstants.COMMA, rightsList);
 	}
 
