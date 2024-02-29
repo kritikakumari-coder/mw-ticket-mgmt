@@ -1,10 +1,13 @@
 package com.finnomo.mw.service.impl;
 
+import java.util.List;
+
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.CompleteAtmTxnDisputeDTO;
@@ -39,7 +42,11 @@ public class CashoutAtm implements TicketRequest {
 
 	@Override
 	public String getAgentModule() {
-		return "ticket_action_on_cashout_atm";
+		String rights1 = "ticket_action_on_cashout_atm";
+		String rights2 = "ticket_view_cashout_atm";
+		String rights3 = "co_dispute_or_unknown_status_ticket_creation_option";
+		List<String> rightsList = List.of(rights1, rights2, rights3);
+		return String.join(ApplicationConstants.COMMA, rightsList);
 	}
 
 }
