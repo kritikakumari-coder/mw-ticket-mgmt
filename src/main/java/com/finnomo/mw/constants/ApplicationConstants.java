@@ -72,4 +72,5 @@ public class ApplicationConstants {
 	public static final String COMPARE_DETAILS = "/v1/update/organization/compare/";
 
 	public static final String MICROSERVICE_NAME = "mw-ticket-mgmt";
+	public static final String COMMA = ",";
 }

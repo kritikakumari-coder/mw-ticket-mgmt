@@ -2,6 +2,7 @@ package com.finnomo.mw.service.impl;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
@@ -139,8 +140,18 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			AgentDetail agentDetail = agentDetailRepository.findByAgentId(Long.valueOf(agentId));
 			ValidatorUtility.isNotNull(agentDetail, ResponseCodeConstants.INVALID_AGENT_DETAILS);
 			log.info("agentDetails found for agentId: {}", agentId);
-			AgentAccessRights agentAccessRights = agentAccessRightsRepository
+			AgentAccessRights agentAccessRights = null;
+			if(module.contains(ApplicationConstants.COMMA)) {
+				List<String> agentModuleList = Arrays.asList(module.split(","));
+				List<AgentAccessRights> rights = agentAccessRightsRepository.findFirstByModuleInIgnoreCaseAndUserId(agentModuleList, agentId);
+				agentAccessRights = rights.stream()
+				        .max(Comparator.comparingInt(AgentTypeFactory::getPriority)) 
+				        .orElse(null);
+			}
+			else {
+			agentAccessRights = agentAccessRightsRepository
 					.findFirstByModuleIgnoreCaseAndUserId(module, agentId);
+			}
 			ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstants.INVALID_AGENT_ACCESS_RIGHTS,
 					new Object[] { agentId, module });
 			log.info("agentAccessRights found for agentId: {}, data :{}", agentId, agentAccessRights);
