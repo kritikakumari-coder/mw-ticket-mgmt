@@ -51,11 +51,13 @@ public class AgentTypeFactory {
         String makerChecker = rights.getMakerChecker();
         switch (makerChecker) {
             case "no_mc":
-                return 3;
+                return 4;
             case "maker_checker":
-                return 2;
+                return 3;
             case "checker":
-                return 1;
+                return 2;
+            case "maker":
+                return 1;    
             default :
                 return 0;  
         }

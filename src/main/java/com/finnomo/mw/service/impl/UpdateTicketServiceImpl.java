@@ -142,7 +142,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			log.info("agentDetails found for agentId: {}", agentId);
 			AgentAccessRights agentAccessRights = null;
 			if(module.contains(ApplicationConstants.COMMA)) {
-				List<String> agentModuleList = Arrays.asList(module.split(","));
+				List<String> agentModuleList = Arrays.asList(module.split(ApplicationConstants.COMMA));
 				List<AgentAccessRights> rights = agentAccessRightsRepository.findFirstByModuleInIgnoreCaseAndUserId(agentModuleList, agentId);
 				agentAccessRights = rights.stream()
 				        .max(Comparator.comparingInt(AgentTypeFactory::getPriority)) 
