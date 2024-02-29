@@ -142,6 +142,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			log.info("agentDetails found for agentId: {}", agentId);
 			AgentAccessRights agentAccessRights = null;
 			if(module.contains(ApplicationConstants.COMMA)) {
+				log.debug("Multiple modules detected as : {}", module);
 				List<String> agentModuleList = Arrays.asList(module.split(ApplicationConstants.COMMA));
 				List<AgentAccessRights> rights = agentAccessRightsRepository.findFirstByModuleInIgnoreCaseAndUserId(agentModuleList, agentId);
 				agentAccessRights = rights.stream()

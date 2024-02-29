@@ -46,7 +46,7 @@ public class CashinATM implements TicketRequest {
 	@Override
 	public String getAgentModule() {
 		String rights1 = "ticket_action_on_cashin_atm";
-		String rights2 = "ticket_view_cashout_atm";
+		String rights2 = "ticket_view_cashin_atm";
 		String rights3 = "co_dispute_or_unknown_status_ticket_creation_option";
 		List<String> rightsList = List.of(rights1, rights2, rights3);
 		return String.join(ApplicationConstants.COMMA, rightsList);
