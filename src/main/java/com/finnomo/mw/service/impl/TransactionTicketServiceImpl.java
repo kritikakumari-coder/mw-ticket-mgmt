@@ -2,7 +2,10 @@ package com.finnomo.mw.service.impl;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -50,6 +53,7 @@ import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.ClickAction;
 import com.finnomo.mw.enums.TransactionType;
 import com.finnomo.mw.exception.ValidationException;
+import com.finnomo.mw.factory.AgentTypeFactory;
 import com.finnomo.mw.factory.TicketRequestFactory;
 import com.finnomo.mw.model.AgentAccessRights;
 import com.finnomo.mw.mw.repo.AgentAccessRightsRepository;
@@ -378,8 +382,22 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		ValidatorUtility.isNotNull(agentDetail, ResponseCodeConstants.INVALID_AGENT_DETAILS);
 		log.info("agentDetails found for agentId: {}", agentId);
 
-		AgentAccessRights agentAccessRights = agentAccessRightsRepository
-				.findFirstByModuleIgnoreCaseAndUserId(ticketRequest.getAgentModule(), agentId);
+		String module = ticketRequest.getAgentModule();
+		AgentAccessRights agentAccessRights=null;
+		if(module.contains(ApplicationConstants.COMMA)) {
+			log.debug("Multiple modules detected as : {}", module);
+			List<String> agentModuleList = Arrays.asList(module.split(ApplicationConstants.COMMA));
+			List<AgentAccessRights> rights = agentAccessRightsRepository.findFirstByModuleInIgnoreCaseAndUserId(agentModuleList, agentId);
+			agentAccessRights = rights.stream()
+			        .max(Comparator.comparingInt(AgentTypeFactory::getPriority)) 
+			        .orElse(null);
+		}
+		else {
+			 agentAccessRights = agentAccessRightsRepository
+					.findFirstByModuleIgnoreCaseAndUserId(module, agentId);
+		}
+		
+
 		ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstants.INVALID_AGENT_ACCESS_RIGHTS,
 				new Object[] { agentId, ticketRequest.getAgentModule() });
 		log.info("agentAccessRights found for agentId: {}", agentId);
@@ -444,8 +462,20 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		ValidatorUtility.isNotNull(agentDetail, ResponseCodeConstants.INVALID_AGENT_DETAILS);
 		log.info("agentDetails found for agentId: {}", agentId);
 
-		AgentAccessRights agentAccessRights = agentAccessRightsRepository
-				.findFirstByModuleIgnoreCaseAndUserId(ticketRequest.getAgentModule(), agentId);
+		String module = ticketRequest.getAgentModule();
+		AgentAccessRights agentAccessRights=null;
+		if(module.contains(ApplicationConstants.COMMA)) {
+			log.debug("Multiple modules detected as : {}", module);
+			List<String> agentModuleList = Arrays.asList(module.split(ApplicationConstants.COMMA));
+			List<AgentAccessRights> rights = agentAccessRightsRepository.findFirstByModuleInIgnoreCaseAndUserId(agentModuleList, agentId);
+			agentAccessRights = rights.stream()
+			        .max(Comparator.comparingInt(AgentTypeFactory::getPriority)) 
+			        .orElse(null);
+		}
+		else {
+			 agentAccessRights = agentAccessRightsRepository
+					.findFirstByModuleIgnoreCaseAndUserId(module, agentId);
+		}
 		ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstants.INVALID_AGENT_ACCESS_RIGHTS,
 				new Object[] { agentId, ticketRequest.getAgentModule() });
 		log.info("agentAccessRights found for agentId: {}", agentId);
@@ -619,8 +649,22 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		ValidatorUtility.isNotNull(agentDetail, ResponseCodeConstants.INVALID_AGENT_DETAILS);
 		log.info("agentDetails found for agentId: {}", agentId);
 
-		AgentAccessRights agentAccessRights = agentAccessRightsRepository
-				.findFirstByModuleIgnoreCaseAndUserId(ticketRequest.getAgentModule(), agentId);
+		String module = ticketRequest.getAgentModule();
+		AgentAccessRights agentAccessRights=null;
+		if(module.contains(ApplicationConstants.COMMA)) {
+			log.debug("Multiple modules detected as : {}", module);
+			List<String> agentModuleList = Arrays.asList(module.split(ApplicationConstants.COMMA));
+			List<AgentAccessRights> rights = agentAccessRightsRepository.findFirstByModuleInIgnoreCaseAndUserId(agentModuleList, agentId);
+			agentAccessRights = rights.stream()
+			        .max(Comparator.comparingInt(AgentTypeFactory::getPriority)) 
+			        .orElse(null);
+		}
+		else {
+			 agentAccessRights = agentAccessRightsRepository
+					.findFirstByModuleIgnoreCaseAndUserId(module, agentId);
+		}
+		
+		
 		ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstants.INVALID_AGENT_ACCESS_RIGHTS,
 				new Object[] { agentId, ticketRequest.getAgentModule() });
 		log.info("agentAccessRights found for agentId: {}", agentId);
