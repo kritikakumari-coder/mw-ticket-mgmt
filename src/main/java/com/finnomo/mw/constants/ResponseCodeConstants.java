@@ -24,8 +24,6 @@ public class ResponseCodeConstants {
 	public static final int KYC_UPDATED_SUCCESSFULLY = 24567;
 	public static final int KYC_REJECTED_SUCCESSFULLY = 24568;
 
-	public static final int DEREGISTERED_SUCCESSFULLY = 26538;
-
 	public static final int BULK_TICKET_UPDATE_FAILURE = 2467;
 	public static final int NO_ACTIVE_CUSTOMER_FOUND_CODE = 903;
 	public static final int REQUEST_REJECTED_SUCCESSFULLY = 27894;
@@ -47,7 +45,6 @@ public class ResponseCodeConstants {
 	public static final int TICKET_ALREADY_CREATED = 7129;
 
 	public static final int NO_CUSTOMER_PROFILE_FOUND_CODE = 904;
-	public static final int INTERNAL_ERROR = 4039;
 	public static final int FAILURE_CODE = 4007;
 	public static final int PARKED_TXN_CODE = 22982;
 	public static final int REVERSAL_TXN_PENDING_PARKED = 9780;
