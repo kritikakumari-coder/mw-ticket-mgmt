@@ -168,7 +168,7 @@ public final class BankPaymentReversalService {
     private ReversalDto(com.google.protobuf.GeneratedMessageV3.Builder<?> builder) {
       super(builder);
     }
-    private ReversalDto() {
+    public ReversalDto() {
       transactionId_ = "";
       txnStatus_ = "";
       l2AgentId_ = "";

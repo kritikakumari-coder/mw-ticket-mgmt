@@ -222,7 +222,7 @@ public class WebClientUtility {
 	}
 
 	@SuppressWarnings("unchecked")
-	public <T> T getFirstInstance(ResponseDTO responseDTO, Class<T> elementClass) {
+	public static <T> T getFirstInstance(ResponseDTO responseDTO, Class<T> elementClass) {
 		try {
 			if (responseDTO.getData() == null)
 				return null;
