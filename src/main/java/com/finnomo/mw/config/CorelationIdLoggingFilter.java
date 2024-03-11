@@ -27,10 +27,14 @@ public class CorelationIdLoggingFilter extends OncePerRequestFilter {
 	protected void doFilterInternal(final HttpServletRequest request, final HttpServletResponse response,
 			final FilterChain chain) throws java.io.IOException, ServletException {
 		try {
-			final String token = extractToken(request);
-			MDC.put(CORRELATION_ID, token);
-			response.addHeader(CORRELATION_ID, token);
-			chain.doFilter(request, response);
+			if(request.getRequestURI().contains("/actuator/health")) {
+				chain.doFilter(request, response);
+			} else {
+				final String token = extractToken(request);
+				MDC.put(CORRELATION_ID, token);
+				response.addHeader(CORRELATION_ID, token);
+				chain.doFilter(request, response);
+			}
 		} finally {
 			MDC.remove(CORRELATION_ID);
 		}
