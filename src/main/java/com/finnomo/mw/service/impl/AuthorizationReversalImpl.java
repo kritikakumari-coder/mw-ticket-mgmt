@@ -6,6 +6,7 @@ import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AuthReversalTicketDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.utility.Utility;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -34,6 +35,7 @@ public class AuthorizationReversalImpl implements TicketRequest {
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
         headers.add(ApplicationConstants.CHANNEL, M_2_P);
+        headers.add(ApplicationConstants.X_CORRELATION_ID,request.getHeader(ApplicationConstants.X_CORRELATION_ID) );
         AuthReversalTicketDTO reversalTicketDTO = AuthReversalTicketDTO.builder()
                 .ticketId(agentActionDto.getTicketId())
                 .build();
