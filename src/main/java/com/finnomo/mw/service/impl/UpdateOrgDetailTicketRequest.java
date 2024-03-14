@@ -472,7 +472,7 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 			} catch (Exception e) {
 			
 
-				log.info("error in updateCrDetails: {}, stackTrace: {}",e.getMessage());
+				log.error("error in updateCrDetails: {}, stackTrace: {}",e.getMessage());
 				log.debug("error in updateCrDetails: {}, stackTrace: {}",ExceptionUtils.getStackTrace(e));
 			}
 		}

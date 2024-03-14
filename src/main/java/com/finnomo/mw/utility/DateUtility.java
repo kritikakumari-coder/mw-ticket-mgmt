@@ -108,7 +108,7 @@ public class DateUtility {
 			return hourDiff;
 		} catch (Exception e) {
 
-			log.info("Error in getHourDifference :{}",e.getMessage());
+			log.error("Error in getHourDifference :{}",e.getMessage());
 			log.debug("Error in getHourDifference :{}",ExceptionUtils.getStackTrace(e));
 			return 0L;
 		}
