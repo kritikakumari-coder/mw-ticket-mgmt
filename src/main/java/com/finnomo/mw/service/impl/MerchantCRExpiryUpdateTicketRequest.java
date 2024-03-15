@@ -147,8 +147,9 @@ public class MerchantCRExpiryUpdateTicketRequest implements TicketRequest {
 				customerKyc.setKycStatus(KycStatus.SUCCESS);
 				masterData.setCustomerKyc(customerKyc);
 			} catch (Exception e) {
-				log.info("error in updateCrDetails: {}, stackTrace: {}", e.getMessage(),
-						ExceptionUtils.getStackTrace(e));
+				
+				log.error("error in updateCrDetails: {}, stackTrace: {}",e.getMessage());
+				log.debug("error in updateCrDetails: {}, stackTrace: {}",ExceptionUtils.getStackTrace(e));
 			}
 		}
 
