@@ -75,7 +75,9 @@ public class QcbTechTicketRequest implements TicketRequest {
 			}
 			return resp;
 		} catch (Exception e) {
-			log.info("exception in action, {}", ExceptionUtils.getStackTrace(e));
+
+			log.error("exception in action, {}",e.getMessage());
+			log.debug("exception in action, {}",ExceptionUtils.getStackTrace(e));
 			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
 		}
 	}
