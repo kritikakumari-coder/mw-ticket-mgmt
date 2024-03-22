@@ -111,7 +111,7 @@ public class RegistrationTicketRequest implements TicketRequest {
 
 	@Override
 	public String getAgentModule() {
-		return "view_and_approve_customer_kyc_requests_tickets";
+		return "registration";
 	}
 
 }
