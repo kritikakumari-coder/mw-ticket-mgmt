@@ -41,7 +41,7 @@ public class SignatoryUpdateModel {
 
 	private String residence;
 
-	@Pattern(regexp = "Y|N", message = "value either Y or N")
+	@Pattern(regexp = "[YN]", message = "value either Y or N")
 	private String attachment;
 
 	private CustomerAddressDTO currentAddress;

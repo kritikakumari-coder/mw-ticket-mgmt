@@ -8,14 +8,18 @@ import javax.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.CustomerKyc;
 import com.finnomo.mw.core.model.CustomerKyc.KycStatus;
 import com.finnomo.mw.core.model.CustomerProfile;
+import com.finnomo.mw.core.model.CustomerProfile.UserType;
 import com.finnomo.mw.core.repo.CustomerKycRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
+import com.finnomo.mw.dto.QueueDTO;
+import com.finnomo.mw.dto.QueueDTO.NotificationChannels;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.enums.LockEventType;
@@ -37,6 +41,9 @@ public class ResubmitKycTicketRequest implements TicketRequest {
 	private EventLockService eventLockService;
 	@Autowired
 	private CustomerProfileRepository customerProfileRepository;
+	
+	@Autowired
+	private Producer producer;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -57,8 +64,8 @@ public class ResubmitKycTicketRequest implements TicketRequest {
 			kycUpdates.put(CustomerKycRepository.KYC_STATUS, KycStatus.SUCCESS);
 			kycUpdates.put(CustomerKycRepository.IS_ENABLED, Boolean.TRUE);
 
-			eventLockService.unlockByEvent(customerId, customerProfile.getMobile(), LockEventType.KYC_APPROVED);
-			eventLockService.unlockByEvent(customerId, customerProfile.getMobile(), LockEventType.QID_EXTENDED);
+			eventLockService.unlockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.KYC_APPROVED, customerKyc.getKycStatus(), KycStatus.SUCCESS);
+			eventLockService.unlockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.QID_EXTENDED, customerKyc.getKycStatus(), KycStatus.SUCCESS);
 			
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
 
@@ -66,17 +73,43 @@ public class ResubmitKycTicketRequest implements TicketRequest {
 
 			log.info("approvedStatus is Failure");
 			kycUpdates.put(CustomerKycRepository.KYC_STATUS, KycStatus.FAILURE);
-			eventLockService.lockByEvent(customerId, customerProfile.getMobile(), LockEventType.KYC_REJECTED);
+			eventLockService.lockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.KYC_REJECTED, customerKyc.getKycStatus(), KycStatus.FAILURE);
 
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
 		} else {
 			log.info("approvedStatus is neither Success not Failure");
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
 		}
-
-		customerKycRepository.updateCustomerKyc(customerKyc, kycUpdates);
-
+		customerKyc = customerKycRepository.updateCustomerKyc(customerKyc, kycUpdates);
+		if(customerProfile.getUserType().equals(UserType.ORGANIZATION)) {
+			log.info("Sending in app notification for org id : {}", customerProfile.getCustomerId());
+			sendSuccessCommunication(customerProfile, agentActionDto, customerKyc);
+		}
 		return responseDTO;
+	}
+	
+	private void sendSuccessCommunication(CustomerProfile customerProfile, AgentActionDto agentActionDto, CustomerKyc customerKyc) {
+		try {
+			log.info("Sending success kyc approval notification to org id : {}", customerProfile.getCustomerId());
+			Map<String, Object> notificationMap = new HashMap<>();
+			notificationMap.put(EngagementConstants.ORGANIZATION_NAME, customerProfile.getFirstName());
+			notificationMap.put(EngagementConstants.KYC_EXPIRY, customerKyc.getRidExpiryDate());
+			notificationMap.put(EngagementConstants.KYC_STATUS_REASON, agentActionDto.getApproveReason());
+			QueueDTO notification = QueueDTO.builder().customerId(customerProfile.getCustomerId())
+					.lang(customerProfile.getAppLanguage() != null ? customerProfile.getAppLanguage() : "en")
+					.notificationChannel(NotificationChannels.INAPP).additionalFields(notificationMap)
+					.build();
+			if(ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
+				notification.setCodeConstant(EngagementConstants.KYC_RESUBMIT_APPROVED);
+			}
+			else {
+				notification.setCodeConstant(EngagementConstants.KYC_RESUBMIT_REJECTED);
+			}
+			producer.sendEmailAndSmsToTopic(notification);
+			log.info("Notification queued in kafka");
+		} catch (Exception e) {
+			log.error("Error while putting notification in kafka : {}", e.getMessage());
+		}
 	}
 
 	@Override

@@ -5,12 +5,15 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import org.apache.commons.collections.MapUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -21,6 +24,7 @@ import org.springframework.web.util.UriBuilder;
 
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.Ticket;
@@ -58,7 +62,7 @@ public class WebClientUtility {
 	public static final String DESC = "desc";
 
 	@HystrixCommand(fallbackMethod = "coreServiceFallback")
-	public ResponseEntity<Object> searchTicket(String url, SearchUserTicketDTO data, Map<String, String> urlParams) {
+	public ResponseDTO searchTicket(String url, SearchUserTicketDTO data, Map<String, String> urlParams) {
 
 		URI uri;
 		if (urlParams != null && !urlParams.isEmpty()) {
@@ -68,9 +72,14 @@ public class WebClientUtility {
 		} else {
 			uri = new DefaultUriBuilderFactory(ticketingSystemUrl).builder().path(url).build();
 		}
-		return webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve().toEntity(Object.class).block();
+		ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
+				.bodyToMono(ResponseDTO.class).block();
+		checkCoreException(responseDTO);
+		return responseDTO;
 
 	}
+	
+	
 
 	@HystrixCommand(fallbackMethod = "coreServiceFallback")
 	public ResponseEntity<Object> viewTicket(String url, Long ticketId) {
@@ -135,6 +144,24 @@ public class WebClientUtility {
 	}
 
 	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@SuppressWarnings("unchecked")
+	public <T> T saveTicketDetails(String url, Ticket ticket, Class<T> elementClass) {
+		try {
+			URI uri = buildCoreUrl(ticketingSystemUrl, url, null);
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(ticket).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			checkCoreException(responseDTO);
+
+			Map<String, Object> map = (Map<String, Object>) responseDTO.getData();
+			return getAnInstance(map, elementClass);
+
+		} catch (Exception e) {
+			log.info("Exception caught in updateTicketDetails(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
 	public ResponseEntity<Object> saveTicketDetails(String url, Ticket ticket) {
 		try {
 			URI uri = buildCoreUrl(ticketingSystemUrl, url, null);
@@ -147,7 +174,11 @@ public class WebClientUtility {
 		}
 	}
 
-	private void checkCoreException(ResponseDTO responseDTO) {
+	public void checkCoreException(ResponseDTO responseDTO) {
+		if (responseDTO == null) {
+			log.info("response is null from CORE");
+			throw new WebClientException("response is null from CORE");
+		}
 		if (responseDTO.getStatusCode() == ResponseCodeConstants.EXCEPTION_CODE || responseDTO.getStatusCode() == 500) {
 			log.info("Exception in CORE: {}", responseDTO.getMessage());
 			throw new WebClientException(responseDTO.getMessage());
@@ -201,6 +232,14 @@ public class WebClientUtility {
 					return null;
 				return getAnInstance(list.get(0), elementClass);
 			}
+			else if (responseDTO.getData() instanceof LinkedHashMap<?, ?>) {
+                LinkedHashMap<?, ?> data = (LinkedHashMap<?, ?>) responseDTO.getData();
+                if (data == null)
+                    return null;
+                if (data.get("data") == null)
+                    return getAnInstance(data, elementClass);
+                return getAnInstance(data.get("data"), elementClass);
+            }
 			Map<String, Object> map = (Map<String, Object>) responseDTO.getData();
 			return getAnInstance(map, elementClass);
 		} catch (Exception e) {
@@ -295,53 +334,117 @@ public class WebClientUtility {
 		throw new WebClientException("CORE response is not in List");
 	}
 
-	public ResponseEntity<Object> coreServiceFallback(String url, SearchUserTicketDTO data,
+	public ResponseDTO coreServiceFallback(String url, SearchUserTicketDTO data,
 			Map<String, String> urlParams) {
+		log.info(ApplicationConstants.FALLBACK_LOG, url, data, urlParams);
 		return null;
 	}
 
 	public ResponseEntity<Object> coreServiceFallback(SearchTicketCategoryDto searchTicketCategoryDto) {
+		log.info(ApplicationConstants.FALLBACK_LOG, searchTicketCategoryDto);
 		return null;
 	}
 
 	public ResponseEntity<Object> coreServiceFallback(ViewTicketCategoryDto viewTicketCategoryDto) {
+		log.info(ApplicationConstants.FALLBACK_LOG, viewTicketCategoryDto);
 		return null;
 	}
 
 	public ResponseEntity<Object> coreServiceFallback(String url, Long ticketId) {
+		log.info(ApplicationConstants.FALLBACK_LOG, url, ticketId);
 		return null;
 	}
 
 	public ResponseEntity<Object> coreServiceFallback(String url, Ticket ticket) {
+		log.info(ApplicationConstants.FALLBACK_LOG, url, ticket);
 		return null;
 	}
 
 	public <T> T coreServiceFallback(String url, Long ticketId, Class<T> elementClass) {
+		log.info(ApplicationConstants.FALLBACK_LOG, url, ticketId, elementClass);
 		return null;
 	}
 
 	public <T> T coreServiceFallback(String url, Ticket ticket, Class<T> elementClass) {
+		log.info(ApplicationConstants.FALLBACK_LOG, url, ticket, elementClass);
 		return null;
 	}
 
 	public ResponseDTO coreServiceFallback(String url, List<SearchCriteria> criteria, Map<String, Object> params) {
+		log.info(ApplicationConstants.FALLBACK_LOG, url, criteria, params);
 		return null;
 	}
 
 	public ResponseDTO coreServiceFallback(String url, Object data) {
+		log.info(ApplicationConstants.FALLBACK_LOG, url, data);
 		return null;
 	}
 
 	public <T> T coreServiceFallback(String url, Object data, Class<T> elementClass) {
+		log.info(ApplicationConstants.FALLBACK_LOG, url, data, elementClass);
 		return null;
 	}
 
 	public <T> T coreServiceFallback(String url, Map<String, Object> updateParams, Class<T> elementClass) {
+		log.info(ApplicationConstants.FALLBACK_LOG, url, updateParams, elementClass);
 		return null;
 	}
 
 	public ResponseDTO coreServiceFallback(String url) {
+		log.info(ApplicationConstants.FALLBACK_LOG, url);
 		return null;
+	}
+
+	public ResponseEntity<InputStreamResource> downlaodAllTickets(Object data, String url) {
+
+		try {
+			URI uri = new DefaultUriBuilderFactory(ticketingSystemUrl).builder().path(url).build();
+			log.info("downlaodAllTickets(), uri: {}", uri);
+			return webClientBuilder.build().post().uri(uri).bodyValue(data).retrieve()
+					.toEntity(InputStreamResource.class).block();
+		} catch (Exception e) {
+			log.error("Exception cought in downlaodAllTickets(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+
+	public ResponseDTO callCorePost(String fullUrl, Object bodyData, Map<String, String> passingheaders) {
+		return webClientBuilder.build().post().uri(fullUrl).bodyValue(bodyData).headers(httpHeaders -> {
+			if (MapUtils.isNotEmpty(passingheaders)) {
+				for (Entry<String, String> entry : passingheaders.entrySet()) {
+					httpHeaders.set(entry.getKey(), entry.getValue());
+				}
+			}
+		}).retrieve().bodyToMono(ResponseDTO.class).block();
+	}
+	
+	public <T> T getAnInstance(Object object, Class<T> elementClass)
+            throws InstantiationException, IllegalAccessException, IllegalArgumentException, InvocationTargetException,
+            NoSuchMethodException, SecurityException, JsonMappingException {
+        T t = elementClass.getDeclaredConstructor().newInstance();
+        objectMapper.updateValue(t, object);
+        log.info("converting to class : {}", elementClass.getSimpleName());
+        return t;
+    }
+	
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	public ResponseDTO getDataFromCoreWithCriteria(String baseUrl, String url, List<SearchCriteria> criteria,
+			Map<String, Object> params) {
+
+		URI uri = buildCoreUrl(baseUrl, url, params);
+		log.info("getDataFromCoreWithCriteria(), uri: {}", uri);
+		ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(criteria).retrieve()
+				.bodyToMono(ResponseDTO.class).block();
+		checkCoreException(responseDTO);
+		return responseDTO;
+
+	}
+	
+	public ResponseDTO coreServiceFallback(String baseUrl, String url, List<SearchCriteria> criteria,
+			Map<String, Object> params) {
+		log.info("HYSTRIX fallBack method called for url: {}, criteria: {}, params: {}", url, criteria, params);
+		return null;
+
 	}
 
 }

@@ -3,20 +3,46 @@ package com.finnomo.mw.factory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.service.impl.AddMoneyViaVibanServiceImpl;
+import com.finnomo.mw.service.impl.AmlUpdateTicketRequest;
+import com.finnomo.mw.service.impl.AtmCommissionPostingTicketRequest;
+import com.finnomo.mw.service.impl.B2BMoneyMovementServiceImpl;
+import com.finnomo.mw.service.impl.Cashback;
+import com.finnomo.mw.service.impl.CashinATM;
+import com.finnomo.mw.service.impl.CashoutAtm;
 import com.finnomo.mw.service.impl.ClaimAccountServiceRequest;
+import com.finnomo.mw.service.impl.CommissionSettlementImpl;
+import com.finnomo.mw.service.impl.CompletionTicketRequest;
 import com.finnomo.mw.service.impl.DelinkAccountServiceRequest;
 import com.finnomo.mw.service.impl.DeregisterTicketRequest;
+import com.finnomo.mw.service.impl.ExtendCashback;
+import com.finnomo.mw.service.impl.ManualAdjustment;
+import com.finnomo.mw.service.impl.ManualRegistration;
+import com.finnomo.mw.service.impl.MerchantCRExpiryUpdateTicketRequest;
 import com.finnomo.mw.service.impl.MerchantUpgradeTicketRequest;
+import com.finnomo.mw.service.impl.OffusSettlementATN;
+import com.finnomo.mw.service.impl.OffusSettlementCBQ;
 import com.finnomo.mw.service.impl.OrgKycTicketRequest;
 import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
+import com.finnomo.mw.service.impl.P2PInwardTransferReversalService;
+import com.finnomo.mw.service.impl.PeriodicRejectTransferServiceImpl;
+import com.finnomo.mw.service.impl.QcbTechTicketRequest;
+import com.finnomo.mw.service.impl.RefundTicketRequest;
 import com.finnomo.mw.service.impl.RegistrationTicketRequest;
+import com.finnomo.mw.service.impl.ReleaseTicketRequest;
+import com.finnomo.mw.service.impl.RemoveConsentServiceImpl;
+import com.finnomo.mw.service.impl.ResetPasswordRequestService;
 import com.finnomo.mw.service.impl.ResubmitKycTicketRequest;
+import com.finnomo.mw.service.impl.SalaryReversal;
+import com.finnomo.mw.service.impl.SsmCustomerCashinReversal;
 import com.finnomo.mw.service.impl.UpdateKycTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgBankTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgDetailTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgFunctionalityTicketRequest;
 import com.finnomo.mw.service.impl.UpgradeAccountServiceRequest;
+import com.finnomo.mw.service.impl.AuthorizationReversalImpl;
 
 @Service
 public class TicketRequestFactory {
@@ -38,6 +64,8 @@ public class TicketRequestFactory {
 
 	@Autowired
 	private UpdateOrgDetailTicketRequest updateOrgDetailTicketRequest;
+	@Autowired
+	private AtmCommissionPostingTicketRequest atmCommissionPostingTicketRequest;
 
 	@Autowired
 	private UpdateOrgBankTicketRequest updateOrgBankTicketRequest;
@@ -53,11 +81,62 @@ public class TicketRequestFactory {
 	private DelinkAccountServiceRequest delinkAccountServiceRequest;
 	@Autowired
 	private OrgKycTicketRequest orgKycTicketRequest;
+	@Autowired
+	private AmlUpdateTicketRequest amlUpdateTicketRequest;
+	@Autowired
+	private B2BMoneyMovementServiceImpl b2bMoneyMovementServiceImpl;
+	@Autowired
+	private CompletionTicketRequest completionTicketRequest;
 
 	@Autowired
 	private MerchantUpgradeTicketRequest merchantUpgradeTicketRequest;
+	@Autowired
+	private CashinATM cashInATM;
+	@Autowired
+	private CashoutAtm cashOutATM;
+	@Autowired
+	private SalaryReversal salaryReversal;
+	@Autowired
+	private SsmCustomerCashinReversal ssmCustomerCashinReversal;
+	@Autowired
+	private RefundTicketRequest refund;
+	@Autowired
+	private ExtendCashback extendCashback;
+	@Autowired
+	private Cashback cashback;
+	@Autowired
+	private ResetPasswordRequestService resetPassword;
+	@Autowired
+	private ManualRegistration manualRegistration;
+	@Autowired
+	private QcbTechTicketRequest qcbTechTicketRequest;
+	@Autowired
+	private MerchantCRExpiryUpdateTicketRequest merCrExpiryUpdateTicketRequest;
+	@Autowired
+	private P2PInwardTransferReversalService p2pInwardTransferReversal;
+	@Autowired
+	private RemoveConsentServiceImpl removeConsentServiceImpl;
+	@Autowired
+	private ManualAdjustment manualAdjustment;
+	@Autowired
+	private ReleaseTicketRequest releaseTicketRequest;
+	@Autowired
+	private OffusSettlementCBQ offusSettlementCBQ;
+	@Autowired
+	private OffusSettlementATN offusSettlementATN;
+	@Autowired
+	private OffusSettlementATN offusSettlementMismatch;
+	@Autowired
+	private AddMoneyViaVibanServiceImpl addMoneyViaVibanServiceImpl;
 
-	public TicketRequest getInstance(com.finnomo.mw.enums.BORequestType requestType) {
+	@Autowired
+	private PeriodicRejectTransferServiceImpl periodicRejectTransferServiceImpl;
+	@Autowired
+	private CommissionSettlementImpl commissionSettlementImpl;
+	@Autowired
+	private AuthorizationReversalImpl authReversalImpl;
+
+	public TicketRequest getInstance(BORequestType requestType) {
 		TicketRequest ticketRequest = null;
 		switch (requestType) {
 		case UPDATE_KYC:
@@ -88,24 +167,31 @@ public class TicketRequestFactory {
 		case MERCHANT_UPGRADE:
 			ticketRequest = merchantUpgradeTicketRequest;
 			break;
+		case MERCHANT_CR_EXPIRY_UPDATE:
+			ticketRequest = merCrExpiryUpdateTicketRequest;
+			break;
 		case FRAUD_LOCK:
 		case FRAUD_UNLOCK:
-		case UPD_TXN_STS_LOCK:
-		case UPD_TXN_STS_UNLOCK:
-		case UPD_TXN_ACT_STS_LOCK:
-		case UPD_TXN_ACT_STS_UNLOCK:
-		case DEACTIVATE:
+		case TRANSACTION_LOCK:
+		case TRANSACTION_UNLOCK:
+		case TRANSACTION_AND_PROFILE_LOCK:
+		case TRANSACTION_AND_PROFILE_UNLOCK:
+		case PERMANENT_BLACKLIST:
 		case ACTIVE:
 		case DORMAT_UNLOCK:
+		case PERMANENT_LOCK:
+		case PERMANENT_UNLOCK:
 		case ORG_FRAUD_LOCK:
 		case ORG_FRAUD_UNLOCK:
 		case ORG_TRANSACTION_LOCK:
 		case ORG_TRANSACTION_UNLOCK:
 		case ORG_TRANSACTION_AND_PROFILE_LOCK:
 		case ORG_TRANSACTION_AND_PROFILE_UNLOCK:
-		case ORG_DEACTIVATE:
+		case ORG_PERMANENT_BLACKLIST:
 		case ORG_ACTIVE:
 		case ORG_DORMAT_UNLOCK:
+		case ORG_PERMANENT_LOCK:
+		case ORG_PERMANENT_UNLOCK:
 			ticketRequest = upgradeAccountServiceRequest;
 			break;
 		case CLAIM_ACCOUNT:
@@ -114,8 +200,89 @@ public class TicketRequestFactory {
 		case DELINK_ACCOUNT:
 			ticketRequest = delinkAccountServiceRequest;
 			break;
-		case ORG_KYC: 
-			ticketRequest= orgKycTicketRequest;
+		case ORG_KYC:
+			ticketRequest = orgKycTicketRequest;
+			break;
+		case AML_PENDING_FOR_CUSTOMER_ON_BOARD:
+		case AML_PENDING_FOR_ORGANIZATION_ON_BOARD:
+		case AML_PENDING_FOR_BENEFICIARY_ON_BOARD:
+			ticketRequest = amlUpdateTicketRequest;
+			break;
+		case B2B_MONEY_MOVEMENT:
+			ticketRequest = b2bMoneyMovementServiceImpl;
+			break;
+		case CASHOUT_ATM:
+			ticketRequest = cashOutATM;
+			break;
+		case CASHIN_ATM:
+			ticketRequest = cashInATM;
+			break;
+		case NO_COMMISSION_POSTING:
+			ticketRequest = atmCommissionPostingTicketRequest;
+			break;
+		case SALARY_REVERSAL:
+			ticketRequest = salaryReversal;
+			break;
+		case SSM_CUSTOMER_CASHIN_REVERSAL:
+			ticketRequest = ssmCustomerCashinReversal;
+			break;
+		case REFUND:
+			ticketRequest = refund;
+			break;
+		case EXTEND_CASHBACK:
+			ticketRequest = extendCashback;
+			break;
+		case CASHBACK:
+			ticketRequest = cashback;
+			break;
+		case RESET_PASSWORD:
+			ticketRequest = resetPassword;
+			break;
+		case COMPLETION:
+			ticketRequest = completionTicketRequest;
+			break;
+		case MANUAL_REGISTRATION:
+			ticketRequest = manualRegistration;
+			break;
+		case QCB_TECH_TICKET:
+			ticketRequest = qcbTechTicketRequest;
+			break;
+		case P2P_INWARD_REVERSAL:
+			ticketRequest = p2pInwardTransferReversal;
+			break;
+		case PERIODIC_REJECTED_TRANSFER:
+		case AML_REJECT_TRANSACTION:
+			ticketRequest = periodicRejectTransferServiceImpl;
+			break;
+		case WPS_CONSENT_REMOVAL:
+			ticketRequest = removeConsentServiceImpl;
+			break;
+		case MANUAL_ADJUSTMENT:
+			ticketRequest = manualAdjustment;
+			break;
+		case WPS_AMOUNT_RELEASE:
+			ticketRequest = releaseTicketRequest;
+			break;
+		case NO_SETTLEMENT_FILE_CBQ:
+			ticketRequest = offusSettlementCBQ;
+			break;
+		case NO_SETTLEMENT_FILE_VFQ:
+			ticketRequest = offusSettlementCBQ;
+			break;
+		case NO_ATN:
+			ticketRequest = offusSettlementATN;
+			break;
+		case MISMATCH:
+			ticketRequest = offusSettlementMismatch;
+			break;
+		case ADD_MONEY_VIBAN_REFUND:
+			ticketRequest = addMoneyViaVibanServiceImpl;
+			break;
+		case COMMISSION_SETTLEMENT:
+			ticketRequest = commissionSettlementImpl;
+			break;
+		case CARD_AUTHORIZATION_REVERSAL:
+			ticketRequest = authReversalImpl;
 			break;
 		default:
 			break;

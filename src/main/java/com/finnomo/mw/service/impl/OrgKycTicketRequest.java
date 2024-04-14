@@ -19,13 +19,17 @@ import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.CustomerKyc;
 import com.finnomo.mw.core.model.CustomerKyc.KycStatus;
 import com.finnomo.mw.core.model.CustomerProfile;
+import com.finnomo.mw.core.model.CustomerProfile.UserSubType;
 import com.finnomo.mw.core.model.OrgSubKYC;
+import com.finnomo.mw.core.model.OrganizationDetails;
 import com.finnomo.mw.core.repo.AgentDetailRepository;
 import com.finnomo.mw.core.repo.CustomerKycRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.core.repo.OrgSubKycRepository;
+import com.finnomo.mw.core.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
+import com.finnomo.mw.dto.ManualWpsSubmitReqDTO;
 import com.finnomo.mw.dto.MerchantCoreMasterData;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
@@ -37,6 +41,7 @@ import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.DateUtility;
 import com.finnomo.mw.utility.ValidatorUtility;
 import com.finnomo.mw.utility.WebClientUtility;
+import com.finnomo.mw.utility.WpsUtility;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -69,9 +74,17 @@ public class OrgKycTicketRequest implements TicketRequest {
 
 	@Autowired
 	private CustomerProfileRepository customerProfileRepository;
+	
+	@Autowired
+	private OrganizationDetailsRepository orgDetailsRepository;
+	
+	@Autowired
+	private WpsUtility wpsUtility;
 
 	@Value("${brand.name}")
 	private String brandName;
+	@Value("${call.center.help.details}")
+	private String customerCareHelp;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -93,10 +106,15 @@ public class OrgKycTicketRequest implements TicketRequest {
 
 		List<OrgSubKYC> orgSubKYCs = orgSubKycRepository.findAllByCustomerKycId(customerKyc.getKycDetailsId());
 		ValidatorUtility.isNotNull(orgSubKYCs, ResponseCodeConstants.INVALID_REQUEST_CODE);
+		OrganizationDetails orgDetail = null;
+		if(customerProfile.getEmail() == null) {
+			orgDetail = orgDetailsRepository.findByOrgId(customerId);
+		}
+		
 		Map<String, Object> map = new HashMap<>();
 		map.put(EngagementConstants.DATE_TIME, DateUtility.notificationDateTime());
 		map.put(EngagementConstants.MOBILE, customerProfile.getMobile());
-		map.put(EngagementConstants.EMAIL, customerProfile.getEmail());
+		map.put(EngagementConstants.EMAIL, customerProfile.getEmail() != null ? customerProfile.getEmail() : orgDetail.getNotificationEmail());
 		customerKyc.setKycTicketId(String.valueOf(agentActionDto.getTicketId()));
 		ResponseDTO responseDTO = null;
 		AgentDetail agentDetail = agentDetailRepository.findAdminAgent(customerId);
@@ -105,7 +123,14 @@ public class OrgKycTicketRequest implements TicketRequest {
 			customerKyc.setKycStatus(KycStatus.SUCCESS);
 			orgSubKYCs.forEach(s -> s.setSubKycStatus(KycStatus.SUCCESS));
 
-			eventLockService.unlockByEvent(customerId, customerProfile.getMobile(), LockEventType.KYC_APPROVED);
+			//wps
+			if(Boolean.TRUE.equals(customerProfile.getIsWpsEnabled())) {
+				log.info("calling manualWpsSubmit(Registration service) for kyc approved ticket. CustomerProfile : {})",customerProfile);
+				ManualWpsSubmitReqDTO manualWpsSubmitReqDTO = ManualWpsSubmitReqDTO.builder().orgId(customerProfile.getCustomerId()).build();
+				wpsUtility.manualWpsSubmit(request, manualWpsSubmitReqDTO);
+			}
+
+			eventLockService.unlockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.KYC_APPROVED, null, customerKyc.getKycStatus());
 
 			notificationService.sendEmailAndSmsToCustomer(customerId, EngagementConstants.UPDATE_ORG_KYC_SUCCESS_CODE,
 					map);
@@ -123,20 +148,26 @@ public class OrgKycTicketRequest implements TicketRequest {
 				}
 			});
 
-			eventLockService.lockByEvent(customerId, customerProfile.getMobile(), LockEventType.KYC_REJECTED);
-			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
+			eventLockService.lockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.KYC_REJECTED, null, customerKyc.getKycStatus());
 
 			map.put(ApplicationConstants.REJECTION_REASON, agentActionDto.getApproveReason());
 			map.put(EngagementConstants.BRAND_NAME, brandName);
-
+			map.put(EngagementConstants.CC_DETAILS, customerCareHelp);
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
 
-			notificationService.sendInAppNotification(customerId, ClickAction.KYC_REJECTED.name(), map,
-					ClickAction.KYC_REJECTED.name());
-			notificationService.sendEmailAndSmsToCustomer(customerId, EngagementConstants.UPDATE_ORG_KYC_FAILURE_CODE,
-					map);
-			notificationService.sendEmailAndSmsToAgent(agentDetail.getAgentDetailId(), EngagementConstants.UPDATE_ORG_KYC_FAILURE_CODE,
-					map);
+			notificationService.sendInAppNotificationToAgent(agentDetail.getAgentDetailId(), ClickAction.KYC_REJECTED.name(),
+					map, ClickAction.KYC_REJECTED.name());
+			if (customerProfile.getUserSubType().equals(UserSubType.SMALL_SHOP_MERCHANT)) {
+				notificationService.sendEmailAndSmsToCustomer(customerId,
+						EngagementConstants.SMALL_SHOP_MERCHANT_KYC_FAILURE_CODE, map);
+				notificationService.sendEmailAndSmsToAgent(agentDetail.getAgentDetailId(),
+						EngagementConstants.SMALL_SHOP_MERCHANT_KYC_FAILURE_CODE, map);
+			} else {
+				notificationService.sendEmailAndSmsToCustomer(customerId,
+						EngagementConstants.UPDATE_ORG_KYC_FAILURE_CODE, map);
+				notificationService.sendEmailAndSmsToAgent(agentDetail.getAgentDetailId(),
+						EngagementConstants.UPDATE_ORG_KYC_FAILURE_CODE, map);
+			}
 		} else {
 			log.info("approvedStatus is neither Success not Failure");
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);

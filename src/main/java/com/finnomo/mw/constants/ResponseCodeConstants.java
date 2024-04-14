@@ -8,6 +8,8 @@ public class ResponseCodeConstants {
 	public static final String SUCCESS_STATUS = "SUCCESS";
 	public static final String FAILURE_STATUS = "FAILURE";
 
+	public static final String ATM_CASHIN_CODE = "55";
+	public static final String ATM_CASHOUT_CODE = "56";
 	public static final int SUCCESS_CODE = 20000;
 	public static final int NO_DATA_FOUND_CODE = 4001;
 	public static final int EXCEPTION_CODE = 5000;
@@ -31,5 +33,23 @@ public class ResponseCodeConstants {
 
 	public static final int PROVIDE_IMAGES = 1234;
 	public static final int ATTACHMENT_IMAGE_DOESNT_EXISTS = 4026;
+
+	public static final int NO_TXN_FOUND = 9774;
+	public static final int ONLY_PENDING_TXN_ALLOWED_FOR_REVERSAL = 9790;
+	public static final int ONLY_SUCCESS_TXN_ALLOWED_FOR_REVERSAL = 9776;
+	public static final int REVERSAL_TIME_THRESHOLD_EXCEEDED = 9779;
+	public static final int REVERSAL_ALREADY_DONE = 9078;
+	public static final int PAYEE_DETAILS_NOT_FOUND = 3025;
+	public static final int TXN_TYPE_NOT_ALLOWED_FOR_REVERSAL = 9777;
+	public static final int TXN_ALREADY_EXIST_FOR_REVERSAL = 9775;
+	public static final String TXN_REVERSAL_CODE = "94";
+	public static final int TXN_ALREADY_COMPLETED = 5986;
+	public static final int TICKET_ALREADY_CREATED = 7129;
+
+	public static final int NO_CUSTOMER_PROFILE_FOUND_CODE = 904;
+	public static final int INTERNAL_ERROR = 4039;
+	public static final int FAILURE_CODE = 4007;
+	public static final int PARKED_TXN_CODE = 22982;
+	public static final int REVERSAL_TXN_PENDING_PARKED = 9780;
 
 }

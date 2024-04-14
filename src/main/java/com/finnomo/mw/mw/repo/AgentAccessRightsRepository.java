@@ -2,6 +2,7 @@ package com.finnomo.mw.mw.repo;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -34,4 +35,15 @@ public class AgentAccessRightsRepository {
 		return webClient.getFirstInstance(responseDto, AgentAccessRights.class);
 	}
 
+	public List<AgentAccessRights> findFirstByModuleInIgnoreCaseAndUserId(List<String> modules, String userId) {
+		List<String> lowercaseModules = modules.stream().map(String::toLowerCase).collect(Collectors.toList());
+
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(USER_ID, userId, SearchOperation.EQUAL),
+				new SearchCriteria(MODULE, lowercaseModules, SearchOperation.IN));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(URL, criterias, null);
+
+		return webClient.getInstances(responseDto, AgentAccessRights.class);
+	}
+	
 }

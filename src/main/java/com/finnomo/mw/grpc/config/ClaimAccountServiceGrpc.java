@@ -12,7 +12,7 @@ public final class ClaimAccountServiceGrpc {
 
   private ClaimAccountServiceGrpc() {}
 
-  public static final String SERVICE_NAME = "com.finnomo.mw.grpc.ClaimAccountService";
+  public static final String SERVICE_NAME = "com.finnomo.mw.grpc.config.ClaimAccountService";
 
   // Static method descriptors that strictly reflect the proto.
   private static volatile io.grpc.MethodDescriptor<com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountRequest,

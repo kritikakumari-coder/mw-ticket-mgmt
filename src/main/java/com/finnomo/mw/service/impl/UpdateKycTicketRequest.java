@@ -6,11 +6,14 @@ import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.CustomerKyc;
@@ -20,6 +23,9 @@ import com.finnomo.mw.core.repo.CustomerKycRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
+import com.finnomo.mw.dto.CustomerImageIdMappingDTO;
+import com.finnomo.mw.dto.EcrCustomerNotifyRequestDTO;
+import com.finnomo.mw.dto.EcrNotifyRequestDTO;
 import com.finnomo.mw.dto.IdDetail;
 import com.finnomo.mw.dto.IdDetail.ResidentIdType;
 import com.finnomo.mw.dto.QueueDTO;
@@ -27,9 +33,11 @@ import com.finnomo.mw.dto.QueueDTO.NotificationChannels;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.ResubmitKycDto;
+import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.ClickAction;
 import com.finnomo.mw.enums.NotificationType;
 import com.finnomo.mw.exception.ValidationException;
+import com.finnomo.mw.mw.repo.EcrCustomerRepository;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.ValidatorUtility;
@@ -50,13 +58,20 @@ public class UpdateKycTicketRequest implements TicketRequest {
 	private ResponseDTOBuilder responseDTOBuilder;
 
 	@Autowired
+	private EcrCustomerRepository ecrCustomerRepository;
+	@Autowired
 	private Producer producer;
 	@Value("${brand.name}")
 	private String brandName;
 
+	@Value("${mw.account.url}")
+	private String accountBaseUrl;
+	@Autowired
+	WebClient.Builder webClientBuilder;
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		Long customerId = getCustomerId(agentActionDto);
+		Long requestId = Utility.getRequestId(request);
 		String ticketData = agentActionDto.getTicket().getTicketData();
 		ValidatorUtility.isNotNull(ticketData, ResponseCodeConstants.INVALID_REQUEST_CODE);
 		ResubmitKycDto resubmitKycDto = Utility.getObjectFromTicketData(ticketData, ResubmitKycDto.class);
@@ -124,8 +139,53 @@ public class UpdateKycTicketRequest implements TicketRequest {
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
 		}
 
-		if (!kycUpdates.isEmpty())
-			customerKycRepository.updateCustomerKyc(customerKyc, kycUpdates);
+		if (!kycUpdates.isEmpty()) {
+			CustomerKyc customerKycResponse = customerKycRepository.updateCustomerKyc(customerKyc, kycUpdates);
+			
+			Channel channel = Utility.getChannel(request);
+			if(Channel.ECR.equals(channel)) {
+				log.info("ticket-mgmt service : customer profile details : {}",customerProfile);
+				CustomerImageIdMappingDTO customerImageIdMappingDTO =ecrCustomerRepository.findByCustomerId(customerProfile.getCustomerId());
+				String externalRefId = (customerImageIdMappingDTO == null ? null : customerImageIdMappingDTO.getSystemReferenceId());
+				
+				log.info("ticket-mgmt service : externalRefId value : {}",externalRefId);
+				EcrNotifyRequestDTO ecrNotifyRequestDTO = null;
+				if(ObjectUtils.isNotEmpty(customerProfile)) {
+					ecrNotifyRequestDTO = EcrNotifyRequestDTO.builder()
+							.mobile(customerProfile.getMobile())
+							.idType(customerProfile.getResidentIdType().toString())
+							.idNumber(customerProfile.getResidentId())
+							.externalSystemRefId(externalRefId)
+							.customerId(customerKycResponse.getCustomerId())
+							.build();
+				}		
+				
+				EcrCustomerNotifyRequestDTO ecrCustomerNotifyRequestDTO=EcrCustomerNotifyRequestDTO.builder()
+														.notifyRequestDTO(ecrNotifyRequestDTO)
+														.requestId(requestId)
+														.build();
+				
+				ResponseDTO response;
+				if(customerKycResponse.getKycStatus().equals(KycStatus.SUCCESS) && ObjectUtils.isNotEmpty(ecrNotifyRequestDTO)) {
+					ecrCustomerNotifyRequestDTO.setStatus("Active");
+					response = webClientBuilder.build().post()
+							.uri(accountBaseUrl.concat(CoreConstants.NOTIFY)).bodyValue(ecrCustomerNotifyRequestDTO).retrieve()
+							.bodyToMono(ResponseDTO.class).block();
+					
+					log.info("sending ecrRegistrationRequest for KYC_SUCCESS status {} ", ecrNotifyRequestDTO);
+					log.info("ticket-mgmt service : response from third party : {}",response);
+				}
+				else if(customerKycResponse.getKycStatus().equals(KycStatus.PENDING) && ObjectUtils.isNotEmpty(ecrNotifyRequestDTO)) {
+					
+					ecrCustomerNotifyRequestDTO.setStatus("Inactive");
+					response = webClientBuilder.build().post()
+							.uri(accountBaseUrl.concat(CoreConstants.NOTIFY)).bodyValue(ecrCustomerNotifyRequestDTO).retrieve()
+							.bodyToMono(ResponseDTO.class).block();
+					log.info("sending ecrRegistrationRequest for KYC_PENDING status {} ", ecrNotifyRequestDTO);
+					log.info("ticket-mgmt service : response from third party : {}",response);
+				}
+			}
+		}
 
 		return responseDTO;
 	}

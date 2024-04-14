@@ -41,5 +41,7 @@ public class QueueDTO {
 
 	private byte[] emailAttachment;
 	private String notificationType;
+	
+	private String email;
 
 }

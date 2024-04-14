@@ -32,14 +32,14 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(value = WebClientException.class)
 	public ResponseEntity<ResponseDTO> handleWebClientException(WebClientException e) {
 		log.info("WebClientException: {}", e.getMessage());
-		ResponseDTO responseDTO = responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE, e.getMessage());
+		ResponseDTO responseDTO = responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}
 
 	@ExceptionHandler(value = Exception.class)
 	public ResponseEntity<ResponseDTO> handleGenericException(Exception e) {
 		log.info("Exception: {}", e.getMessage());
-		ResponseDTO responseDTO = responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE, e.getMessage());
+		ResponseDTO responseDTO = responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}
 }

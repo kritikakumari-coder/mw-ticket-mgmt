@@ -10,6 +10,8 @@ public class APIConstants {
 	public static final String TICKET = "/ticket";
 	public static final String SEARCH_TICKET = "/searchTicket";
 	public static final String VIEW = "/view/{ticketId}";
+	public static final String AML_RFI_TICKET = "/amlRfiForTicket";
+
 
 	public static final String UPDATE = "/update";
 	public static final String BULK = "/bulk";
@@ -18,6 +20,31 @@ public class APIConstants {
 	public static final String CATEGORIES = "/categories";
 	public static final String GENERATION = "/generation";
 	public static final String GET = "/get";
+	public static final String DOWNLOAD = "/download";	
+	public static final String QCB = "/qcb";
+	public static final String APPROVE = "/approve";
+	public static final String REJECT = "/reject";
 	
+	public static final String CREATE = "/create";
+	public static final String REFUND = "/refund";
+	public static final String COMPLETION = "/completion";
 	
+	public static final String ATM_DISPUTE = "/atm-dispute";
+	public static final String M2M = "/m2m";
+	public static final String FETCH = "/fetch";
+	public static final String STORE = "/store";
+	public static final String ORGANIZATION = "/organization";
+	public static final String API_WEB_VERSIONING = "/bo";
+	public static final String MANUAL_WPS_SUBMIT = "/manualWpsSubmit";
+	public static final String HOLD_AMOUNT_RELEASE_COMPLETE = "/m2p/release/complete";
+	public static final String MANUAL_ADJUSTMENT = "/manualAdjustment";
+	public static final String COMPLETE = "/complete";
+	public static final String TXN_COMPLETION_ADD_MONEY = "/completeVibanAddMoneyRefund";
+	
+	public static final String REVERSAL = "/reversal";
+	public static final String PENDING = "/pending";
+	public static final String TXN_COMPLETION = "/txnCompletion";
+	public static final String REVERT = "/revert";
+    public static final String CHECK_VALIDATE_OFFUS_FILE_TICKET_ACTION = "/offUsFileTicketAction";
+
 }

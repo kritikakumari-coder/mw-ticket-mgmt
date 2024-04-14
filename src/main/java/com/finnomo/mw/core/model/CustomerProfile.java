@@ -50,7 +50,7 @@ public class CustomerProfile implements Serializable {
 
 	public enum UserSubType {
 		VF_ORGANIZATION, MERCHANT, SMALL_SHOP_MERCHANT, UTILITY_MERCHANT, B2C_MERCHANT, SELF, LFR_MERCHANT,
-		DIGITAL_PARTNER, STORE_CICO, STORE_CICO_ATM, STORE_MERCHANT, EXTERNAL, CICO_MERCHANT, ORGANIZATION, LEAD;
+		DIGITAL_PARTNER, STORE_CICO, STORE_CICO_ATM, STORE_MERCHANT, EXTERNAL, CICO_MERCHANT, ORGANIZATION, LEAD, BANKING_PARTNER;
 	}
 
 	public enum AccountType {
@@ -135,6 +135,11 @@ public class CustomerProfile implements Serializable {
 	private String expectedIncome;
 	private String additionalName;
 	private Boolean isTxnEmailNotificationEnabled;
+	private Boolean isBiometricPopUp;
+	// wps module
+    private Boolean isWpsEnabled;
+    private String virtualIban;
+    private String virtualActNumber;
 
 	public String getFullName() {
 		return this.firstName + (!StringUtils.isBlank(this.middelName) ? " " + this.middelName : "")

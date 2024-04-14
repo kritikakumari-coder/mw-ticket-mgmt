@@ -4,6 +4,8 @@ import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
+
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -86,6 +88,31 @@ public class DateUtility {
 	
 	public static java.sql.Date getSqlDateFromUtilDate(Date date) {
 		return new java.sql.Date(date.getTime());
+	}
+	
+	public static boolean txnTimeValid(Timestamp transactionDateTime, long thresholdTimeValue) {
+
+		if (transactionDateTime == null)
+			return false;
+
+		Long hourDiff = DateUtility.getHourDifference(transactionDateTime.getTime(), System.currentTimeMillis());
+		return hourDiff <= thresholdTimeValue;
+	}
+	
+	public static long getHourDifference(Long oldDateStamp, Long newDateStamp) {
+		try {
+			long timeDiff = newDateStamp - oldDateStamp;
+			long hourDiff = (timeDiff / (1000 * 60 * 60));
+			log.info("HOUR difference between olddate :{} and new date :{} is --> :{}", oldDateStamp, newDateStamp,
+					hourDiff);
+			return hourDiff;
+		} catch (Exception e) {
+
+			log.error("Error in getHourDifference :{}",e.getMessage());
+			log.debug("Error in getHourDifference :{}",ExceptionUtils.getStackTrace(e));
+			return 0L;
+		}
+
 	}
 
 }

@@ -17,6 +17,7 @@ public class ApplicationConstants {
 	public static final String CHECKER = "checker";
 	public static final String MAKER = "maker";
 	public static final String MAKER_CHECKER = "maker_checker";
+	public static final String EXCEPTION_IN_GETTING_LOCALE_FROM_LOCALE_CONTEXT_HOLDER = "Exception in getting locale from LocaleContextHolder {}";
 
 	public static final String IS_MAKER = "is_maker";
 	public static final String CUSTOMER_ID = "customerId";
@@ -24,6 +25,7 @@ public class ApplicationConstants {
 	public static final String REJECTION_REASON = "rejectionReason";
 
 	public static final String APP_LANG = "appLanguage";
+	public static final String APP_NAME = "appName";
 	public static final String ENGLISH = "ENGLISH";
 	public static final String HINDI = "HINDI";
 	public static final String ARABIC = "ARABIC";
@@ -41,5 +43,34 @@ public class ApplicationConstants {
 	public static final String SYSTEM_APPROVED = "SYSTEM APPROVED";
 	public static final String SYSTEM_REJECTED = "SYSTEM REJECTED";
 	public static final String IS_DELETED = "isDeleted";
+	public static final String LOG_PREFIX = "ServiceAPIName : {} , Request ID:{}, Customer ID :{} -->>";
+	public static final String FALLBACK_LOG = "inside fallback for url, data : {}, {}";
+	public static final String AUTO_APPROVED = "SYSTEM APPROVED";
+
+	public static final String AES_CBC_PKCS5PADDING = "AES/CBC/PKCS5PADDING";
+	public static final String REQUEST_ID = "requestId";
+	public static final String CORRELATION_ID = "CorrelationID";
+	public static final String CORRELATION_ID_FOR_LOGGING = "X-CorrelationID";
+
+	public static final String GE = "GE";
+	public static final String MC = "MC";
+	public static final String LM = "LM";
+	public static final String CB = "CB";
+	public static final String TRANSACTIONS = "TRANSACTIONS";
+	public static final String WEB = "WEB";
+
+	public static final String DEVICE_LOCATION = "deviceLocation";
+	public static final String IMT_TXN_PENDING_TICKET_COMPLETION = "/ticket/pending/imt-completion";
+	public static final String ALL = "all";
 	
+	public static final String X_CORRELATION_ID = "X-CorrelationID";
+	public static final String TXN_COMPLETION = "/txn-completion";
+	public static final String ADD_MONEY = "/addMoney";
+	public static final String COMPLETE = "/complete";
+    public static final String FORWARD_SLASH = "/";
+	public static final String INWARD_TRANSACTION = "/inwardTransaction";
+	public static final String COMPARE_DETAILS = "/v1/update/organization/compare/";
+
+	public static final String MICROSERVICE_NAME = "mw-ticket-mgmt";
+	public static final String COMMA = ",";
 }

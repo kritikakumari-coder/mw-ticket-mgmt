@@ -1,7 +1,5 @@
 package com.finnomo.mw.service.impl;
 
-import java.util.Set;
-
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,17 +9,17 @@ import org.springframework.stereotype.Service;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.AgentActionDto;
+import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.ClaimAccountDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
-import com.finnomo.mw.dto.TicketAttachment;
 import com.finnomo.mw.grpc.config.ClaimAccountServiceGrpc;
 import com.finnomo.mw.grpc.config.ClaimAccountServiceGrpc.ClaimAccountServiceBlockingStub;
 import com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountMessageResponse;
 import com.finnomo.mw.grpc.config.ClaimAccountServiceOuterClass.ClaimAccountRequest;
-import com.finnomo.mw.grpc.config.UpdateAccountService.MessageResponse;
-import com.finnomo.mw.service.CoreTicketService;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.utility.CorrelationClientInterceptor;
+import com.finnomo.mw.utility.One97PayWalletWebEncription;
 import com.finnomo.mw.utility.Utility;
 
 import io.grpc.ManagedChannel;
@@ -33,35 +31,39 @@ import lombok.extern.slf4j.Slf4j;
 public class ClaimAccountServiceRequest implements TicketRequest {
 
 	@Autowired
-	private CoreTicketService coreTicketService;
-	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
 	@Value("${mw.profile.url}")
 	String registrationUrl;
 
 	@Value("${profile.grpc.port}")
 	String grpcPort;
+	
+	@Autowired
+	private Utility utility;
+	
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		ClaimAccountDTO claimAccountDTO = null;
 		try {
-			
-			log.info("Fetching ticket attachment for ticket id : {}",agentActionDto.getTicketId());
-			Ticket ticket = coreTicketService.getTicket(agentActionDto.getTicketId());
-			Set<TicketAttachment> ticketSet = ticket.getUserTicketRemarks().getRemarks().get(0).getTicketAttachments();
-			for (TicketAttachment element : ticketSet) {
-				if (element instanceof TicketAttachment) {
-					TicketAttachment ticketDataElement = element;
-					claimAccountDTO = Utility.getTicketData(ticketDataElement.getTicketData(), ClaimAccountDTO.class);
-				}
+			log.info("Taking action on ticket id : {}", agentActionDto.getTicketId());
+			if (!ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
+				log.info("status is not success, so returning back");
+				return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
 			}
+			log.info("Fetching ticket attachment for ticket id : {}", agentActionDto.getTicketId());
+			Ticket ticket = agentActionDto.getTicket();
+			log.info("Ticket data fetch successful");
+			String ticketData = One97PayWalletWebEncription.decrypt(ticket.getTicketData());
+			log.info("Successfully decoded ticket data for ticket ID : {}", agentActionDto.getTicketId());
+			claimAccountDTO = Utility.getTicketData(ticketData, ClaimAccountDTO.class);
 			if (claimAccountDTO == null) {
 				log.error("No existing L1 agent request found for ticketId : {}", agentActionDto.getTicketId());
 				return responseDTOBuilder.build(ResponseCodeConstants.NO_DATA_FOUND_CODE);
 			}
+			String correlationId = utility.getCorrelationIdForNextCall(registrationUrl);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(registrationUrl, Integer.valueOf(grpcPort))
-					.usePlaintext().build();
+					.usePlaintext().intercept(new CorrelationClientInterceptor(correlationId)).build();
 
 			ClaimAccountServiceBlockingStub stub = ClaimAccountServiceGrpc.newBlockingStub(channel);
 
@@ -78,9 +80,7 @@ public class ClaimAccountServiceRequest implements TicketRequest {
 							.setUserSubType(claimAccountDTO.getUserSubType().name()).build());
 			channel.shutdown();
 			log.info("Response from profile grpc service : {}", grpcResponse.getMessageCode());
-			MessageResponse response = MessageResponse.newBuilder().setMessageCode(grpcResponse.getMessageCode())
-					.build();
-			return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, response.getMessage());
+			return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, grpcResponse.getMessage());
 		} catch (Exception e) {
 			log.error("Exception occurred: {}", e);
 			return null;

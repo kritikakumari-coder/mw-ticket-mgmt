@@ -1,22 +1,27 @@
 package com.finnomo.mw.utility;
 
-import java.io.IOException;
-import java.util.Base64;
-import java.util.Optional;
-
-import javax.servlet.http.HttpServletRequest;
-
-import org.apache.commons.lang3.StringUtils;
-
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.core.model.CustomerProfile.UserType;
+import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.enums.Channel;
-
+import com.google.gson.Gson;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.slf4j.MDC;
+import org.springframework.stereotype.Component;
+
+import javax.servlet.http.HttpServletRequest;
+import java.io.IOException;
+import java.net.InetAddress;
+import java.util.Base64;
+import java.util.Optional;
+import java.util.UUID;
 
 @Slf4j
+@Component
 public class Utility {
 
 	private static ObjectMapper objectMapper = new ObjectMapper();
@@ -52,13 +57,16 @@ public class Utility {
 	public static <T> T getObjectFromTicketData(String data, Class<T> elementClass) {
 		try {
 			log.info("ticketData : {} , className : {}", data, elementClass.getSimpleName());
-			byte[] decordedData = Base64.getDecoder().decode(data);
+			byte[] decordedData = One97PayWalletWebEncription.decrypt(data).getBytes();
 			return objectMapper.readValue(decordedData, elementClass);
 		} catch (IOException e) {
 			log.info("error while converting String to Object, reason: {}", e.getMessage());
 		}
 		return null;
 	}
+	
+	
+
 
 	public static <T> T getTicketData(String data, Class<T> elementClass) {
 		try {
@@ -76,7 +84,7 @@ public class Utility {
 
 	public static String getLanguage(HttpServletRequest request) {
 		String appLang = request.getHeader(ApplicationConstants.APP_LANG);
-		return StringUtils.isBlank(appLang) ? ApplicationConstants.EN: appLang;
+		return StringUtils.isBlank(appLang) ? ApplicationConstants.EN : appLang;
 	}
 
 	public static String getFullLanguage(HttpServletRequest request) {
@@ -114,4 +122,86 @@ public class Utility {
 		return null;
 	}
 
+	public static Long getRequestId(HttpServletRequest request) {
+		return (Long) request.getAttribute(ApplicationConstants.REQUEST_ID);
+	}
+
+	public static void setRequestId(HttpServletRequest request, Long requestId) {
+		request.setAttribute(ApplicationConstants.REQUEST_ID, requestId);
+	}
+
+	public static void setCustomrId(HttpServletRequest request, Long customerId) {
+		request.setAttribute(ApplicationConstants.CUSTOMER_ID, customerId);
+	}
+
+	public static String getString(Object object) {
+		try {
+			if (object == null)
+				return "";
+			return objectMapper.writeValueAsString(object);
+		} catch (Exception e) {
+			log.error("error while getString method : {}", e.getMessage());
+		}
+		return null;
+	}
+
+	public static <T> T getObject(String data, Class<T> elementClass) {
+		try {
+			if (StringUtils.isBlank(data))
+				return null;
+			return objectMapper.readValue(data, elementClass);
+		} catch (Exception e) {
+			log.error("error while getObject method : {}", e.getMessage());
+		}
+		return null;
+	}
+
+	public static String getServerId() {
+		try {
+			String ip = InetAddress.getLocalHost().getHostAddress();
+			return ip.substring(ip.lastIndexOf(".") + 1);
+		} catch (Exception e) {
+			return "";
+		}
+	}
+
+
+	public String getCorrelationIdForNextCall(String microServiceName) {
+		String token = MDC.get(ApplicationConstants.CORRELATION_ID_FOR_LOGGING);
+		if (token == null) {
+			token = UUID.randomUUID().toString();
+			MDC.put(ApplicationConstants.CORRELATION_ID_FOR_LOGGING, token);
+		}
+		log.info("microservice called is : {} with correlation id to pass  in next call is : {}", microServiceName,
+				token);
+		return token;
+	}
+	
+	public static String encrypt(String object) {
+		return Base64.getEncoder().encodeToString(object.getBytes());
+	}
+
+	public static String decrypt(String object) {
+		return new String(Base64.getDecoder().decode(object.getBytes()));
+	}
+
+	public static SearchUserTicketDTO decryptSearchUserTicketDTO (String encryptedDTO) {
+		log.info("Encrypted value receieved>>>> : {}", encryptedDTO);
+		encryptedDTO = encryptedDTO.replace(" ", "+");
+		String jsonString = One97PayWalletWebEncription.decrypt(encryptedDTO);
+		log.info("Value after web request decryption>>>> : {}", jsonString);
+
+		if (null == jsonString) {
+			log.info("Error In decryption>>>> : {}", encryptedDTO);
+		}
+		ObjectMapper obj = new ObjectMapper();
+        try {
+			SearchUserTicketDTO searchUserTicketDTO = obj.readValue(jsonString, SearchUserTicketDTO.class);
+			log.info("DTO values after json map>>>> : {}", searchUserTicketDTO);
+			return searchUserTicketDTO;
+		} catch (JsonProcessingException e) {
+			log.error("error while converting json string to object, reason: {}", e.getMessage());
+			return null;
+        }
+	}
 }

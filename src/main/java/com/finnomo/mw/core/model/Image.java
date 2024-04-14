@@ -1,5 +1,7 @@
 package com.finnomo.mw.core.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -26,7 +28,7 @@ public class Image {
 		IBAN_FRONT, IBAN_BACK, POWER_OF_ATTORNEY_FRONT, POWER_OF_ATTORNEY_BACK, AGENT_QID_FRONT, AGENT_QID_BACK,
 		AGENT_PASSPORT_FRONT, AGENT_PASSPORT_BACK, ORGANIZATION_PROFILE_IMAGE, AGENT_PROFILE_IMAGE,
 		MERCHANT_REGISTRATION_FORM, SELF_IMG, RID_FRONT_IMG, RID_BACK_IMG, PROFILE_IMG, CONSENT_FRM, AML_RID_FRONT,
-		AML_RID_BACK, VISA_IMG;
+		AML_RID_BACK, VISA_IMG,WPS_AGREEMENT_FORM, ID_IMG,MERCHANT_LOGO;
 	}
 
 	private Long imageId;
@@ -37,5 +39,5 @@ public class Image {
 	private String resourcePath;
 	private String userDetailId;
 	private Long customerId;
-
+    private String externalSystemRefId;
 }

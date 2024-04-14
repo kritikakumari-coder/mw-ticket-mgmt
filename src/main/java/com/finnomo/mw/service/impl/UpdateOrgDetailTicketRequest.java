@@ -10,6 +10,7 @@ import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.MapUtils;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +26,7 @@ import com.finnomo.mw.core.model.CustomerRFIFields.RFIField;
 import com.finnomo.mw.core.model.OrganizationDetails;
 import com.finnomo.mw.core.model.SignatoryModel;
 import com.finnomo.mw.core.model.SignatoryModel.SignatoryUserType;
+import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.core.repo.AddressRepository;
 import com.finnomo.mw.core.repo.CustomerKycRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
@@ -44,6 +46,7 @@ import com.finnomo.mw.enums.ActionType;
 import com.finnomo.mw.enums.AddressUserType;
 import com.finnomo.mw.model.OrgCommission;
 import com.finnomo.mw.mw.repo.OrgCommissionRepository;
+import com.finnomo.mw.service.CoreTicketService;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.DateUtility;
 import com.finnomo.mw.utility.NonNullBeanUtil;
@@ -86,6 +89,12 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 
 	@Autowired
 	private CustomerKycRepository customerKycRepository;
+	
+	@Autowired
+	private CompareDataService compareData;
+	
+	@Autowired
+	private CoreTicketService coreTicketService;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -109,7 +118,7 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		ValidatorUtility.isNotNull(ticketData, ResponseCodeConstants.INVALID_REQUEST_CODE);
 
 		OrgUpdateDetailDto orgUpdateDetailDto = Utility.getObjectFromTicketData(ticketData, OrgUpdateDetailDto.class);
-
+		updateTicketData(request, agentActionDto);
 		OrgUpdateRequestDto updateDetails = orgUpdateDetailDto.getUpdateDetails();
 		List<OrganisationServiceChargeDTO> orgServiceCharge = orgUpdateDetailDto.getOrganisationServiceCharge();
 		MerchantCoreMasterData masterData = MerchantCoreMasterData.builder().build();
@@ -161,6 +170,19 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 			updateAddressFields(orgUpdateDetailDto.getAddressOfHq(), address);
 			masterData.addOrgAddress(address);
 		}
+		
+		if (orgUpdateDetailDto.getCardDeliveryAddress() != null) {
+			Address address = addressRepository.findFirstByCustomerIdAndCustomerAddressTypeAndUserType(customerId,
+					AddressTypeEnum.DELIVERY, AddressUserType.ORGANIZATION);
+			if (address == null)
+				address = Address.builder().customerId(customerId).addressType(AddressTypeEnum.DELIVERY)
+						.userType(AddressUserType.ORGANIZATION).build();
+
+			log.info("updating secondary address");
+			updateAddressFields(orgUpdateDetailDto.getCardDeliveryAddress(), address);
+			masterData.addOrgAddress(address);
+		}
+
 
 		List<SignatoryUpdateModel> signatories = orgUpdateDetailDto.getSignatories();
 		if (CollectionUtils.isNotEmpty(signatories)) {
@@ -183,8 +205,20 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		if (CollectionUtils.isNotEmpty(orgServiceCharge))
 			updateOrgServiceCharge(orgServiceCharge, customerId, masterData);
 		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
-
 		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
+	}
+	
+	public void updateTicketData(HttpServletRequest request, AgentActionDto agentActionDto) {
+		ResponseDTO comparisonResponse = compareData.getComparisonData(request,
+				String.valueOf(agentActionDto.getTicketId()));
+		Ticket ticket = coreTicketService.getTicket(agentActionDto.getTicketId());
+		String ticketData = Utility.getString(comparisonResponse.getData());
+		Ticket updateData = new Ticket();
+		updateData.setTicketId(ticket.getTicketId());
+		updateData.setTechUserId(Utility.getAgentId(request));
+		updateData.setIsAttachment(true);
+		updateData.setTicketData(Utility.encrypt(ticketData));
+		coreTicketService.updateTicket(updateData);
 	}
 
 	private void updateRfiForOrg(HttpServletRequest request, OrgUpdateDetailDto orgUpdateDetailDto, Long customerid) {
@@ -285,6 +319,14 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 				profile.setIsTxnEmailNotificationEnabled(updateDetails.getIsTxnEmailNotificationEnabled());
 			if (updateDetails.getIsNotificationEnabled() != null)
 				profile.setIsNotificationEnabled(updateDetails.getIsNotificationEnabled());
+			profile.setIsBiometricPopUp(ObjectUtils.defaultIfNull(updateDetails.getIsBiometricPopUp(), profile.getIsBiometricPopUp()));
+			if (orgUpdateDetailDto.getAddressOfHq() != null) {
+				profile.setLongitude(StringUtils.defaultIfBlank(orgUpdateDetailDto.getAddressOfHq().getLongitude()
+						, profile.getLongitude()));
+				profile.setLatitude(StringUtils.defaultIfBlank(orgUpdateDetailDto.getAddressOfHq().getLatitude()
+						, profile.getLatitude()));
+			}
+
 			masterData.setCustomerProfile(profile);
 		}
 	}
@@ -386,8 +428,15 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		OrgCommission.builder().orgCode(String.valueOf(customerId)).slabStart(orgServiceChargeDTO.getStartRange())
 				.slabEnd(orgServiceChargeDTO.getEndRange()).commissionValue(orgServiceChargeDTO.getVodafoneComm())
 				.commissionType(orgServiceChargeDTO.getCommisionType())
-				.dateTimeOfLastUpdate(DateUtility.getCurrentTimeStamp()).commissionSource("MERCHANT")
-				.commissionValueFlat(orgServiceChargeDTO.getVodafoneCommFlat()).build()
+				.dateTimeOfLastUpdate(DateUtility.getCurrentTimeStamp())
+				.commissionSource(
+						orgServiceChargeDTO.getCommissionSource() != null ? orgServiceChargeDTO.getCommissionSource()
+								: "MERCHANT")
+				.commissionValueFlat(orgServiceChargeDTO.getVodafoneCommFlat())
+				.merchantCommissionValue(orgServiceChargeDTO.getMerchantCommissionValue())
+				.merchantCommissionValueFlat(orgServiceChargeDTO.getMerchantCommissionValueFlat())
+				.txnSubType(orgServiceChargeDTO.getTxnSubType())
+				.commissionSource(orgServiceChargeDTO.getCommissionSource()).build()
 
 		).collect(Collectors.toList());
 		masterData.setOrgServiceCharge(updatedServiceCharge);
@@ -421,8 +470,10 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 
 				masterData.setCustomerKyc(customerKyc);
 			} catch (Exception e) {
-				log.info("error in updateCrDetails: {}, stackTrace: {}", e.getMessage(),
-						ExceptionUtils.getStackTrace(e));
+			
+
+				log.error("error in updateCrDetails: {}, stackTrace: {}",e.getMessage());
+				log.debug("error in updateCrDetails: {}, stackTrace: {}",ExceptionUtils.getStackTrace(e));
 			}
 		}
 

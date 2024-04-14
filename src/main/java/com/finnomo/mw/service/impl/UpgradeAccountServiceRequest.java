@@ -21,6 +21,8 @@ import com.finnomo.mw.grpc.config.UpdateAccountService.UserAccountStatusUpdateRe
 import com.finnomo.mw.grpc.config.UserAccountServiceGrpc;
 import com.finnomo.mw.grpc.config.UserAccountServiceGrpc.UserAccountServiceBlockingStub;
 import com.finnomo.mw.service.TicketRequest;
+import com.finnomo.mw.utility.CorrelationClientInterceptor;
+import com.finnomo.mw.utility.One97PayWalletWebEncription;
 import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.ValidatorUtility;
 
@@ -40,26 +42,31 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 
 	@Value("${registration.grpc.port}")
 	String grpcPort;
+	@Autowired
+	private Utility utility;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		try {
+			log.info("Taking action on ticket id : {}", agentActionDto.getTicketId());
 			if (!ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 				log.info("status is not success, so returning back");
 				return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
 			}
 			AgentDetail l2AgentProfile = agentActionDto.getAgentDetail();
 			Ticket ticket = agentActionDto.getTicket();
-			String ticketData = agentActionDto.getTicket().getTicketData();
+			String ticketData = One97PayWalletWebEncription.decrypt(agentActionDto.getTicket().getTicketData());
+			log.info("Successfully decoded ticket data for ticket id : {}",agentActionDto.getTicketId());
 			ValidatorUtility.isNotNull(ticketData, ResponseCodeConstants.INVALID_REQUEST_CODE);
 			UpdateAccountStatusDTO updateAccountDTO = Utility.getTicketData(ticketData, UpdateAccountStatusDTO.class);
 			if (updateAccountDTO == null) {
 				log.error("No existing L1 agent request found for ticketId : {}", agentActionDto.getTicketId());
 				return responseDTOBuilder.build(ResponseCodeConstants.NO_DATA_FOUND_CODE);
 			}
+			String correlationId = utility.getCorrelationIdForNextCall(registrationUrl);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(registrationUrl, Integer.valueOf(grpcPort))
-					.usePlaintext().build();
-
+					.usePlaintext().intercept(new CorrelationClientInterceptor(correlationId)).build();
+			
 			UserAccountServiceBlockingStub stub = UserAccountServiceGrpc.newBlockingStub(channel);
 
 			MessageResponse grpcResponse = stub.performUserStatusUpdateAction(
@@ -82,7 +89,7 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 			log.info("Response from registration grpc service : {}", grpcResponse.getMessage());
 			MessageResponse response = MessageResponse.newBuilder().setMessageCode(grpcResponse.getMessageCode())
 					.setMessage(grpcResponse.getMessage()).setStatus(grpcResponse.getStatus()).build();
-			return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, response.getMessage());
+			return responseDTOBuilder.build(response.getMessageCode(), response.getMessage());
 		} catch (Exception e) {
 			log.error("Error while performing take action for update account status : {}", e.getMessage());
 			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);

@@ -39,5 +39,7 @@ public class OrgCommission implements Serializable {
 	private String commissionSource;
 	private Timestamp dateTimeCreated;
 	Timestamp dateTimeOfLastUpdate;
-
+	private Double merchantCommissionValue;
+	private Double merchantCommissionValueFlat;
+	private String txnSubType;
 }

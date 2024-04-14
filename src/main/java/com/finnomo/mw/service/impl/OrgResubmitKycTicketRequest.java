@@ -23,6 +23,7 @@ import com.finnomo.mw.core.repo.CustomerKycRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.core.repo.OrgSubKycRepository;
 import com.finnomo.mw.dto.AgentActionDto;
+import com.finnomo.mw.dto.ManualWpsSubmitReqDTO;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.MerchantCoreMasterData;
 import com.finnomo.mw.dto.QueueDTO;
@@ -34,6 +35,7 @@ import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.DateUtility;
 import com.finnomo.mw.utility.ValidatorUtility;
 import com.finnomo.mw.utility.WebClientUtility;
+import com.finnomo.mw.utility.WpsUtility;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -64,6 +66,9 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 
 	@Autowired
 	private Producer producer;
+	
+	@Autowired
+	private WpsUtility wpsUtility;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -82,7 +87,6 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 					agentActionDto.getTicketId());
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
 		}
-
 		List<OrgSubKYC> orgSubKYCs = orgSubKycRepository.findAllByCustomerKycId(customerKyc.getKycDetailsId());
 		ValidatorUtility.isNotNull(orgSubKYCs, ResponseCodeConstants.INVALID_REQUEST_CODE);
 
@@ -92,14 +96,21 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 		Map<String, Object> additionalFields = new HashMap<>();
 		additionalFields.put(EngagementConstants.DATE_TIME, DateUtility.notificationDateTime());
 		additionalFields.put(EngagementConstants.FIRST_NAME, customerProfile.getFirstName());
-		
+
 		QueueDTO queueDTO = QueueDTO.builder().lang(customerProfile.getAppLanguage()).build();
 
 		if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 			customerKyc.setKycStatus(KycStatus.SUCCESS);
 			orgSubKYCs.forEach(s -> s.setSubKycStatus(KycStatus.SUCCESS));
+			
+			//wps
+			if(Boolean.TRUE.equals(customerProfile.getIsWpsEnabled())) {
+				log.info("calling manualWpsSubmit(Registration service) for kyc approved ticket. CustomerProfile : {})",customerProfile);
+				ManualWpsSubmitReqDTO manualWpsSubmitReqDTO = ManualWpsSubmitReqDTO.builder().orgId(customerProfile.getCustomerId()).build();
+				wpsUtility.manualWpsSubmit(request, manualWpsSubmitReqDTO);
+			}
 
-			eventLockService.unlockByEvent(customerId, customerProfile.getMobile(), LockEventType.KYC_APPROVED);
+			eventLockService.unlockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.KYC_APPROVED, null, customerKyc.getKycStatus());
 
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
 			queueDTO.setCodeConstant(EngagementConstants.ORG_KYC_APPROVED);
@@ -114,7 +125,7 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 				}
 			});
 
-			eventLockService.lockByEvent(customerId, customerProfile.getMobile(), LockEventType.KYC_REJECTED);
+			eventLockService.lockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.KYC_REJECTED, null, customerKyc.getKycStatus());
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
 			queueDTO.setCodeConstant(EngagementConstants.ORG_KYC_REJECT);
 			additionalFields.put(EngagementConstants.REJECTION_REASON, agentActionDto.getApproveReason());
@@ -126,16 +137,18 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 		MerchantCoreMasterData masterData = MerchantCoreMasterData.builder().customerKyc(customerKyc)
 				.orgSubKycList(orgSubKYCs).build();
 
-		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
-
 		queueDTO.setAdditionalFields(additionalFields);
 
 		AgentDetail agentDetail = agentDetailRepository.findAdminAgent(customerId);
 		if (agentDetail != null) {
 			log.info("admin agent found for customerId: {}", customerId);
 			queueDTO.setAgentId(agentDetail.getAgentDetailId());
+			additionalFields.put(EngagementConstants.AGENT_NAME, agentDetail.getAgentName());
+		} else {
+			additionalFields.put(EngagementConstants.AGENT_NAME, "");
 		}
 
+		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
 		producer.sendEmailAndSmsToTopic(queueDTO);
 		return responseDTO;
 	}

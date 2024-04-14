@@ -17,8 +17,11 @@ spec:
       - name: mw-ticket-mgmt
         image: acripaydev.azurecr.io/mw-ticket-mgmt
         
+        
         ports:
-        - containerPort: 9013
+        - containerPort: 8080
+        - containerPort: 8081
+        - containerPort: 8082
         env:
        # - name: JDBC_URL
         #  value: jdbc:properties:/etc/config/jdbc.properties
@@ -40,9 +43,9 @@ spec:
 
         resources:
           requests:
-            cpu: "0.5"
-            memory: "500M"
+            cpu: "0.1"
+            memory: "400Mi"
           limits:
             cpu: "1"
-            memory: "3Gi"
+            memory: "2Gi"
        

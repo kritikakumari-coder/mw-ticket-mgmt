@@ -75,8 +75,8 @@ public class RegistrationTicketRequest implements TicketRequest {
 			log.info("approvedStatus is Success");
 			kycUpdates.put(CustomerKycRepository.KYC_STATUS, KycStatus.SUCCESS);
 			kycUpdates.put(CustomerKycRepository.IS_ENABLED, Boolean.TRUE);
-			eventLockService.unlockByEvent(customerId, customerProfile.getMobile(), LockEventType.KYC_APPROVED);
-			eventLockService.unlockByEvent(customerId, customerProfile.getMobile(), LockEventType.QID_EXTENDED);
+			eventLockService.unlockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.KYC_APPROVED, customerKyc.getKycStatus(), KycStatus.SUCCESS);
+			eventLockService.unlockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.QID_EXTENDED, customerKyc.getKycStatus(), KycStatus.SUCCESS);
 			String balanceLimit = Optional
 					.ofNullable(kycLimitMasterRepository.findByUserTypeAndUserSubTypeAndKycType(
 							customerProfile.getUserType(), customerProfile.getUserSubType(), customerKyc.getKycType()))
@@ -91,7 +91,7 @@ public class RegistrationTicketRequest implements TicketRequest {
 
 			log.info("approvedStatus is Failure");
 			kycUpdates.put(CustomerKycRepository.KYC_STATUS, KycStatus.FAILURE);
-			eventLockService.lockByEvent(customerId, customerProfile.getMobile(), LockEventType.KYC_REJECTED);
+			eventLockService.lockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.KYC_REJECTED, customerKyc.getKycStatus(), KycStatus.FAILURE);
 			map.put(ApplicationConstants.REJECTION_REASON, agentActionDto.getApproveReason());
 			map.put(EngagementConstants.BRAND_NAME, brandName);
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
