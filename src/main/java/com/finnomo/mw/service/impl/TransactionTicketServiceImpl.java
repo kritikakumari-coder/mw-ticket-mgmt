@@ -366,7 +366,7 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 					.ticketId(Long.valueOf(revTxnHistory.getTicketId())).approveComment("auto-approved")
 					.approveStatus(ApprovalStatus.SUCCESS).imageIds(reversalDto.getImageIds()).build();
 			updateTicketService.updateTicket(request, agentActionDto);
-			return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
+			return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, saveTicketResponse);
 		}
 
 		sendReversalInitiateNotification(transactionHistory);
