@@ -65,7 +65,8 @@ public class SearchTicketServiceImpl implements SearchTicketService{
 				}
 
 			}
-			return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE,userTicket);
+			responseDTO.setData(userTicket);
+			return responseDTO;
 		} catch (Exception e) {
 			log.error("Error occured while searching ticket : {}", ExceptionUtils.getStackTrace(e));
 			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
