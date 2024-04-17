@@ -14,6 +14,7 @@ import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.RolesAccessMapping;
+import com.finnomo.mw.core.model.RolesAccessMapping.TicketStatus;
 import com.finnomo.mw.core.repo.AgentDetailRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.core.repo.OrganizationDetailsRepository;
@@ -96,6 +97,7 @@ public class UpdateOrgFunctionalityTicketRequest implements TicketRequest {
 					.orgSubType(Utility.valueOf(customerProfile.getUserSubType())).build();
 
 		NonNullBeanUtil.copyProperties(orgUpdateFunctionalityDto.getFunctionality(), rolesAccessMapping);
+		rolesAccessMapping.setTicketStatus(TicketStatus.valueOf(agentActionDto.getApproveStatus().name()));	
 		rolesAccessMappingRepository.save(rolesAccessMapping);
 		if (orgUpdateFunctionalityDto.getFunctionality() != null
 				&& orgUpdateFunctionalityDto.getFunctionality().getDigitalCapabilities() != null) {
