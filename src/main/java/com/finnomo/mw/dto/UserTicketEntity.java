@@ -1,5 +1,6 @@
 package com.finnomo.mw.dto;
 
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
@@ -7,6 +8,7 @@ import com.finnomo.mw.core.model.CommissionSettlementHistory;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.CustomerWallet;
 import com.finnomo.mw.core.model.TransactionHistory;
+import com.finnomo.mw.utility.DateUtility;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -177,5 +179,23 @@ public class UserTicketEntity {
 	private TransactionHistory txnHistory;
 	
 	private CustomerWallet customerWallet;
+	
+	public String getRequestDate() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(this.requestDate);
+
+        // Extract date components
+        int year = calendar.get(Calendar.YEAR);
+        int month = calendar.get(Calendar.MONTH) + 1; // Note: Calendar.MONTH is zero-based
+        int day = calendar.get(Calendar.DAY_OF_MONTH);
+        int hour = calendar.get(Calendar.HOUR_OF_DAY); // 24-hour clock
+        int minute = calendar.get(Calendar.MINUTE);
+        int second = calendar.get(Calendar.SECOND);
+        int millisecond = calendar.get(Calendar.MILLISECOND);
+
+        String outputTimestamp = String.format("%04d-%02d-%02dT%02d:%02d:%02d.%03d+0000", year, month, day, hour, minute, second, millisecond);
+
+		return outputTimestamp;	
+	}
 
 }
