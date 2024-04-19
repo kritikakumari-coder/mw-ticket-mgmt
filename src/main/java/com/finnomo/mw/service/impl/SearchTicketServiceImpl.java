@@ -10,8 +10,6 @@ import javax.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ApplicationConstants;
@@ -56,7 +54,7 @@ public class SearchTicketServiceImpl implements SearchTicketService{
 			userTicket = webClientUtility.getInstances(responseDTO, UserTicketEntity.class);
 			if (!ObjectUtils.isEmpty(userTicket)) {
 				log.info("Number of tickets are : {}", userTicket.size());
-				for (UserTicketEntity ticket : userTicket) {
+				for (UserTicketEntity ticket : userTicket) {	
 					log.info("Taking additional actions on ticket id : {}", ticket.getTicketId());
 					SearchTicketAdditionalDetails additionalDetails = searchTicketFactory.getInstance(ticket);
 					if (!ObjectUtils.isEmpty(additionalDetails)) {
@@ -72,6 +70,5 @@ public class SearchTicketServiceImpl implements SearchTicketService{
 			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
 		}
 
-	}
-	
+	}	
 }
