@@ -4,6 +4,8 @@ import java.util.Arrays;
 
 import javax.servlet.http.HttpServletRequest;
 
+import com.finnomo.mw.constants.ApplicationConstants;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -28,6 +30,8 @@ public class ManualAdjustment implements TicketRequest {
 
 	@Value("${wps.url}")
 	private String wpsUrl;
+	@Autowired
+	private Utility utility;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -35,6 +39,8 @@ public class ManualAdjustment implements TicketRequest {
 		HttpHeaders headers = new HttpHeaders();
 		headers.setContentType(MediaType.APPLICATION_JSON);
 		headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+		String correlationId = utility.getCorrelationIdForNextCall(wpsUrl);
+		headers.add(ApplicationConstants.X_CORRELATION_ID,correlationId);
 		headers.add("Channel", "WEB");
 		ManualAdjustmentTicketDto ticketData = Utility
 				.getObjectFromTicketData(agentActionDto.getTicket().getTicketData(), ManualAdjustmentTicketDto.class);
