@@ -4,6 +4,7 @@ import java.util.Arrays;
 
 import javax.servlet.http.HttpServletRequest;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -35,6 +36,7 @@ public class ManualAdjustment implements TicketRequest {
 		HttpHeaders headers = new HttpHeaders();
 		headers.setContentType(MediaType.APPLICATION_JSON);
 		headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+		headers.add(ApplicationConstants.X_CORRELATION_ID,request.getHeader(ApplicationConstants.X_CORRELATION_ID) );
 		headers.add("Channel", "WEB");
 		ManualAdjustmentTicketDto ticketData = Utility
 				.getObjectFromTicketData(agentActionDto.getTicket().getTicketData(), ManualAdjustmentTicketDto.class);
