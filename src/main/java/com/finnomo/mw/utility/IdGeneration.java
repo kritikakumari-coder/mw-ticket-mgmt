@@ -22,7 +22,7 @@ public class IdGeneration {
 
 	public static String getTransactionId(String mobile, String moduleCode) {
 		try {
-			Long currTime = System.currentTimeMillis() / 1000;
+			Long currTime = System.currentTimeMillis()%10000000000L;
 			if (currTime > lastTransactionIdRandomTime) {
 				lastTransactionIdRandomTime = currTime;
 				transactionIdListInTime.clear();
