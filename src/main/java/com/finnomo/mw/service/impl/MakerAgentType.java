@@ -37,6 +37,7 @@ public class MakerAgentType extends AgentType {
 	@Override
 	public void setUpdateTicketFields(HttpServletRequest request, AgentActionDto agentActionDto,
 			Ticket updateTicketRequest) {
+		log.info("Inside setUpdateTicketFields : {} AgentActionDto : {}",updateTicketRequest,agentActionDto);
 		updateTicketRequest.setL1Status(agentActionDto.getApproveStatus().name());
 		if (isRequestCompleted(request, agentActionDto)) {
 			updateTicketRequest.setL2Status(agentActionDto.getApproveStatus().name());
