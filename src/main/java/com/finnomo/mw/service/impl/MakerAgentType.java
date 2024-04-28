@@ -19,36 +19,40 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class MakerAgentType extends AgentType {
 
-	@Override
-	public AgentLevelData getAgentLevelData(HttpServletRequest request, AgentActionDto agentActionDto) {
-		AgentLevelData agentLevelData = AgentLevelData.builder().build();
-		agentLevelData.setL1Fields(agentActionDto);
-		if (isRequestCompleted(request, agentActionDto))
-			agentLevelData.setAutoL2Fields(agentActionDto);
+    @Override
+    public AgentLevelData getAgentLevelData(HttpServletRequest request, AgentActionDto agentActionDto) {
+        AgentLevelData agentLevelData = AgentLevelData.builder().build();
+        agentLevelData.setL1Fields(agentActionDto);
+        if (isRequestCompleted(request, agentActionDto))
+            agentLevelData.setAutoL2Fields(agentActionDto);
 
-		return agentLevelData;
-	}
+        return agentLevelData;
+    }
 
-	@Override
-	public boolean isRequestCompleted(HttpServletRequest request, AgentActionDto agentActionDto) {
-		return ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus());
-	}
+    @Override
+    public boolean isRequestCompleted(HttpServletRequest request, AgentActionDto agentActionDto) {
+        return ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus());
+    }
 
-	@Override
-	public void setUpdateTicketFields(HttpServletRequest request, AgentActionDto agentActionDto,
-			Ticket updateTicketRequest) {
-		log.info("Inside setUpdateTicketFields : {} AgentActionDto : {}",updateTicketRequest,agentActionDto);
-		updateTicketRequest.setL1Status(agentActionDto.getApproveStatus().name());
-		if (isRequestCompleted(request, agentActionDto)) {
-			updateTicketRequest.setL2Status(agentActionDto.getApproveStatus().name());
-			updateTicketRequest.setTicketStatus(ApplicationConstants.CLOSED_STATUS);
-			if (BORequestType.COMPLETION.equals(
-					EnumUtils.getEnum(BORequestType.class, updateTicketRequest.getTicketCategory().toUpperCase()))) {
-				updateTicketRequest.setL2Status(ApprovalStatus.PENDING.name());
-				updateTicketRequest.setTicketStatus(ApplicationConstants.PENDING_STATUS);
-				log.info("updateTicketRequest created is: {}", updateTicketRequest);
+    @Override
+    public void setUpdateTicketFields(HttpServletRequest request, AgentActionDto agentActionDto,
+                                      Ticket updateTicketRequest) {
+        log.info("Inside setUpdateTicketFields : {} AgentActionDto : {}", updateTicketRequest, agentActionDto);
+        updateTicketRequest.setL1Status(agentActionDto.getApproveStatus().name());
+        if (isRequestCompleted(request, agentActionDto)) {
+            updateTicketRequest.setL2Status(agentActionDto.getApproveStatus().name());
+            updateTicketRequest.setTicketStatus(ApplicationConstants.CLOSED_STATUS);
+            try {
+                if (BORequestType.COMPLETION.equals(
+                        EnumUtils.getEnum(BORequestType.class, agentActionDto.getTicket().getTicketCategory().toUpperCase()))) {
+                    updateTicketRequest.setL2Status(ApprovalStatus.PENDING.name());
+                    updateTicketRequest.setTicketStatus(ApplicationConstants.PENDING_STATUS);
+                    log.info("updateTicketRequest created is: {}", updateTicketRequest);
+                }
+            } catch (Exception ex) {
+                log.error("exception in completion ticket creation", ex);
 			}
-		}
-	}
+        }
+    }
 
 }
