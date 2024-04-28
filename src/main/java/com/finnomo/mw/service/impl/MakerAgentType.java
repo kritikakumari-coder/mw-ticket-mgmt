@@ -2,6 +2,7 @@ package com.finnomo.mw.service.impl;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.lang3.EnumUtils;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ApplicationConstants;
@@ -9,9 +10,13 @@ import com.finnomo.mw.core.model.AgentLevelData;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
+import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.service.AgentType;
 
+import lombok.extern.slf4j.Slf4j;
+
 @Service
+@Slf4j
 public class MakerAgentType extends AgentType {
 
 	@Override
@@ -36,6 +41,12 @@ public class MakerAgentType extends AgentType {
 		if (isRequestCompleted(request, agentActionDto)) {
 			updateTicketRequest.setL2Status(agentActionDto.getApproveStatus().name());
 			updateTicketRequest.setTicketStatus(ApplicationConstants.CLOSED_STATUS);
+			if (BORequestType.COMPLETION.equals(
+					EnumUtils.getEnum(BORequestType.class, updateTicketRequest.getTicketCategory().toUpperCase()))) {
+				updateTicketRequest.setL2Status(ApprovalStatus.PENDING.name());
+				updateTicketRequest.setTicketStatus(ApplicationConstants.PENDING_STATUS);
+				log.info("updateTicketRequest created is: {}", updateTicketRequest);
+			}
 		}
 	}
 
