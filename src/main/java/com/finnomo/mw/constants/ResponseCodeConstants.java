@@ -14,6 +14,7 @@ public class ResponseCodeConstants {
 	public static final int NO_DATA_FOUND_CODE = 4001;
 	public static final int EXCEPTION_CODE = 5000;
 	public static final int INVALID_REQUEST_CODE = 4000;
+	public static final int PENDING_TXN = 9071;
 	public static final int INVALID_TICKET_CATEGORY = 6539;
 	public static final int INVALID_AGENT_ID = 6420;
 	public static final int INVALID_AGENT_ACCESS_RIGHTS = 6421;
