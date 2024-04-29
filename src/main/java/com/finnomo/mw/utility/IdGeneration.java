@@ -4,6 +4,7 @@ import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -18,7 +19,6 @@ public class IdGeneration {
 	private static Long lastTransactionIdRandomTime = System.currentTimeMillis() / 1000;
 	private static List<Integer> transactionRandomListInTime = new ArrayList<>();
 	private static List<String> transactionIdListInTime = new ArrayList<>();
-	private static final String SERVER_ID = Utility.getServerId();
 
 	public static String getTransactionId(String mobile, String moduleCode) {
 		try {
@@ -38,7 +38,7 @@ public class IdGeneration {
 			transactionRandomListInTime.add(random);
 			StringBuilder s = new StringBuilder("");
 			s = s.append(currTime);
-			s = s.append(SERVER_ID);
+			s = s.append(ApplicationConstants.MS_SERVICE_ID);
 			s = s.append(random);
 			String txnId = s.toString();
 			if (transactionIdListInTime.contains(txnId))

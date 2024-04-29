@@ -8,6 +8,7 @@ import java.util.Map;
 import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -205,7 +206,7 @@ public class CompletionTicketRequest implements TicketRequest {
 				paymentService.chargeBackInUnSettle(request, transactionHistory, null, null);
 				return responseDTOBuilder.build(responseCode);
 			}
-			if (revTransactionHistory != null) {
+			if (revTransactionHistory != null && TransactionType.REMITTANCE.equals(transactionHistory.getTransactionType())) {
 				log.info("pending txn completion started for txnId: {} and txnType: {}, txnSubType : {}",
 						transactionHistory.getTransactionId(), transactionHistory.getTransactionType(),
 						transactionHistory.getTransactionSubType());
@@ -246,12 +247,20 @@ public class CompletionTicketRequest implements TicketRequest {
 					HttpHeaders headers = new HttpHeaders();
 					headers.setContentType(MediaType.APPLICATION_JSON);
 					headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+					headers.add(ApplicationConstants.CORRELATION_ID, request.getHeader(ApplicationConstants.CORRELATION_ID));
+
 					HttpEntity<Object> entity = new HttpEntity<>(txnCompletionDto, headers);
 					log.info(
 							"Transaction completion started for SUCCESS from L1 & L2 on txnType : {} and RestCall : {}",
 							transactionHistory.getTransactionType(), entity);
-					ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
-					responseDTO = response.getBody();
+					ResponseEntity<ResponseDTO> response;
+					try {
+						response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
+						responseDTO = response.getBody();
+					}catch (Exception ex){
+						log.error("Exception Occurred : {} : {}",ex,ex.getMessage());
+						responseDTO = null;
+					}
 					log.info("Response for txn completion : {}", responseDTO);
 				} else {
 					log.info("pending txn completion started for txnId: {} and txnType: {}",

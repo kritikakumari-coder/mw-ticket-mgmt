@@ -5,6 +5,7 @@ public class ApplicationConstants {
 	private ApplicationConstants() {
 	}
 
+	public static final String MS_SERVICE_ID = "15";
 	public static final String CHANNEL = "channel";
 	public static final String AGENT_ID = "agentId";
 

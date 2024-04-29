@@ -6,15 +6,14 @@ import static com.finnomo.mw.constants.APIConstants.SEARCH_TICKET;
 import static com.finnomo.mw.constants.APIConstants.SERVICE;
 import static com.finnomo.mw.constants.APIConstants.TICKET;
 import static com.finnomo.mw.constants.APIConstants.VIEW;
-import static com.finnomo.mw.constants.ResponseCodeConstants.INVALID_REQUEST_CODE;
 import static com.finnomo.mw.constants.ApplicationConstants.CHANNEL;
+import static com.finnomo.mw.constants.ResponseCodeConstants.INVALID_REQUEST_CODE;
+
 import java.sql.Timestamp;
 import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
-import com.finnomo.mw.utility.One97PayWalletWebEncription;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpStatus;
@@ -53,7 +52,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 
 @RestController
-@RequestMapping(SERVICE + TICKET)
+@RequestMapping({SERVICE + TICKET, APIConstants.API_VERSIONING + SERVICE + TICKET})
 @Slf4j
 public class TicketController {
 

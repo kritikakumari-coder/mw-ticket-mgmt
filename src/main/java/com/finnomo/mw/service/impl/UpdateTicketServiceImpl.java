@@ -203,8 +203,8 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 
 			return responseDTO;
 		} catch (Exception e) {
-			log.info("Exception caused while updating ticket for ticketId : {}, ERROR: {}",
-					agentActionDto.getTicketId(), e.getMessage());
+			log.info("Exception caused while updating ticket for ticketId : {}, ERROR: {} : {}",
+					agentActionDto.getTicketId(), e.getMessage(),e);
 			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
 		}
 	}
