@@ -22,15 +22,20 @@ public class IdGeneration {
 
 	public static String getTransactionId(String mobile, String moduleCode) {
 		try {
-			Long currTime = System.currentTimeMillis();
+			Long currTime = System.currentTimeMillis() / 1000;
 			if (currTime > lastTransactionIdRandomTime) {
 				lastTransactionIdRandomTime = currTime;
 				transactionIdListInTime.clear();
 				transactionRandomListInTime.clear();
 			}
-			
-			Integer random = rnd.nextInt(10);
-		
+			boolean loopFlag = true;
+			Integer random = null;
+			while (loopFlag) {
+				random = rnd.nextInt(10000);
+				if (random > 999)
+					loopFlag = transactionRandomListInTime.contains(random);
+			}
+			transactionRandomListInTime.add(random);
 			StringBuilder s = new StringBuilder("");
 			s = s.append(currTime);
 			s = s.append(ApplicationConstants.MS_SERVICE_ID);
