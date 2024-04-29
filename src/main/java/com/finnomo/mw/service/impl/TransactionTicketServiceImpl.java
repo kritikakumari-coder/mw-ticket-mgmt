@@ -145,6 +145,10 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 					&& !transactionHistory.getTransactionType().equals(TransactionType.ATM_CASHOUT)) {
 				return responseDTOBuilder.build(ResponseCodeConstants.INVALID_REQUEST_CODE);
 			}
+
+			if(TransactionStatus.PENDING.equals(transactionHistory.getTransactionStatus())){
+				return responseDTOBuilder.build(ResponseCodeConstants.PENDING_TXN);
+			}
 			ReversalTransactionHistory reversalTxnHistory = reversalTransactionHistoryRepository
 					.findFirstByParentTxnId(transactionHistory.getTransactionId());
 			if (reversalTxnHistory != null
