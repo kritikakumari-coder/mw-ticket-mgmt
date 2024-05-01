@@ -17,4 +17,6 @@ public class MerchantTransferDTO extends InternalPaymentsRequest {
 
 	//internal use
 	private Boolean isTicketCreated;
+	
+	private String receiverPartyName;
 }
