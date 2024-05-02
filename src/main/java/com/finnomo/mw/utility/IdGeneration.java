@@ -22,33 +22,17 @@ public class IdGeneration {
 
 	public static String getTransactionId(String mobile, String moduleCode) {
 		try {
-			Long currTime = System.currentTimeMillis() / 1000;
-			if (currTime > lastTransactionIdRandomTime) {
-				lastTransactionIdRandomTime = currTime;
-				transactionIdListInTime.clear();
-				transactionRandomListInTime.clear();
-			}
-			boolean loopFlag = true;
-			Integer random = null;
-			while (loopFlag) {
-				random = rnd.nextInt(10000);
-				if (random > 999)
-					loopFlag = transactionRandomListInTime.contains(random);
-			}
-			transactionRandomListInTime.add(random);
-			StringBuilder s = new StringBuilder("");
-			s = s.append(currTime);
-			s = s.append(ApplicationConstants.MS_SERVICE_ID);
-			s = s.append(random);
-			String txnId = s.toString();
-			if (transactionIdListInTime.contains(txnId))
-				txnId = getTransactionId(mobile, moduleCode);
-
-			transactionIdListInTime.add(txnId);
-			return txnId;
+			WebClientUtility webClient = new WebClientUtility();
+			return webClient.getTransactionId();
 		} catch (Exception e) {
 			return null;
 		}
+	}
+
+	public static String getTransactionId() {
+		WebClientUtility webClient = new WebClientUtility();
+		return webClient.getTransactionId();
+
 	}
 
 }
