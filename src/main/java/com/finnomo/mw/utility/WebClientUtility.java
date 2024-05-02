@@ -46,7 +46,7 @@ public class WebClientUtility {
 	@Autowired
 	private Builder webClientBuilder;
 
-	@Value("${core.ticket.url}")
+	// @Value("${core.ticket.url}")
 	private String ticketingSystemUrl;
 
 	@Value("${core.profile.url}")
@@ -55,11 +55,16 @@ public class WebClientUtility {
 	@Value("${core.onboard.url}")
 	private String coreOnboardBaseUrl;
 
+	@Value("${core.internal.payment.url}")
+	private  String coreInternalPaymentUrl;
+	
+
 	public static final String PAGE = "page";
 	public static final String SIZE = "size";
 	public static final String SORT = "sort";
 	public static final String ASC = "asc";
 	public static final String DESC = "desc";
+	public static final String TRANSACTION_ID_GENERATION = "/utility/txnId/generate";
 
 	@HystrixCommand(fallbackMethod = "coreServiceFallback")
 	public ResponseDTO searchTicket(String url, SearchUserTicketDTO data, Map<String, String> urlParams) {
@@ -446,5 +451,34 @@ public class WebClientUtility {
 		return null;
 
 	}
+
+	public  String getTransactionId()
+	{
+		try {
+			
+			ResponseDTO responseDTO = getDataFromCore(coreInternalPaymentUrl + TRANSACTION_ID_GENERATION);
+			log.info("Transaction Id in long : " + responseDTO);
+			String transactionId = responseDTO.getData().toString();
+			log.info("Transaction Id in string : " + transactionId);
+			return transactionId;
+		} catch (Exception e) {
+			log.error("Error found in getTransactionId", e.getMessage());
+			return null;
+		}
+	}
+
+	public ResponseDTO getDataFromCore(String uri) {
+		try {
+			log.info(" GET DataFromCore(), uri: {}", uri);
+			ResponseDTO responseDTO = webClientBuilder.build().get().uri(uri).retrieve().bodyToMono(ResponseDTO.class)
+					.block();
+			checkCoreException(responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.error("Exception caught in GET DataFromCore(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+
 
 }
