@@ -20,7 +20,7 @@ public class IdGeneration {
 	private static List<Integer> transactionRandomListInTime = new ArrayList<>();
 	private static List<String> transactionIdListInTime = new ArrayList<>();
 
-	public static String getTransactionId(String mobile, String moduleCode) {
+	public static String getTransactionId() {
 		try {
 			Long currTime = System.currentTimeMillis() / 1000;
 			if (currTime > lastTransactionIdRandomTime) {
@@ -42,7 +42,7 @@ public class IdGeneration {
 			s = s.append(random);
 			String txnId = s.toString();
 			if (transactionIdListInTime.contains(txnId))
-				txnId = getTransactionId(mobile, moduleCode);
+				txnId = getTransactionId();
 
 			transactionIdListInTime.add(txnId);
 			return txnId;
