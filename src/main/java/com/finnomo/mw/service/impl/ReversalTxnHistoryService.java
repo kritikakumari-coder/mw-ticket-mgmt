@@ -6,6 +6,7 @@ import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ResponseCodeConstants;
@@ -21,6 +22,7 @@ import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.TransactionType;
 import com.finnomo.mw.exception.WebClientException;
 import com.finnomo.mw.utility.AmountUtility;
+import com.finnomo.mw.utility.DynamicIdGeneration;
 import com.finnomo.mw.utility.IdGeneration;
 import com.finnomo.mw.utility.Utility;
 
@@ -33,6 +35,8 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 @Slf4j
 public class ReversalTxnHistoryService {
+	@Autowired
+	private DynamicIdGeneration idGeneration;
 
 	public ReversalTransactionHistory buildReversalTxnHistory(HttpServletRequest request,
 			TransactionHistory txnHistory) {
@@ -45,8 +49,7 @@ public class ReversalTxnHistoryService {
 			Double fee = txnHistory.getTransactionFee();
 			Double balance = txnHistory.getCustomerClosingBalance();
 			Double totalAmount = AmountUtility.calculateTotalAmount(actualAmount, fee, 0.0, 0.0);
-			String txnId = IdGeneration.getTransactionId(txnHistory.getPayerMobileNo(),
-					ResponseCodeConstants.TXN_REVERSAL_CODE);
+			String txnId = idGeneration.getTransactionId();
 
 			TransactionType txnType = txnHistory.getTransactionType().getReversalTxnType();
 
