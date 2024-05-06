@@ -8,7 +8,6 @@ import java.util.Map;
 import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -268,12 +267,6 @@ public class CompletionTicketRequest implements TicketRequest {
 					String url = mwPaymentUrl + ApplicationConstants.TXN_COMPLETION;
 					log.info("Url : {} to call another service.", url);
 
-					transactionHistory.setTicketNum("");
-					log.info("Removing ticket id");
-
-					transactionHistory = transactionHistoryRepository.save(transactionHistory);
-					log.info("Ticket id removed from transaction history with txn id : {}",
-							transactionHistory.getTransactionId());
 					TxnCompletionDTO txnCompletionDto = new TxnCompletionDTO();
 					txnCompletionDto.setPayerTransactionHistory(transactionHistory);
 					txnCompletionDto.setTxnStatus(TransactionStatus.FAILURE);
