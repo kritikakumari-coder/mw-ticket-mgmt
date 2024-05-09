@@ -113,10 +113,12 @@ public class TicketController {
 				: Utility.getChannel(request);
 		log.info("Channel {}", channel);
 		if (Channel.WEB == channel) {
+			String agentId = Utility.getAgentId(request);
 			BORequestType requestType = BORequestType.valueOf(ticket.getTicketCategory().toUpperCase());
 			CustomerProfile profile = customerProfileRepository.findByCustomerId(Long.valueOf(ticket.getCustomerId()));
 			AgentLevelData ald = AgentLevelData.builder().module(requestType).customerId(profile.getCustomerId())
 					.recordId(String.valueOf(profile.getCustomerProfileId())).build();
+			ald.setL1AgentId(agentId);
 			ald.setL1ApproveComment(ApplicationConstants.AUTO_APPROVED);
 			ald.setL1ApproveReason(ApplicationConstants.AUTO_APPROVED);
 			ald.setL1ApproveStatus(ApprovalStatus.SUCCESS.name());
@@ -124,6 +126,7 @@ public class TicketController {
 			ald.setModule(requestType);
 			ald.setCustomerId(Long.valueOf(ticket.getCustomerId()));
 			if (ticket.getL2Status() != null && ticket.getL2Status().equals(ApprovalStatus.SUCCESS)) {
+				ald.setL2AgentId(agentId);
 				ald.setL2ApproveComment(ApplicationConstants.AUTO_APPROVED);
 				ald.setL2ApproveReason(ApplicationConstants.AUTO_APPROVED);
 				ald.setL2ApproveStatus(ApprovalStatus.SUCCESS.name());
