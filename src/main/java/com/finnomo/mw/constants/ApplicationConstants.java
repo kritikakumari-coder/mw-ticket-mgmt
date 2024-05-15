@@ -39,7 +39,7 @@ public class ApplicationConstants {
 	public static final String AR = "ar";
 	public static final String CUST = "CUST";
 	public static final String USER_TYPE = "userType";
-	public static final String FAQ = "FAQ";
+	public static final String FAQ = "change_ticket_status";
 
 	public static final String SYSTEM_APPROVED = "SYSTEM APPROVED";
 	public static final String SYSTEM_REJECTED = "SYSTEM REJECTED";
