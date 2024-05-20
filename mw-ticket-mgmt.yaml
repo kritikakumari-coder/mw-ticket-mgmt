@@ -43,13 +43,13 @@ spec:
           httpGet:
             path: /mw-ticket-mgmt/actuator/health
             port: 8080
-          initialDelaySeconds: 10
+          initialDelaySeconds: 100
           periodSeconds: 10
         readinessProbe:
           httpGet:
             path: /mw-ticket-mgmt/actuator/health
             port: 8080
-          initialDelaySeconds: 20
+          initialDelaySeconds: 130
           periodSeconds: 5
      
 
