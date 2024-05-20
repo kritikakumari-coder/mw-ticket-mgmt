@@ -45,7 +45,7 @@ public class AmlService {
 			Message<String> kafkaMessage = MessageBuilder
                         .withPayload(objectMapper.writeValueAsString(amlRequestDTO))
                         .setHeader(KafkaHeaders.TOPIC, topicAmlCheck)
-                        .setHeader(ApplicationConstants.CORRELATION_ID, 
+                        .setHeader(ApplicationConstants.CORRELATION_ID_FOR_LOGGING, 
                                 utility.getCorrelationIdForNextCall(ApplicationConstants.MICROSERVICE_NAME))
                         .build();
 			kafkaTemplate.send(kafkaMessage);
