@@ -44,7 +44,7 @@ public class Producer {
 			Message<String> kafkaMessage = MessageBuilder
                         .withPayload(objectMapper.writeValueAsString(queueRecord))
                         .setHeader(KafkaHeaders.TOPIC, topicName)
-                        .setHeader(ApplicationConstants.CORRELATION_ID, 
+                        .setHeader(ApplicationConstants.CORRELATION_ID_FOR_LOGGING, 
                                 utility.getCorrelationIdForNextCall(ApplicationConstants.MICROSERVICE_NAME))
                         .build();
 			kafkaTemplate.send(kafkaMessage);
