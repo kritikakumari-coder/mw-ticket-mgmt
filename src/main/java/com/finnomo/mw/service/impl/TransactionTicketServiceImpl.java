@@ -343,7 +343,6 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		revTxnHistory.setReversalWithCommission(reversalDto.isRevrsalWithCommission());
 		revTxnHistory.setReversalReason(reversalDto.getReversalReason());
 
-		// doubt if RM to be set AutoReversal ????
 		if (isMcTxn(revTxnHistory) || isLMTxn(revTxnHistory) || isRMTxn(revTxnHistory)) {
 			revTxnHistory.setAutoReversal(reversalDto.isAutoReversal());
 		}
@@ -525,9 +524,9 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 
 	private boolean isTxnTypeValid(TransactionType txnType, String nar4RefNo) {
 
-		return ((TransactionType.REMITTANCE.equals(txnType) && ("GE".equalsIgnoreCase(nar4RefNo)
-				|| "MC".equalsIgnoreCase(nar4RefNo) || "LM".equalsIgnoreCase(nar4RefNo)
-				|| "RM".equalsIgnoreCase(nar4RefNo)))
+		return ((TransactionType.REMITTANCE.equals(txnType) && (ApplicationConstants.GE.equalsIgnoreCase(nar4RefNo)
+				|| ApplicationConstants.MC.equalsIgnoreCase(nar4RefNo) || ApplicationConstants.LM.equalsIgnoreCase(nar4RefNo)
+				|| ApplicationConstants.RM.equalsIgnoreCase(nar4RefNo)))
 				|| TransactionType.PEERTOBANK_TRANSFER.equals(txnType) || TransactionType.BANK_CASHOUT.equals(txnType)
 				|| TransactionType.PEERTOPEER_INWARD_TRANSFER.equals(txnType)
 				|| TransactionType.SALARY_DISBURSAL.equals(txnType)
