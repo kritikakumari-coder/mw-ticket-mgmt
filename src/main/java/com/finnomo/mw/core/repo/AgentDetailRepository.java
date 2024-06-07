@@ -3,6 +3,7 @@ package com.finnomo.mw.core.repo;
 import java.util.Arrays;
 import java.util.List;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -55,7 +56,8 @@ public class AgentDetailRepository {
 
 	public AgentDetail findFirstByCustomerIdAndMobile(Long customerId, String mobile) {
 		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(MOBILE, mobile, SearchOperation.MATCH),
-				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL));
+				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+				new SearchCriteria(ApplicationConstants.IS_DELETED, Boolean.FALSE, SearchOperation.EQUAL));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(URL, criterias, null);
 
@@ -64,7 +66,8 @@ public class AgentDetailRepository {
 	public AgentDetail findFirstByOrganisationIdAndEmailId(Long organizationId, String email) {
 		List<SearchCriteria> criterias = Arrays.asList(
 				new SearchCriteria(ORGANIZATION_ID, organizationId, SearchOperation.EQUAL),
-				new SearchCriteria(EMAIL, email, SearchOperation.EQUAL));
+				new SearchCriteria(EMAIL, email, SearchOperation.EQUAL),
+				new SearchCriteria(ApplicationConstants.IS_DELETED, Boolean.FALSE, SearchOperation.EQUAL));
 
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreConstants.AGENT_DETAIL, criterias, null);
 
@@ -73,7 +76,7 @@ public class AgentDetailRepository {
 	
 	public AgentDetail getAgentDetail(OrganizationDetails orgDetails) {
 		AgentDetail agentDetail = null;
-		if (orgDetails != null) {
+		if (orgDetails != null && StringUtils.isNotBlank(orgDetails.getAgentMobileNumber())) {
 			agentDetail = findFirstByCustomerIdAndMobile(orgDetails.getOrgId(),
 					orgDetails.getAgentMobileNumber());
 

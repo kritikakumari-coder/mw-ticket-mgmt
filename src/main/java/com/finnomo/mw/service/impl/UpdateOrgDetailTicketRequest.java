@@ -151,7 +151,9 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 				orgDetails
 						.setDateOfEst(DateUtility.getDateFromLong(updateDetails.getEstDate(), DateUtility.DD_MM_YYYY));
 			if(StringUtils.isNotBlank(updateDetails.getAdminAgentEmail())) {
+				log.info("updated AdminAgent for org: {} started", orgDetails.getOrgId());
 				updateAdminAgent(orgDetails,updateDetails.getAdminAgentEmail());
+				log.info("updated AdminAgent for org: {} completed", orgDetails.getOrgId());
 			}
 			
 			masterData.setOrganizationDetails(orgDetails);
