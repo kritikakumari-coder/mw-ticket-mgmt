@@ -12,7 +12,9 @@ import org.springframework.stereotype.Service;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
+import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.CustomerProfile;
+import com.finnomo.mw.core.model.OrganizationDetails;
 import com.finnomo.mw.core.model.RolesAccessMapping;
 import com.finnomo.mw.core.model.RolesAccessMapping.TicketStatus;
 import com.finnomo.mw.core.repo.AgentDetailRepository;
@@ -77,9 +79,13 @@ public class UpdateOrgFunctionalityTicketRequest implements TicketRequest {
 		OrgUpdateFunctionalityDto orgUpdateFunctionalityDto = Utility.getObjectFromTicketData(ticketData,
 				OrgUpdateFunctionalityDto.class);
 		ValidatorUtility.isNotNull(orgUpdateFunctionalityDto, ResponseCodeConstants.NO_DATA_FOUND_CODE);
-		String adminAgentEmail = agentDetailRepo.findAdminAgent(customerId).getEmail() == null
+		OrganizationDetails orgDetail = organizationDetailsRepo.findByOrgId(customerId);
+		AgentDetail agentDetail = agentDetailRepo.getAgentDetail(orgDetail);
+
+		String adminAgentEmail = agentDetail!=null && agentDetail.getEmail() == null
 				? customerProfile.getEmail()
-				: agentDetailRepo.findAdminAgent(customerId).getEmail();
+				: agentDetail.getEmail();
+
 		log.info("Sending mail to admin agent email id:{}",adminAgentEmail);
 		if (!ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 			log.info("status is not success, so returning back");

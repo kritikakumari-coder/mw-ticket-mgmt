@@ -106,10 +106,7 @@ public class OrgKycTicketRequest implements TicketRequest {
 
 		List<OrgSubKYC> orgSubKYCs = orgSubKycRepository.findAllByCustomerKycId(customerKyc.getKycDetailsId());
 		ValidatorUtility.isNotNull(orgSubKYCs, ResponseCodeConstants.INVALID_REQUEST_CODE);
-		OrganizationDetails orgDetail = null;
-		if(customerProfile.getEmail() == null) {
-			orgDetail = orgDetailsRepository.findByOrgId(customerId);
-		}
+		OrganizationDetails orgDetail = orgDetailsRepository.findByOrgId(customerId);
 		
 		Map<String, Object> map = new HashMap<>();
 		map.put(EngagementConstants.DATE_TIME, DateUtility.notificationDateTime());
@@ -117,7 +114,7 @@ public class OrgKycTicketRequest implements TicketRequest {
 		map.put(EngagementConstants.EMAIL, customerProfile.getEmail() != null ? customerProfile.getEmail() : orgDetail.getNotificationEmail());
 		customerKyc.setKycTicketId(String.valueOf(agentActionDto.getTicketId()));
 		ResponseDTO responseDTO = null;
-		AgentDetail agentDetail = agentDetailRepository.findAdminAgent(customerId);
+		AgentDetail agentDetail = agentDetailRepository.getAgentDetail(orgDetail);
 
 		if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 			customerKyc.setKycStatus(KycStatus.SUCCESS);

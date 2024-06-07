@@ -18,10 +18,12 @@ import com.finnomo.mw.core.model.CustomerKyc;
 import com.finnomo.mw.core.model.CustomerKyc.KycStatus;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.OrgSubKYC;
+import com.finnomo.mw.core.model.OrganizationDetails;
 import com.finnomo.mw.core.repo.AgentDetailRepository;
 import com.finnomo.mw.core.repo.CustomerKycRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.core.repo.OrgSubKycRepository;
+import com.finnomo.mw.core.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.ManualWpsSubmitReqDTO;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
@@ -69,6 +71,10 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 	
 	@Autowired
 	private WpsUtility wpsUtility;
+	
+	@Autowired
+	private OrganizationDetailsRepository orgDetailsRepository;
+	
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -138,8 +144,9 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 				.orgSubKycList(orgSubKYCs).build();
 
 		queueDTO.setAdditionalFields(additionalFields);
+		OrganizationDetails orgDetail = orgDetailsRepository.findByOrgId(customerId);
 
-		AgentDetail agentDetail = agentDetailRepository.findAdminAgent(customerId);
+		AgentDetail agentDetail = agentDetailRepository.getAgentDetail(orgDetail);
 		if (agentDetail != null) {
 			log.info("admin agent found for customerId: {}", customerId);
 			queueDTO.setAgentId(agentDetail.getAgentDetailId());

@@ -20,6 +20,7 @@ import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.Address;
 import com.finnomo.mw.core.model.Address.AddressTypeEnum;
+import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.CustomerKyc;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.CustomerRFIFields.RFIField;
@@ -28,6 +29,7 @@ import com.finnomo.mw.core.model.SignatoryModel;
 import com.finnomo.mw.core.model.SignatoryModel.SignatoryUserType;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.core.repo.AddressRepository;
+import com.finnomo.mw.core.repo.AgentDetailRepository;
 import com.finnomo.mw.core.repo.CustomerKycRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.core.repo.OrganizationDetailsRepository;
@@ -95,6 +97,10 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 	
 	@Autowired
 	private CoreTicketService coreTicketService;
+	
+	@Autowired
+	private AgentDetailRepository agentDetailRepository;
+
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -144,6 +150,10 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 			if (updateDetails.getEstDate() != null)
 				orgDetails
 						.setDateOfEst(DateUtility.getDateFromLong(updateDetails.getEstDate(), DateUtility.DD_MM_YYYY));
+			if(StringUtils.isNotBlank(updateDetails.getAdminAgentEmail())) {
+				updateAdminAgent(orgDetails,updateDetails.getAdminAgentEmail());
+			}
+			
 			masterData.setOrganizationDetails(orgDetails);
 		}
 
@@ -486,6 +496,17 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		else if (index == 4)
 			return DateUtility.getDateFromString(crExpiry, DateUtility.YYYY_MM_DD);
 		return null;
+	}
+	private void updateAdminAgent(OrganizationDetails orgDetails,String email) {
+		AgentDetail agent = agentDetailRepository.findFirstByOrganisationIdAndEmailId(orgDetails.getOrgId(), email);
+		if(agent==null) {
+			log.info("invalid email: {}", email);
+		}
+		else if(StringUtils.isNotBlank(agent.getMobile()) &&  
+				!StringUtils.equals(agent.getMobile(), orgDetails.getAgentMobileNumber())) {
+			orgDetails.setAgentMobileNumber(agent.getMobile());
+		}
+
 	}
 
 }

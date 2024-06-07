@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.core.model.AgentDetail;
+import com.finnomo.mw.core.model.OrganizationDetails;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.utility.SearchCriteria;
 import com.finnomo.mw.utility.SearchCriteria.SearchOperation;
@@ -28,6 +29,11 @@ public class AgentDetailRepository {
 	private static final Class<AgentDetail> CLASS = AgentDetail.class;
 	private static final String AGENT_DETAIL_ID = "agentDetailId";
 	private static final String AGENT_ROLE = "agentRole";
+	private static final String MOBILE = "mobile";
+
+	private static final String ORGANIZATION_ID = "organizationId";
+	private static final String EMAIL = "email";
+
 
 	public AgentDetail findByAgentId(Long agentId) {
 		List<SearchCriteria> criterias = Arrays
@@ -46,5 +52,39 @@ public class AgentDetailRepository {
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(URL, criterias, null);
 		return webClient.getFirstInstance(responseDto, AgentDetail.class);
 	}
+
+	public AgentDetail findFirstByCustomerIdAndMobile(Long customerId, String mobile) {
+		List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(MOBILE, mobile, SearchOperation.MATCH),
+				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(URL, criterias, null);
+
+		return webClient.getFirstInstance(responseDto, AgentDetail.class);
+	}
+	public AgentDetail findFirstByOrganisationIdAndEmailId(Long organizationId, String email) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(ORGANIZATION_ID, organizationId, SearchOperation.EQUAL),
+				new SearchCriteria(EMAIL, email, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreConstants.AGENT_DETAIL, criterias, null);
+
+		return webClient.getFirstInstance(responseDto, AgentDetail.class);
+	}
+	
+	public AgentDetail getAgentDetail(OrganizationDetails orgDetails) {
+		AgentDetail agentDetail = null;
+		if (orgDetails != null) {
+			agentDetail = findFirstByCustomerIdAndMobile(orgDetails.getOrgId(),
+					orgDetails.getAgentMobileNumber());
+
+		}
+		if (agentDetail == null) {
+			agentDetail = findAdminAgent(orgDetails.getOrgId());
+
+		}
+		return agentDetail;
+
+	}
+
 
 }

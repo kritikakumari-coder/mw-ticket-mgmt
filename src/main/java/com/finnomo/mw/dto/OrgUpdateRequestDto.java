@@ -55,5 +55,8 @@ public class OrgUpdateRequestDto {
 	private String paDeclaration;
 	private String placeOfEst;
 	private Boolean isBiometricPopUp;
+	
+	private String adminAgentEmail;
+
 
 }

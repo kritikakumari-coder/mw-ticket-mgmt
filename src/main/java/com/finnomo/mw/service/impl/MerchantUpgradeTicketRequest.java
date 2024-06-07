@@ -14,8 +14,10 @@ import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.CustomerProfile;
+import com.finnomo.mw.core.model.OrganizationDetails;
 import com.finnomo.mw.core.repo.AgentDetailRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
+import com.finnomo.mw.core.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.MerchantUpgradeDto;
@@ -60,6 +62,9 @@ public class MerchantUpgradeTicketRequest implements TicketRequest {
 
 	@Autowired
 	private AgentDetailRepository agentDetailRepository;
+	
+	@Autowired
+	private OrganizationDetailsRepository organizationDetailsRepo;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -103,8 +108,8 @@ public class MerchantUpgradeTicketRequest implements TicketRequest {
 			log.info("approvedStatus is neither Success not Failure");
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
 		}
-
-		AgentDetail agentDetail = agentDetailRepository.findAdminAgent(customerId);
+		OrganizationDetails orgDetail = organizationDetailsRepo.findByOrgId(customerId);
+		AgentDetail agentDetail = agentDetailRepository.getAgentDetail(orgDetail);
 		if (agentDetail != null) {
 			log.info("admin agent found for customerId: {}", customerId);
 			queueDTO.setAgentId(agentDetail.getAgentDetailId());

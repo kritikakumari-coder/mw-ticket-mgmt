@@ -15,9 +15,11 @@ import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.OrganizationBeneficiaryBank;
+import com.finnomo.mw.core.model.OrganizationDetails;
 import com.finnomo.mw.core.repo.AgentDetailRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.core.repo.OrganizationBankRepository;
+import com.finnomo.mw.core.repo.OrganizationDetailsRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.OrgUpdateBankDto;
@@ -56,6 +58,9 @@ public class UpdateOrgBankTicketRequest implements TicketRequest {
 
 	@Autowired
 	private AgentDetailRepository agentDetailRepository;
+	
+	@Autowired
+	private OrganizationDetailsRepository orgDetailsRepository;
 
 	@Value("${call.center.help.details}")
 	private String customerCareHelp;
@@ -64,7 +69,9 @@ public class UpdateOrgBankTicketRequest implements TicketRequest {
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		Long customerId = getCustomerId(agentActionDto);
 		CustomerProfile custProfile = customerProfileRepository.findByCustomerId(customerId);
-		AgentDetail adminAgent = agentDetailRepository.findAdminAgent(customerId);
+		OrganizationDetails orgDetail = orgDetailsRepository.findByOrgId(customerId);
+
+		AgentDetail adminAgent = agentDetailRepository.getAgentDetail(orgDetail);		
 		Map<String, Object> map = new HashMap<>();
 		map.put(EngagementConstants.FIRST_NAME, custProfile.getFirstName());
 		map.put(EngagementConstants.TICKET_ID, agentActionDto.getTicketId());
