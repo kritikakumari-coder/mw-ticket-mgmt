@@ -108,6 +108,7 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 			return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
 		}
 		AgentDetail currAdminAgent = null;
+		boolean isAdminAgentUpdated = false;
 		log.info("approves status is success");
 		Long customerId = getCustomerId(agentActionDto);
 		ValidatorUtility.isNotNull(customerId, ResponseCodeConstants.INVALID_REQUEST_CODE);
@@ -154,7 +155,7 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 			if(StringUtils.isNotBlank(updateDetails.getAdminAgentEmail())) {
 				log.info("updated AdminAgent for org: {} started", orgDetails.getOrgId());
 				currAdminAgent = agentDetailRepository.findAdminAgent(customerId);
-				updateAdminAgent(masterData,orgDetails,updateDetails.getAdminAgentEmail());
+				isAdminAgentUpdated = updateAdminAgent(masterData,orgDetails,updateDetails.getAdminAgentEmail());
 				log.info("updated AdminAgent for org: {} completed", orgDetails.getOrgId());
 
 			}
@@ -220,7 +221,7 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		if (CollectionUtils.isNotEmpty(orgServiceCharge))
 			updateOrgServiceCharge(orgServiceCharge, customerId, masterData);
 		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
-		if(currAdminAgent!=null) {
+		if(currAdminAgent!=null && isAdminAgentUpdated) {
 			log.info("update current admin agent");
 			currAdminAgent.setIsAdmin(Boolean.FALSE);
 			agentDetailRepository.save(currAdminAgent);
@@ -507,17 +508,18 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 			return DateUtility.getDateFromString(crExpiry, DateUtility.YYYY_MM_DD);
 		return null;
 	}
-	private void updateAdminAgent(MerchantCoreMasterData masterData, OrganizationDetails orgDetails,String email) {
+	private boolean updateAdminAgent(MerchantCoreMasterData masterData, OrganizationDetails orgDetails,String email) {
 		AgentDetail agent = agentDetailRepository.findFirstByOrganisationIdAndEmailId(orgDetails.getOrgId(), email);
 		if(agent==null) {
 			log.info("invalid email: {}", email);
 		}
-		else if(StringUtils.isNotBlank(agent.getMobile()) &&  
-				!StringUtils.equals(agent.getMobile(), orgDetails.getAgentMobileNumber())) {
+		else if(Boolean.FALSE.equals(agent.getIsAdmin())){
 			orgDetails.setAgentMobileNumber(agent.getMobile());
 			agent.setIsAdmin(Boolean.TRUE);
 			masterData.setAgentDetail(agent);
+			return true;
 		}
+		return false;
 
 	}
 
