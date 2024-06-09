@@ -16,7 +16,6 @@ spec:
       containers:
       - name: mw-ticket-mgmt
         image: acripaydev.azurecr.io/mw-ticket-mgmt
-        
 
         ports:
         - containerPort: 8080
