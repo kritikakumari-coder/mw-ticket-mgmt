@@ -273,6 +273,8 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 				.findFirstByTransactionId(reversalDto.getTransactionId());
 		ValidatorUtility.isNotNull(transactionHistory, ResponseCodeConstants.NO_TXN_FOUND);
 		reversalDto.setTransactionType(transactionHistory.getTransactionType());
+		
+		log.info("transactionHistory found for Refund ticket creation is: {}", transactionHistory);
 
 		ReversalTransactionHistory reversalTxnHistory = reversalTransactionHistoryRepository
 				.findFirstByParentTxnId(transactionHistory.getTransactionId());
@@ -358,6 +360,8 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 
 		revTxnHistory.setTicketId(String.valueOf(saveTicketResponse.getTicketId()));
 		revTxnHistory.setChannel(Utility.getChannel(request));
+		
+		log.info("revTxnHistory created for refund is: {}", revTxnHistory);
 
 		reversalTransactionHistoryRepository.saveReversalTransactionHistory(InitiateTransactionReversalDTO.builder()
 				.transactionHistory(transactionHistory).reversalTransactionHistory(revTxnHistory)
@@ -488,13 +492,13 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 	}
 
 	private void validateTransactionHistory(TransactionHistory txnHistory) {
-		if (ApplicationConstants.LM.equalsIgnoreCase(txnHistory.getNar4ReferenceNum())
+		if ((ApplicationConstants.LM.equalsIgnoreCase(txnHistory.getNar4ReferenceNum())
+				|| ApplicationConstants.RM.equalsIgnoreCase(txnHistory.getNar4ReferenceNum()))
 				&& TransactionType.REMITTANCE.equals(txnHistory.getTransactionType())
 				&& TransactionStatus.SUCCESS.equals(txnHistory.getTransactionStatus()))
 			throw new ValidationException(ResponseCodeConstants.ONLY_PENDING_TXN_ALLOWED_FOR_REVERSAL);
 
-		if (!(ApplicationConstants.LM.equalsIgnoreCase(txnHistory.getNar4ReferenceNum())
-				|| ApplicationConstants.RM.equalsIgnoreCase(txnHistory.getNar4ReferenceNum()))
+		if (!ApplicationConstants.LM.equalsIgnoreCase(txnHistory.getNar4ReferenceNum())
 				&& !TransactionStatus.SUCCESS.equals(txnHistory.getTransactionStatus()))
 			throw new ValidationException(ResponseCodeConstants.ONLY_SUCCESS_TXN_ALLOWED_FOR_REVERSAL);
 
