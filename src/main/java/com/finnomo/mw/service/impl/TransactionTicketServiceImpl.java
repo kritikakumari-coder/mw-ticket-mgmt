@@ -498,7 +498,8 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 				&& TransactionStatus.SUCCESS.equals(txnHistory.getTransactionStatus()))
 			throw new ValidationException(ResponseCodeConstants.ONLY_PENDING_TXN_ALLOWED_FOR_REVERSAL);
 
-		if (!ApplicationConstants.LM.equalsIgnoreCase(txnHistory.getNar4ReferenceNum())
+		if (!(ApplicationConstants.LM.equalsIgnoreCase(txnHistory.getNar4ReferenceNum())
+				|| ApplicationConstants.RM.equalsIgnoreCase(txnHistory.getNar4ReferenceNum()))
 				&& !TransactionStatus.SUCCESS.equals(txnHistory.getTransactionStatus()))
 			throw new ValidationException(ResponseCodeConstants.ONLY_SUCCESS_TXN_ALLOWED_FOR_REVERSAL);
 
