@@ -20,6 +20,7 @@ import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.Address;
 import com.finnomo.mw.core.model.Address.AddressTypeEnum;
+import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.CustomerKyc;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.CustomerRFIFields.RFIField;
@@ -28,6 +29,7 @@ import com.finnomo.mw.core.model.SignatoryModel;
 import com.finnomo.mw.core.model.SignatoryModel.SignatoryUserType;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.core.repo.AddressRepository;
+import com.finnomo.mw.core.repo.AgentDetailRepository;
 import com.finnomo.mw.core.repo.CustomerKycRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.core.repo.OrganizationDetailsRepository;
@@ -95,6 +97,9 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 	
 	@Autowired
 	private CoreTicketService coreTicketService;
+	
+	@Autowired
+	private AgentDetailRepository agentDetailRepository;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -102,6 +107,7 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 			log.info("status is not success, so returning back");
 			return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
 		}
+		AgentDetail currAdminAgent = null;
 		log.info("approves status is success");
 		Long customerId = getCustomerId(agentActionDto);
 		ValidatorUtility.isNotNull(customerId, ResponseCodeConstants.INVALID_REQUEST_CODE);
@@ -144,6 +150,15 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 			if (updateDetails.getEstDate() != null)
 				orgDetails
 						.setDateOfEst(DateUtility.getDateFromLong(updateDetails.getEstDate(), DateUtility.DD_MM_YYYY));
+			
+			if(StringUtils.isNotBlank(updateDetails.getAdminAgentEmail())) {
+				log.info("updated AdminAgent for org: {} started", orgDetails.getOrgId());
+				currAdminAgent = agentDetailRepository.findAdminAgent(customerId);
+				updateAdminAgent(masterData,orgDetails,updateDetails.getAdminAgentEmail());
+				log.info("updated AdminAgent for org: {} completed", orgDetails.getOrgId());
+
+			}
+			
 			masterData.setOrganizationDetails(orgDetails);
 		}
 
@@ -205,6 +220,11 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		if (CollectionUtils.isNotEmpty(orgServiceCharge))
 			updateOrgServiceCharge(orgServiceCharge, customerId, masterData);
 		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
+		if(currAdminAgent!=null) {
+			log.info("update current admin agent");
+			currAdminAgent.setIsAdmin(Boolean.FALSE);
+			agentDetailRepository.save(currAdminAgent);
+		}
 		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
 	}
 	
@@ -486,6 +506,19 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		else if (index == 4)
 			return DateUtility.getDateFromString(crExpiry, DateUtility.YYYY_MM_DD);
 		return null;
+	}
+	private void updateAdminAgent(MerchantCoreMasterData masterData, OrganizationDetails orgDetails,String email) {
+		AgentDetail agent = agentDetailRepository.findFirstByOrganisationIdAndEmailId(orgDetails.getOrgId(), email);
+		if(agent==null) {
+			log.info("invalid email: {}", email);
+		}
+		else if(StringUtils.isNotBlank(agent.getMobile()) &&  
+				!StringUtils.equals(agent.getMobile(), orgDetails.getAgentMobileNumber())) {
+			orgDetails.setAgentMobileNumber(agent.getMobile());
+			agent.setIsAdmin(Boolean.TRUE);
+			masterData.setAgentDetail(agent);
+		}
+
 	}
 
 }

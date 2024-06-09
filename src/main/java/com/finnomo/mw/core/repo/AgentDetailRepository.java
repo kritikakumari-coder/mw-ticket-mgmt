@@ -1,5 +1,6 @@
 package com.finnomo.mw.core.repo;
 
+
 import java.util.Arrays;
 import java.util.List;
 
@@ -27,7 +28,10 @@ public class AgentDetailRepository {
 	private static final String URL = CoreConstants.AGENT_DETAIL;
 	private static final Class<AgentDetail> CLASS = AgentDetail.class;
 	private static final String AGENT_DETAIL_ID = "agentDetailId";
-	private static final String AGENT_ROLE = "agentRole";
+	private static final String IS_ADMIN = "isAdmin";
+
+	private static final String ORGANIZATION_ID = "organizationId";
+	private static final String EMAIL = "email";
 
 	public AgentDetail findByAgentId(Long agentId) {
 		List<SearchCriteria> criterias = Arrays
@@ -39,12 +43,23 @@ public class AgentDetailRepository {
 
 	public AgentDetail findAdminAgent(Long orgId) {
 		List<SearchCriteria> criterias = Arrays.asList(
-				new SearchCriteria(true, AGENT_ROLE, "admin", SearchOperation.MATCH_IGNORE_CASE),
-				new SearchCriteria(true, AGENT_ROLE, "super_user", SearchOperation.MATCH_IGNORE_CASE),
+				new SearchCriteria(IS_ADMIN, Boolean.TRUE, SearchOperation.EQUAL),
 				new SearchCriteria(ApplicationConstants.CUSTOMER_ID, orgId, SearchOperation.EQUAL),
 				new SearchCriteria(ApplicationConstants.IS_DELETED, false, SearchOperation.EQUAL));
 		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(URL, criterias, null);
 		return webClient.getFirstInstance(responseDto, AgentDetail.class);
 	}
 
+	public AgentDetail findFirstByOrganisationIdAndEmailId(Long organizationId, String email) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(ORGANIZATION_ID, organizationId, SearchOperation.EQUAL),
+				new SearchCriteria(EMAIL, email, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreConstants.AGENT_DETAIL, criterias, null);
+
+		return webClient.getFirstInstance(responseDto, AgentDetail.class);
+	}
+	public AgentDetail save(AgentDetail agentDetail) {
+		return webClient.saveCore(URL, agentDetail, CLASS);
+	}
 }
