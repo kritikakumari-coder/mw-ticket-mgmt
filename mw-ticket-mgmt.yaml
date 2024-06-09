@@ -16,7 +16,8 @@ spec:
       containers:
       - name: mw-ticket-mgmt
         image: acripaydev.azurecr.io/mw-ticket-mgmt
-
+        
+        
         ports:
         - containerPort: 8080
         - containerPort: 8081
@@ -47,4 +48,3 @@ spec:
           limits:
             cpu: "1"
             memory: "2Gi"
-       
