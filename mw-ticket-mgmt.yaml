@@ -16,8 +16,7 @@ spec:
       containers:
       - name: mw-ticket-mgmt
         image: acripaydev.azurecr.io/mw-ticket-mgmt
-        
-        
+
         ports:
         - containerPort: 8080
         - containerPort: 8081
@@ -40,11 +39,24 @@ spec:
         envFrom:
         - secretRef:
             name: middleware-config-server
+        livenessProbe:
+          httpGet:
+            path: /ticket-mgmt/actuator/health
+            port: 8080
+          initialDelaySeconds: 50
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /ticket-mgmt/actuator/health
+            port: 8080
+          initialDelaySeconds: 50
+          periodSeconds: 5
+
 
         resources:
           requests:
             cpu: "0.1"
-            memory: "400Mi"
+            memory: "800Mi"
           limits:
             cpu: "1"
             memory: "2Gi"
