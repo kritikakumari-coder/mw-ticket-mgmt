@@ -129,6 +129,8 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		OrgUpdateRequestDto updateDetails = orgUpdateDetailDto.getUpdateDetails();
 		List<OrganisationServiceChargeDTO> orgServiceCharge = orgUpdateDetailDto.getOrganisationServiceCharge();
 		MerchantCoreMasterData masterData = MerchantCoreMasterData.builder().build();
+		List<SignatoryUpdateModel> shareholders = orgUpdateDetailDto.getShareholders();
+
 
 		if (CollectionUtils.isNotEmpty(orgUpdateDetailDto.getImageIds())) {
 			log.info("mapping imageIds");
@@ -220,6 +222,14 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		
 		if (CollectionUtils.isNotEmpty(orgServiceCharge))
 			updateOrgServiceCharge(orgServiceCharge, customerId, masterData);
+		
+		if (CollectionUtils.isNotEmpty(shareholders)) {
+			log.info("updating shareholders");
+			for (SignatoryUpdateModel shareholder : shareholders) {
+				createSignatoryModel(shareholder, masterData, customerId, SignatoryUserType.SHAREHOLDER);
+			}
+		}
+		
 		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
 		if(currAdminAgent!=null && isAdminAgentUpdated) {
 			log.info("update current admin agent");
