@@ -22,7 +22,7 @@ import lombok.ToString;
 public class SignatoryModel {
 
 	public enum SignatoryUserType {
-		POWER_OF_ATTORNEY, SIGNATORY;
+		POWER_OF_ATTORNEY, SIGNATORY,SHAREHOLDER;
 	}
 
 	private Long id;
