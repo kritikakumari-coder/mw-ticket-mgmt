@@ -13,6 +13,7 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.CustomerProfile;
+import com.finnomo.mw.core.model.OrganizationDetails;
 import com.finnomo.mw.core.model.RolesAccessMapping;
 import com.finnomo.mw.core.model.RolesAccessMapping.TicketStatus;
 import com.finnomo.mw.core.repo.AgentDetailRepository;
@@ -101,9 +102,10 @@ public class UpdateOrgFunctionalityTicketRequest implements TicketRequest {
 		rolesAccessMappingRepository.save(rolesAccessMapping);
 		if (orgUpdateFunctionalityDto.getFunctionality() != null
 				&& orgUpdateFunctionalityDto.getFunctionality().getDigitalCapabilities() != null) {
+			OrganizationDetails orgDetails = organizationDetailsRepo.findByOrgId(customerId);
 			Map<String, Object> map = new HashMap<>();
 			map.put("digitalCapabilities", orgUpdateFunctionalityDto.getFunctionality().getDigitalCapabilities());
-			organizationDetailsRepo.update(String.valueOf(customerId), map);
+			organizationDetailsRepo.update(String.valueOf(orgDetails.getId()), map);
 		}
 		sendSuccessCommForUpdateFunctionality(111l, orgUpdateFunctionalityDto.getFunctionality(), customerProfile,
 				"approved", adminAgentEmail);

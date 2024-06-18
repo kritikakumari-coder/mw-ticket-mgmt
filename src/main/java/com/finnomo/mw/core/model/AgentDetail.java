@@ -35,5 +35,6 @@ public class AgentDetail {
 	private String additionalName;
 	private Boolean isDeleted;
 	private String createdBy;
+	private Boolean isAdmin;
 
 }
