@@ -551,7 +551,7 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 	private SignatoryModel validateSignatory(Long authSignId, SignatoryUserType userType) {
 
 		if (authSignId == null) {
-			return SignatoryUserType.SHAREHOLDER.equals(userType) ? SignatoryModel.builder().build() : null;
+			return SignatoryModel.builder().build();
 		}
 		return signatoryModelRepository.findById(authSignId);
 
