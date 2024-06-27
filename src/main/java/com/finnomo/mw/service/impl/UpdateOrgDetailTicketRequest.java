@@ -135,7 +135,7 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		List<OrganisationServiceChargeDTO> orgServiceCharge = orgUpdateDetailDto.getOrganisationServiceCharge();
 		MerchantCoreMasterData masterData = MerchantCoreMasterData.builder().build();
 		List<SignatoryUpdateModel> shareholders = orgUpdateDetailDto.getShareholders();
-		boolean callShareholderAmlCheck = false;
+		boolean callSignatoryShareholderAmlCheck = false;
 
 
 		if (CollectionUtils.isNotEmpty(orgUpdateDetailDto.getImageIds())) {
@@ -212,6 +212,10 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		if (CollectionUtils.isNotEmpty(signatories)) {
 			log.info("updating signatory");
 			for (SignatoryUpdateModel signatory : signatories) {
+				if (signatory.getAuthSignId() == null) {
+					log.info("New signatory will be added");
+					callSignatoryShareholderAmlCheck = true;
+				}
 				createSignatoryModel(signatory, masterData, customerId, SignatoryUserType.SIGNATORY);
 			}
 		}
@@ -233,8 +237,8 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 			log.info("updating shareholders");
 			for (SignatoryUpdateModel shareholder : shareholders) {
 				if (shareholder.getAuthSignId() == null) {
-					log.info("New chareholder will be added");
-					callShareholderAmlCheck = true;
+					log.info("New shareholder will be added");
+					callSignatoryShareholderAmlCheck = true;
 				}
 				createSignatoryModel(shareholder, masterData, customerId, SignatoryUserType.SHAREHOLDER);
 			}
@@ -246,7 +250,7 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 			currAdminAgent.setIsAdmin(Boolean.FALSE);
 			agentDetailRepository.save(currAdminAgent);
 		}
-		amlCallForShareHolder(response,request, callShareholderAmlCheck, orgDetails.getOrgId());
+		amlCallForSignatoryShareHolderAddition(response,request, callSignatoryShareholderAmlCheck, orgDetails.getOrgId());
 
 		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
 	}
@@ -567,11 +571,11 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		return address;
 	}
 
-	private void amlCallForShareHolder(MerchantCoreMasterData response, HttpServletRequest request, boolean callShareholderAmlCheck, Long customerId) {
+	private void amlCallForSignatoryShareHolderAddition(MerchantCoreMasterData response, HttpServletRequest request, boolean callShareholderAmlCheck, Long customerId) {
 		if (callShareholderAmlCheck && response!=null) {
 			Long requestId = Utility.getRequestId(request);
 			log.info("AML call for added shareholders for organization : {}",customerId);
-			amlCallService.sendStatusChangeAmlNotification(request, requestId, customerId, ApplicationConstants.SHAREHOLDER_ADDITION);
+			amlCallService.sendStatusChangeAmlNotification(request, requestId, customerId, ApplicationConstants.SIGNATORY_SHAREHOLDER_ADDITION);
 		}
 
 	}
