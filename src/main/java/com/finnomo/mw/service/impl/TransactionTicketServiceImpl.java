@@ -273,6 +273,8 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 				.findFirstByTransactionId(reversalDto.getTransactionId());
 		ValidatorUtility.isNotNull(transactionHistory, ResponseCodeConstants.NO_TXN_FOUND);
 		reversalDto.setTransactionType(transactionHistory.getTransactionType());
+		
+		log.info("transactionHistory found for Refund ticket creation is: {}", transactionHistory);
 
 		ReversalTransactionHistory reversalTxnHistory = reversalTransactionHistoryRepository
 				.findFirstByParentTxnId(transactionHistory.getTransactionId());
@@ -343,7 +345,8 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		revTxnHistory.setReversalWithCommission(reversalDto.isRevrsalWithCommission());
 		revTxnHistory.setReversalReason(reversalDto.getReversalReason());
 
-		if (isMcTxn(revTxnHistory) || isLMTxn(revTxnHistory)) {
+		// doubt if RM to be set AutoReversal ????
+		if (isMcTxn(revTxnHistory) || isLMTxn(revTxnHistory) || isRMTxn(revTxnHistory)) {
 			revTxnHistory.setAutoReversal(reversalDto.isAutoReversal());
 		}
 
@@ -357,6 +360,8 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 
 		revTxnHistory.setTicketId(String.valueOf(saveTicketResponse.getTicketId()));
 		revTxnHistory.setChannel(Utility.getChannel(request));
+		
+		log.info("revTxnHistory created for refund is: {}", revTxnHistory);
 
 		reversalTransactionHistoryRepository.saveReversalTransactionHistory(InitiateTransactionReversalDTO.builder()
 				.transactionHistory(transactionHistory).reversalTransactionHistory(revTxnHistory)
@@ -487,12 +492,14 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 	}
 
 	private void validateTransactionHistory(TransactionHistory txnHistory) {
-		if (ApplicationConstants.LM.equalsIgnoreCase(txnHistory.getNar4ReferenceNum())
+		if ((ApplicationConstants.LM.equalsIgnoreCase(txnHistory.getNar4ReferenceNum())
+				|| ApplicationConstants.RM.equalsIgnoreCase(txnHistory.getNar4ReferenceNum()))
 				&& TransactionType.REMITTANCE.equals(txnHistory.getTransactionType())
 				&& TransactionStatus.SUCCESS.equals(txnHistory.getTransactionStatus()))
 			throw new ValidationException(ResponseCodeConstants.ONLY_PENDING_TXN_ALLOWED_FOR_REVERSAL);
 
-		if (!ApplicationConstants.LM.equalsIgnoreCase(txnHistory.getNar4ReferenceNum())
+		if (!(ApplicationConstants.LM.equalsIgnoreCase(txnHistory.getNar4ReferenceNum())
+				|| ApplicationConstants.RM.equalsIgnoreCase(txnHistory.getNar4ReferenceNum()))
 				&& !TransactionStatus.SUCCESS.equals(txnHistory.getTransactionStatus()))
 			throw new ValidationException(ResponseCodeConstants.ONLY_SUCCESS_TXN_ALLOWED_FOR_REVERSAL);
 
@@ -523,7 +530,8 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 	private boolean isTxnTypeValid(TransactionType txnType, String nar4RefNo) {
 
 		return ((TransactionType.REMITTANCE.equals(txnType) && ("GE".equalsIgnoreCase(nar4RefNo)
-				|| "MC".equalsIgnoreCase(nar4RefNo) || "LM".equalsIgnoreCase(nar4RefNo)))
+				|| "MC".equalsIgnoreCase(nar4RefNo) || "LM".equalsIgnoreCase(nar4RefNo)
+				|| "RM".equalsIgnoreCase(nar4RefNo)))
 				|| TransactionType.PEERTOBANK_TRANSFER.equals(txnType) || TransactionType.BANK_CASHOUT.equals(txnType)
 				|| TransactionType.PEERTOPEER_INWARD_TRANSFER.equals(txnType)
 				|| TransactionType.SALARY_DISBURSAL.equals(txnType)
@@ -533,9 +541,9 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 
 	private boolean validateTxnHistory(TransactionHistory txnHistory) {
 
-		return ((isGETxn(txnHistory) || isMCTxn(txnHistory) || isLMTxn(txnHistory))
+		return ((isGETxn(txnHistory) || isMCTxn(txnHistory) || isLMTxn(txnHistory) || isRMTxn(txnHistory))
 				&& !DateUtility.txnTimeValid(txnHistory.getTransactionDateTime(), geTxnreversalTimeThreshold))
-				|| (!(isGETxn(txnHistory) || isMCTxn(txnHistory) || isLMTxn(txnHistory))
+				|| (!(isGETxn(txnHistory) || isMCTxn(txnHistory) || isLMTxn(txnHistory) || isRMTxn(txnHistory))
 						&& !DateUtility.txnTimeValid(txnHistory.getTransactionDateTime(), cbTxnreversalTimeThreshold));
 	}
 
@@ -557,6 +565,14 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 
 	private boolean isMCTxn(TransactionHistory txnHistory) {
 		return ApplicationConstants.MC.equals(txnHistory.getNar4ReferenceNum());
+	}
+	
+	private boolean isRMTxn(TransactionHistory txnHistory) {
+		return ApplicationConstants.RM.equals(txnHistory.getNar4ReferenceNum());
+	}
+	
+	private boolean isRMTxn(ReversalTransactionHistory reversalTxnHistory) {
+		return ApplicationConstants.RM.equals(reversalTxnHistory.getNar4ReferenceNum());
 	}
 
 	@Override
