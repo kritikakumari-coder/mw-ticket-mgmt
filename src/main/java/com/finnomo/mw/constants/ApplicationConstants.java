@@ -75,4 +75,7 @@ public class ApplicationConstants {
 
 	public static final String MICROSERVICE_NAME = "mw-ticket-mgmt";
 	public static final String COMMA = ",";
+	
+	public static final String SIGNATORY_SHAREHOLDER_ADDITION = "SIGNATORY_SHAREHOLDER_ADDITION";
+
 }
