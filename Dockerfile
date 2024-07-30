@@ -10,6 +10,6 @@ COPY applicationinsights.json /applicationinsights.json
 ENV APPLICATION_INSIGHTS_IKEY=5029d0f4-d00b-4404-8145-584398155d65
 
 # Set the Java options to include the Application Insights agent
-ENV JAVA_TOOL_OPTIONS="-javaagent:/applicationinsights-agent-3.2.9.jar -DAPPLICATION_INSIGHTS_IKEY=5029d0f4-d00b-4404-8145-584398155d65 -Dapplicationinsights.role.name=ticket-mgmt"
+# ENV JAVA_TOOL_OPTIONS="-javaagent:/applicationinsights-agent-3.2.9.jar -DAPPLICATION_INSIGHTS_IKEY=5029d0f4-d00b-4404-8145-584398155d65 -Dapplicationinsights.role.name=ticket-mgmt"
 
 ENTRYPOINT ["java","-jar","ticket-mgmt-1.0.jar"]
