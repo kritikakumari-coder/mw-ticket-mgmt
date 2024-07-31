@@ -8,7 +8,9 @@ import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.service.impl.AddMoneyViaVibanServiceImpl;
 import com.finnomo.mw.service.impl.AmlUpdateTicketRequest;
 import com.finnomo.mw.service.impl.AtmCommissionPostingTicketRequest;
+import com.finnomo.mw.service.impl.AuthorizationReversalImpl;
 import com.finnomo.mw.service.impl.B2BMoneyMovementServiceImpl;
+import com.finnomo.mw.service.impl.CardCollectionImpl;
 import com.finnomo.mw.service.impl.Cashback;
 import com.finnomo.mw.service.impl.CashinATM;
 import com.finnomo.mw.service.impl.CashoutAtm;
@@ -42,7 +44,6 @@ import com.finnomo.mw.service.impl.UpdateOrgBankTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgDetailTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgFunctionalityTicketRequest;
 import com.finnomo.mw.service.impl.UpgradeAccountServiceRequest;
-import com.finnomo.mw.service.impl.AuthorizationReversalImpl;
 
 @Service
 public class TicketRequestFactory {
@@ -135,6 +136,8 @@ public class TicketRequestFactory {
 	private CommissionSettlementImpl commissionSettlementImpl;
 	@Autowired
 	private AuthorizationReversalImpl authReversalImpl;
+	@Autowired
+	private CardCollectionImpl cardCollectionImpl;
 
 	public TicketRequest getInstance(BORequestType requestType) {
 		TicketRequest ticketRequest = null;
@@ -283,6 +286,9 @@ public class TicketRequestFactory {
 			break;
 		case CARD_AUTHORIZATION_REVERSAL:
 			ticketRequest = authReversalImpl;
+			break;
+		case CARD_COLLECTION:
+			ticketRequest = cardCollectionImpl;
 			break;
 		default:
 			break;
