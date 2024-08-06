@@ -16,6 +16,7 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.Address;
@@ -48,6 +49,7 @@ import com.finnomo.mw.enums.ActionType;
 import com.finnomo.mw.enums.AddressUserType;
 import com.finnomo.mw.model.OrgCommission;
 import com.finnomo.mw.mw.repo.OrgCommissionRepository;
+import com.finnomo.mw.service.AmlCallService;
 import com.finnomo.mw.service.CoreTicketService;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.DateUtility;
@@ -101,6 +103,9 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 	@Autowired
 	private AgentDetailRepository agentDetailRepository;
 
+	@Autowired
+	private AmlCallService amlCallService;
+
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		if (!ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
@@ -130,6 +135,7 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		List<OrganisationServiceChargeDTO> orgServiceCharge = orgUpdateDetailDto.getOrganisationServiceCharge();
 		MerchantCoreMasterData masterData = MerchantCoreMasterData.builder().build();
 		List<SignatoryUpdateModel> shareholders = orgUpdateDetailDto.getShareholders();
+		boolean callSignatoryShareholderAmlCheck = false;
 
 
 		if (CollectionUtils.isNotEmpty(orgUpdateDetailDto.getImageIds())) {
@@ -206,6 +212,10 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		if (CollectionUtils.isNotEmpty(signatories)) {
 			log.info("updating signatory");
 			for (SignatoryUpdateModel signatory : signatories) {
+				if (signatory.getAuthSignId() == null) {
+					log.info("New signatory will be added");
+					callSignatoryShareholderAmlCheck = true;
+				}
 				createSignatoryModel(signatory, masterData, customerId, SignatoryUserType.SIGNATORY);
 			}
 		}
@@ -226,16 +236,22 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 		if (CollectionUtils.isNotEmpty(shareholders)) {
 			log.info("updating shareholders");
 			for (SignatoryUpdateModel shareholder : shareholders) {
+				if (shareholder.getAuthSignId() == null) {
+					log.info("New shareholder will be added");
+					callSignatoryShareholderAmlCheck = true;
+				}
 				createSignatoryModel(shareholder, masterData, customerId, SignatoryUserType.SHAREHOLDER);
 			}
 		}
 		
-		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
+		MerchantCoreMasterData response = webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
 		if(currAdminAgent!=null && isAdminAgentUpdated) {
 			log.info("update current admin agent");
 			currAdminAgent.setIsAdmin(Boolean.FALSE);
 			agentDetailRepository.save(currAdminAgent);
 		}
+		amlCallForSignatoryShareHolderAddition(response,request, callSignatoryShareholderAmlCheck, orgDetails.getOrgId());
+
 		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
 	}
 	
@@ -365,7 +381,7 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 	private void createSignatoryModel(SignatoryUpdateModel signatory, MerchantCoreMasterData masterData,
 			Long customerId, SignatoryUserType userType) {
 
-		SignatoryModel signatoryModel = signatoryModelRepository.findById(signatory.getAuthSignId());
+		SignatoryModel signatoryModel = validateSignatory(signatory.getAuthSignId(),userType);
 		if (signatoryModel == null) {
 			log.info("No signatoryModel exist for id: {}", signatory.getAuthSignId());
 			return;
@@ -411,8 +427,8 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 
 	private Address updateSignatoryAddress(Long customerId, Long signatoryId, CustomerAddressDTO addressDTO,
 			AddressTypeEnum addressType, AddressUserType userType) {
-		Address address = addressRepository.findFirstBySignatoryIdAndCustomerAddressTypeAndUserType(signatoryId,
-				addressType, userType);
+		Address address = validateAddress(signatoryId, addressType, userType, customerId);
+
 		if (address == null)
 			address = Address.builder().customerId(customerId).addressType(addressType).userType(userType)
 					.signatoryId(signatoryId).build();
@@ -530,6 +546,37 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 			return true;
 		}
 		return false;
+
+	}
+	private SignatoryModel validateSignatory(Long authSignId, SignatoryUserType userType) {
+
+		if (authSignId == null) {
+			return SignatoryModel.builder().build();
+		}
+		return signatoryModelRepository.findById(authSignId);
+
+	}
+
+	private Address validateAddress(Long signatoryId, AddressTypeEnum addressType, AddressUserType userType,
+			Long customerId) {
+		Address address = (signatoryId != null)
+				? addressRepository.findFirstBySignatoryIdAndCustomerAddressTypeAndUserType(signatoryId,addressType, userType)
+						: null;
+
+		if (address == null) {
+			address = Address.builder().customerId(customerId).addressType(addressType).signatoryId(signatoryId)
+					.userType(userType).build();
+		}
+
+		return address;
+	}
+
+	private void amlCallForSignatoryShareHolderAddition(MerchantCoreMasterData response, HttpServletRequest request, boolean callShareholderAmlCheck, Long customerId) {
+		if (callShareholderAmlCheck && response!=null) {
+			Long requestId = Utility.getRequestId(request);
+			log.info("AML call for added shareholders for organization : {}",customerId);
+			amlCallService.sendStatusChangeAmlNotification(request, requestId, customerId, ApplicationConstants.SIGNATORY_SHAREHOLDER_ADDITION);
+		}
 
 	}
 

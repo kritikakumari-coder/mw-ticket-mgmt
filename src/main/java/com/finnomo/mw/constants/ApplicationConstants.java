@@ -57,6 +57,7 @@ public class ApplicationConstants {
 	public static final String MC = "MC";
 	public static final String LM = "LM";
 	public static final String CB = "CB";
+	public static final String RM = "RM";
 	public static final String TRANSACTIONS = "TRANSACTIONS";
 	public static final String WEB = "WEB";
 
@@ -74,4 +75,7 @@ public class ApplicationConstants {
 
 	public static final String MICROSERVICE_NAME = "mw-ticket-mgmt";
 	public static final String COMMA = ",";
+
+	public static final String SIGNATORY_SHAREHOLDER_ADDITION = "SIGNATORY_SHAREHOLDER_ADDITION";
+
 }
