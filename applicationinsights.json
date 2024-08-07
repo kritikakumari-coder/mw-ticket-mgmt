@@ -1,3 +1,8 @@
 {
-  "connectionString": "InstrumentationKey=5029d0f4-d00b-4404-8145-584398155d65;IngestionEndpoint=https://qatarcentral-0.in.applicationinsights.azure.com/;LiveEndpoint=https://qatarcentral.livediagnostics.monitor.azure.com/;ApplicationId=a463033a-22fb-4672-a5fc-99b3d94aec8d"
+  "connectionString": "InstrumentationKey=5029d0f4-d00b-4404-8145-584398155d65;IngestionEndpoint=https://qatarcentral-0.in.applicationinsights.azure.com/;LiveEndpoint=https://qatarcentral.livediagnostics.monitor.azure.com/;ApplicationId=a463033a-22fb-4672-a5fc-99b3d94aec8d",
+  "preview": {
+    "metricIntervalSeconds": 60,
+    "generalExportQueueCapacity": 4096,
+    "metricsExportQueueCapacity": 4096
+  }
 }
