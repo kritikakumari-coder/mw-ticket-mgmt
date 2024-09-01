@@ -6,6 +6,7 @@ import com.finnomo.mw.core.model.CustomerProfile.UserSubType;
 
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 
 /**
  * @author sagar.kalra
@@ -13,6 +14,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
+@ToString
 public class AgentDetail {
 
 	public enum AgentLevel {

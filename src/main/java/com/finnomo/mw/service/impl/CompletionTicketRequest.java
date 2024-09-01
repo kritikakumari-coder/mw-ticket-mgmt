@@ -34,6 +34,7 @@ import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.TransactionIdDto;
 import com.finnomo.mw.dto.TxnCompletionDTO;
 import com.finnomo.mw.dto.UserValidationDto;
+import com.finnomo.mw.enums.TicketStatus;
 import com.finnomo.mw.enums.TransactionType;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.Utility;
@@ -295,7 +296,9 @@ public class CompletionTicketRequest implements TicketRequest {
 						&& ApplicationConstants.REJECTED_STATUS.equals(agentActionDto.getApproveStatus().toString())) {
 			log.info("No Transaction Completion action to be taken for L1 : {} and L2 : {}. PENDING",
 					agentActionDto.getAgentLevelData().getL1ApproveStatus(), agentActionDto.getApproveComment());
-			if (!agentActionDto.getAgentDetail().getAgentLevel().equals(AgentLevel.L1)) {
+			if (agentActionDto.getAgentDetail().getAgentLevel().equals(AgentLevel.L2)
+					|| agentActionDto.getAgentDetail().getAgentLevel().equals(AgentLevel.BOTH)
+							&& !ticket.getL1Status().equals(TicketStatus.PENDING.name())) {
 				transactionHistory.setTransactionStatusRemarks(agentActionDto.getApproveComment());
 				transactionHistory.setTicketNum("");
 				transactionHistory = transactionHistoryRepository.save(transactionHistory);
