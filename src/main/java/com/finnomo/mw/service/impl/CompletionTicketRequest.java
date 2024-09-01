@@ -22,6 +22,7 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.enums.TransactionAction;
 import com.finnomo.mw.core.enums.TransactionStatus;
+import com.finnomo.mw.core.model.AgentDetail.AgentLevel;
 import com.finnomo.mw.core.model.ReversalTransactionHistory;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.core.model.TransactionHistory;
@@ -67,6 +68,8 @@ public class CompletionTicketRequest implements TicketRequest {
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		Ticket ticket = agentActionDto.getTicket();
+		log.info("Ticket request details : {}",ticket);
+		log.info("Agent details : {}", agentActionDto.getAgentDetail());
 		TransactionIdDto transactionIdDto = Utility.getObjectFromTicketData(ticket.getTicketData(),
 				TransactionIdDto.class);
 		ValidatorUtility.isNotNull(transactionIdDto, ResponseCodeConstants.INVALID_REQUEST_CODE);
@@ -292,9 +295,11 @@ public class CompletionTicketRequest implements TicketRequest {
 						&& ApplicationConstants.REJECTED_STATUS.equals(agentActionDto.getApproveStatus().toString())) {
 			log.info("No Transaction Completion action to be taken for L1 : {} and L2 : {}. PENDING",
 					agentActionDto.getAgentLevelData().getL1ApproveStatus(), agentActionDto.getApproveComment());
-			transactionHistory.setTransactionStatusRemarks(agentActionDto.getApproveComment());
-			transactionHistory.setTicketNum("");
-			transactionHistory = transactionHistoryRepository.save(transactionHistory);
+			if (!agentActionDto.getAgentDetail().getAgentLevel().equals(AgentLevel.L1)) {
+				transactionHistory.setTransactionStatusRemarks(agentActionDto.getApproveComment());
+				transactionHistory.setTicketNum("");
+				transactionHistory = transactionHistoryRepository.save(transactionHistory);
+			}
 			responseCode = ResponseCodeConstants.SUCCESS_CODE;
 			responseDTO.setData(transactionHistory); // same txn update with transactionStatusRemark = L1 & l2 approve
 														// comment.
