@@ -304,7 +304,7 @@ public class CompletionTicketRequest implements TicketRequest {
 					.findFirstByModuleIgnoreCaseAndUserId(getAgentModule(), agentActionDto.getAgentId());
 			log.info("No Transaction Completion action to be taken for L1 : {} and L2 : {}. PENDING",
 					agentActionDto.getAgentLevelData().getL1ApproveStatus(), agentActionDto.getApproveComment());
-			if (!agentActionDto.getAgentLevelData().getL1ApproveStatus().equals("PENDING")
+			if (!ticket.getL1Status().equals("PENDING")
 					|| agentAccessRights.getMakerChecker().equals("no_mc")) {
 				transactionHistory.setTransactionStatusRemarks(agentActionDto.getApproveComment());
 				transactionHistory.setTicketNum("");
