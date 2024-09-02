@@ -36,6 +36,8 @@ import com.finnomo.mw.dto.TxnCompletionDTO;
 import com.finnomo.mw.dto.UserValidationDto;
 import com.finnomo.mw.enums.TicketStatus;
 import com.finnomo.mw.enums.TransactionType;
+import com.finnomo.mw.model.AgentAccessRights;
+import com.finnomo.mw.mw.repo.AgentAccessRightsRepository;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.ValidatorUtility;
@@ -65,6 +67,9 @@ public class CompletionTicketRequest implements TicketRequest {
 
 	@Autowired
 	private PaymentService paymentService;
+	
+	@Autowired
+	private AgentAccessRightsRepository agentAccessRightsRepository;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -294,11 +299,13 @@ public class CompletionTicketRequest implements TicketRequest {
 				&& ApplicationConstants.REJECTED_STATUS.equals(agentActionDto.getApproveStatus().toString()))
 				|| ApplicationConstants.APPROVED_STATUS.equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())
 						&& ApplicationConstants.REJECTED_STATUS.equals(agentActionDto.getApproveStatus().toString())) {
+			log.info("Agent level data : {}", agentActionDto.getAgentLevelData());
+			AgentAccessRights agentAccessRights = agentAccessRightsRepository
+					.findFirstByModuleIgnoreCaseAndUserId(getAgentModule(), agentActionDto.getAgentId());
 			log.info("No Transaction Completion action to be taken for L1 : {} and L2 : {}. PENDING",
 					agentActionDto.getAgentLevelData().getL1ApproveStatus(), agentActionDto.getApproveComment());
-			if (agentActionDto.getAgentDetail().getAgentLevel().equals(AgentLevel.L2)
-					|| agentActionDto.getAgentDetail().getAgentLevel().equals(AgentLevel.BOTH)
-							&& !ticket.getL1Status().equals(TicketStatus.PENDING.name())) {
+			if (!agentActionDto.getAgentLevelData().getL1ApproveStatus().equals("PENDING")
+					|| agentAccessRights.getMakerChecker().equals("no_mc")) {
 				transactionHistory.setTransactionStatusRemarks(agentActionDto.getApproveComment());
 				transactionHistory.setTicketNum("");
 				transactionHistory = transactionHistoryRepository.save(transactionHistory);
