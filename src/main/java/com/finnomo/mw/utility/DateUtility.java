@@ -96,6 +96,7 @@ public class DateUtility {
 			return false;
 
 		Long hourDiff = DateUtility.getHourDifference(transactionDateTime.getTime(), System.currentTimeMillis());
+		log.info("hour difference is : {}", hourDiff);
 		return hourDiff <= thresholdTimeValue;
 	}
 	
