@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import org.apache.commons.collections.MapUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -33,7 +34,6 @@ import com.finnomo.mw.dto.SearchTicketCategoryDto;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.dto.ViewTicketCategoryDto;
 import com.finnomo.mw.exception.WebClientException;
-import com.netflix.hystrix.contrib.javanica.annotation.HystrixCommand;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -61,7 +61,7 @@ public class WebClientUtility {
 	public static final String ASC = "asc";
 	public static final String DESC = "desc";
 
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@CircuitBreaker(name = "webClientUtility", fallbackMethod = "coreServiceFallback")
 	public ResponseDTO searchTicket(String url, SearchUserTicketDTO data, Map<String, String> urlParams) {
 
 		URI uri;
@@ -81,7 +81,7 @@ public class WebClientUtility {
 	
 	
 
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@CircuitBreaker(name = "webClientUtility", fallbackMethod = "coreServiceFallback")
 	public ResponseEntity<Object> viewTicket(String url, Long ticketId) {
 
 		URI uri = new DefaultUriBuilderFactory(ticketingSystemUrl).builder().path(url).build(ticketId);
@@ -89,7 +89,7 @@ public class WebClientUtility {
 
 	}
 
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@CircuitBreaker(name = "webClientUtility", fallbackMethod = "coreServiceFallback")
 	public ResponseEntity<Object> getAllTicketCategoryInfo(ViewTicketCategoryDto viewTicketCategoryDto) {
 
 		URI uri = new DefaultUriBuilderFactory(ticketingSystemUrl.concat(CoreConstants.CATEGORY)).builder().build();
@@ -97,7 +97,7 @@ public class WebClientUtility {
 				.toEntity(Object.class).block();
 	}
 
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@CircuitBreaker(name = "webClientUtility", fallbackMethod = "coreServiceFallback")
 	public ResponseEntity<Object> getAllTicketCategoryInfo(SearchTicketCategoryDto searchTicketCategoryDto) {
 
 		URI uri = new DefaultUriBuilderFactory(ticketingSystemUrl.concat(CoreConstants.CATEGORY)).builder()
@@ -106,7 +106,7 @@ public class WebClientUtility {
 				.toEntity(Object.class).block();
 	}
 
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@CircuitBreaker(name = "webClientUtility", fallbackMethod = "coreServiceFallback")
 	@SuppressWarnings("unchecked")
 	public <T> T getTicketDetails(String url, Long ticketId, Class<T> elementClass) {
 		try {
@@ -125,7 +125,7 @@ public class WebClientUtility {
 		}
 	}
 
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@CircuitBreaker(name = "webClientUtility", fallbackMethod = "coreServiceFallback")
 	@SuppressWarnings("unchecked")
 	public <T> T updateTicketDetails(String url, Ticket ticket, Class<T> elementClass) {
 		try {
@@ -143,7 +143,7 @@ public class WebClientUtility {
 		}
 	}
 
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@CircuitBreaker(name = "webClientUtility", fallbackMethod = "coreServiceFallback")
 	@SuppressWarnings("unchecked")
 	public <T> T saveTicketDetails(String url, Ticket ticket, Class<T> elementClass) {
 		try {
@@ -161,7 +161,7 @@ public class WebClientUtility {
 		}
 	}
 
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@CircuitBreaker(name = "webClientUtility", fallbackMethod = "coreServiceFallback")
 	public ResponseEntity<Object> saveTicketDetails(String url, Ticket ticket) {
 		try {
 			URI uri = buildCoreUrl(ticketingSystemUrl, url, null);
@@ -194,7 +194,7 @@ public class WebClientUtility {
 		return t;
 	}
 
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@CircuitBreaker(name = "webClientUtility", fallbackMethod = "coreServiceFallback")
 	public ResponseDTO getDataFromCoreWithCriteria(String url, List<SearchCriteria> criteria,
 			Map<String, Object> params) {
 
@@ -248,7 +248,7 @@ public class WebClientUtility {
 		}
 	}
 
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@CircuitBreaker(name = "webClientUtility", fallbackMethod = "coreServiceFallback")
 	public ResponseDTO saveCore(String url, Object data) {
 
 		URI uri = buildCoreUrl(coreOnboardBaseUrl, url, null);
@@ -261,7 +261,7 @@ public class WebClientUtility {
 
 	}
 
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@CircuitBreaker(name = "webClientUtility", fallbackMethod = "coreServiceFallback")
 	@SuppressWarnings("unchecked")
 	public <T> T saveCore(String url, Object data, Class<T> elementClass) {
 		try {
@@ -280,7 +280,7 @@ public class WebClientUtility {
 		}
 	}
 
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@CircuitBreaker(name = "webClientUtility", fallbackMethod = "coreServiceFallback")
 	@SuppressWarnings("unchecked")
 	public <T> T updateCore(String url, Map<String, Object> updateParams, Class<T> elementClass) {
 		try {
@@ -301,7 +301,7 @@ public class WebClientUtility {
 		}
 	}
 
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@CircuitBreaker(name = "webClientUtility", fallbackMethod = "coreServiceFallback")
 	public ResponseDTO deleteCore(String url) {
 
 		URI uri = buildCoreUrl(coreProfileBaseUrl, url, null);
@@ -427,7 +427,7 @@ public class WebClientUtility {
         return t;
     }
 	
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	@CircuitBreaker(name = "webClientUtility", fallbackMethod = "coreServiceFallback")
 	public ResponseDTO getDataFromCoreWithCriteria(String baseUrl, String url, List<SearchCriteria> criteria,
 			Map<String, Object> params) {
 

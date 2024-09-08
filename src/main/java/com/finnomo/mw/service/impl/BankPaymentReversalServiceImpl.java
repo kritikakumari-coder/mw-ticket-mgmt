@@ -19,7 +19,6 @@ import com.finnomo.mw.dto.ReversalDto;
 import com.finnomo.mw.service.BankPaymentReversalService;
 import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.WebClientUtility;
-import com.netflix.hystrix.contrib.javanica.annotation.HystrixCommand;
 
 import lombok.extern.slf4j.Slf4j;
 
