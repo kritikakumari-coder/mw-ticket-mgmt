@@ -141,20 +141,19 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			ValidatorUtility.isNotNull(agentDetail, ResponseCodeConstants.INVALID_AGENT_DETAILS);
 			log.info("agentDetails found for agentId: {}", agentId);
 			AgentAccessRights agentAccessRights = null;
-			if(module.contains(ApplicationConstants.COMMA)) {
+			if (module.contains(ApplicationConstants.COMMA)) {
 				log.debug("Multiple modules detected as : {}", module);
 				List<String> agentModuleList = Arrays.asList(module.split(ApplicationConstants.COMMA));
 				List<AgentAccessRights> rights = agentAccessRightsRepository.findFirstByModuleInIgnoreCaseAndUserId(agentModuleList, agentId);
 				agentAccessRights = rights.stream()
-				        .max(Comparator.comparingInt(AgentTypeFactory::getPriority)) 
-				        .orElse(null);
-			}
-			else {
-			agentAccessRights = agentAccessRightsRepository
-					.findFirstByModuleIgnoreCaseAndUserId(module, agentId);
+						.max(Comparator.comparingInt(AgentTypeFactory::getPriority))
+						.orElse(null);
+			} else {
+				agentAccessRights = agentAccessRightsRepository
+						.findFirstByModuleIgnoreCaseAndUserId(module, agentId);
 			}
 			ValidatorUtility.isNotNull(agentAccessRights, ResponseCodeConstants.INVALID_AGENT_ACCESS_RIGHTS,
-					new Object[] { agentId, module });
+					new Object[]{agentId, module});
 			log.info("agentAccessRights found for agentId: {}, data :{}", agentId, agentAccessRights);
 
 			agentActionDto.setAgentId(agentId);
@@ -202,6 +201,10 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			}
 
 			return responseDTO;
+		}catch (ValidationException ve){
+			log.info("Validation Exception caused while updating ticket for ticketId : {}, ERROR: {} : {}",
+					agentActionDto.getTicketId(), ve.getMessage(),ve);
+			return responseDTOBuilder.build(ve.getCode());
 		} catch (Exception e) {
 			log.info("Exception caused while updating ticket for ticketId : {}, ERROR: {} : {}",
 					agentActionDto.getTicketId(), e.getMessage(),e);
