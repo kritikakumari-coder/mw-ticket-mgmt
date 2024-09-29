@@ -39,6 +39,7 @@ import com.finnomo.mw.service.impl.ResetPasswordRequestService;
 import com.finnomo.mw.service.impl.ResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.SalaryReversal;
 import com.finnomo.mw.service.impl.SsmCustomerCashinReversal;
+import com.finnomo.mw.service.impl.UntrustedOnlineVerificationTicketRequest;
 import com.finnomo.mw.service.impl.UpdateKycTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgBankTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgDetailTicketRequest;
@@ -138,6 +139,8 @@ public class TicketRequestFactory {
 	private AuthorizationReversalImpl authReversalImpl;
 	@Autowired
 	private CardCollectionImpl cardCollectionImpl;
+	@Autowired
+	private UntrustedOnlineVerificationTicketRequest untrustedOnlineVerificationTicketRequest;
 
 	public TicketRequest getInstance(BORequestType requestType) {
 		TicketRequest ticketRequest = null;
@@ -289,6 +292,9 @@ public class TicketRequestFactory {
 			break;
 		case CARD_COLLECTION:
 			ticketRequest = cardCollectionImpl;
+			break;
+		case UNTRUSTED_ONLINE_VERIFICATION:
+			ticketRequest = untrustedOnlineVerificationTicketRequest;
 			break;
 		default:
 			break;
