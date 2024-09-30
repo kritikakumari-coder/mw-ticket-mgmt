@@ -78,7 +78,7 @@ public class UntrustedOnlineVerificationTicketRequest implements TicketRequest {
 
 	@Override
 	public String getAgentModule() {
-		return "registration";
+		return "untrusted_device";
 	}
 
 }
