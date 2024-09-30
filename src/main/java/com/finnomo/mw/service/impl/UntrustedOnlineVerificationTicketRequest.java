@@ -5,6 +5,7 @@ import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -43,30 +44,36 @@ public class UntrustedOnlineVerificationTicketRequest implements TicketRequest {
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 
-
-		Ticket ticket = agentActionDto.getTicket();
-		OnlineVerificationTicketDTO onlineVerificationTicketDTO = Utility.getObjectFromTicketData(ticket.getTicketData(), OnlineVerificationTicketDTO.class);
-		ValidatorUtility.isNotNull(onlineVerificationTicketDTO, ResponseCodeConstants.NO_DATA_FOUND_CODE);
-		log.info("onlineVerificationTicketDTO : {}",onlineVerificationTicketDTO);
-		CustomerProfile profile=customerProfileRepository.findFirstByCustomerIdAndUserType(onlineVerificationTicketDTO.getCustomerId(), UserType.CUSTOMER);
-		ValidatorUtility.isNotNull(profile, ResponseCodeConstants.PROFILE_DOES_NOT_EXISTS);
-		UserDetail userDetail=userDetailRepository.findFirstByCustomerId(onlineVerificationTicketDTO.getCustomerId());
-		ValidatorUtility.isNotNull(userDetail, ResponseCodeConstants.NO_DATA_FOUND_CODE);
-		CustomerAuth auth=customerAuthRepository.findByUserDetailId(userDetail.getUserDetailId());
-		ValidatorUtility.isNotNull(auth, ResponseCodeConstants.NO_DATA_FOUND_CODE);
-		log.info("updating auth: {}", auth);
-		Map<String, Object> customerAuthUpdate = new HashMap<>();
-		customerAuthUpdate.put(CustomerAuthRepository.CUSTOMER_DEVICE_ID, request.getHeader(onlineVerificationTicketDTO.getDeviceId()));
-		customerAuthUpdate.put(CustomerAuthRepository.IS_ENABLED, true);
-		customerAuthUpdate.put(CustomerAuthRepository.FAILED_ATTEMPT_COUNTER, 0);
-		customerAuthUpdate.put(CustomerAuthRepository.TEMP_LOCK_TIME, null);
-		customerAuthUpdate.put(CustomerAuthRepository.TEMP_LOCK_COUNT, 0);
-		customerAuthUpdate.put(CustomerAuthRepository.PERM_LOCK_TIME, null);
-		customerAuthUpdate.put(CustomerAuthRepository.ACC_LOCK_TYPE, null);
-		log.info("updating auth instance fields : {}", customerAuthUpdate);
-		auth=customerAuthRepository.update(customerAuthUpdate, auth.getCustomerAuthId());
-		log.info("auth updated: {}", auth);
-		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
+		try
+		{
+			Ticket ticket = agentActionDto.getTicket();
+			OnlineVerificationTicketDTO onlineVerificationTicketDTO = Utility.getObjectFromTicketData(ticket.getTicketData(), OnlineVerificationTicketDTO.class);
+			ValidatorUtility.isNotNull(onlineVerificationTicketDTO, ResponseCodeConstants.NO_DATA_FOUND_CODE);
+			log.info("onlineVerificationTicketDTO : {}",onlineVerificationTicketDTO);
+			CustomerProfile profile=customerProfileRepository.findFirstByCustomerIdAndUserType(onlineVerificationTicketDTO.getCustomerId(), UserType.CUSTOMER);
+			ValidatorUtility.isNotNull(profile, ResponseCodeConstants.PROFILE_DOES_NOT_EXISTS);
+			UserDetail userDetail=userDetailRepository.findFirstByCustomerId(onlineVerificationTicketDTO.getCustomerId());
+			ValidatorUtility.isNotNull(userDetail, ResponseCodeConstants.NO_DATA_FOUND_CODE);
+			CustomerAuth auth=customerAuthRepository.findByUserDetailId(userDetail.getUserDetailId());
+			ValidatorUtility.isNotNull(auth, ResponseCodeConstants.NO_DATA_FOUND_CODE);
+			log.info("updating auth: {}", auth);
+			Map<String, Object> customerAuthUpdate = new HashMap<>();
+			customerAuthUpdate.put(CustomerAuthRepository.CUSTOMER_DEVICE_ID, onlineVerificationTicketDTO.getDeviceId());
+			customerAuthUpdate.put(CustomerAuthRepository.IS_ENABLED, true);
+			customerAuthUpdate.put(CustomerAuthRepository.FAILED_ATTEMPT_COUNTER, 0);
+			customerAuthUpdate.put(CustomerAuthRepository.TEMP_LOCK_TIME, null);
+			customerAuthUpdate.put(CustomerAuthRepository.TEMP_LOCK_COUNT, 0);
+			customerAuthUpdate.put(CustomerAuthRepository.PERM_LOCK_TIME, null);
+			customerAuthUpdate.put(CustomerAuthRepository.ACC_LOCK_TYPE, null);
+			log.info("updating auth instance fields : {}", customerAuthUpdate);
+			auth=customerAuthRepository.update(customerAuthUpdate, auth.getCustomerAuthId());
+			log.info("auth updated: {}", auth);
+			return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
+		}
+		catch (Exception e) {
+			log.info("Exception occurred in takeAction of untrusted verification ticket : {}", ExceptionUtils.getStackTrace(e));
+			return responseDTOBuilder.build(ResponseCodeConstants.FAILURE_CODE );
+		}
 	}
 
 	@Override
