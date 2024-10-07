@@ -61,7 +61,7 @@ public class BulkReKycTicketRequest implements TicketRequest {
 
 		}
 		catch (Exception e) {
-			log.info("Exception occurred in takeAction of untrusted verification ticket : {}", ExceptionUtils.getStackTrace(e));
+			log.info("Exception occurred in takeAction of BulkReKycTicketRequest : {}", ExceptionUtils.getStackTrace(e));
 			return responseDTOBuilder.build(ResponseCodeConstants.FAILURE_CODE );
 		}
 	}
