@@ -10,6 +10,7 @@ import com.finnomo.mw.service.impl.AmlUpdateTicketRequest;
 import com.finnomo.mw.service.impl.AtmCommissionPostingTicketRequest;
 import com.finnomo.mw.service.impl.AuthorizationReversalImpl;
 import com.finnomo.mw.service.impl.B2BMoneyMovementServiceImpl;
+import com.finnomo.mw.service.impl.BulkReKycTicketRequest;
 import com.finnomo.mw.service.impl.CardCollectionImpl;
 import com.finnomo.mw.service.impl.Cashback;
 import com.finnomo.mw.service.impl.CashinATM;
@@ -141,6 +142,8 @@ public class TicketRequestFactory {
 	private CardCollectionImpl cardCollectionImpl;
 	@Autowired
 	private UntrustedOnlineVerificationTicketRequest untrustedOnlineVerificationTicketRequest;
+	@Autowired
+	private BulkReKycTicketRequest bulkReKycTicketRequest;
 
 	public TicketRequest getInstance(BORequestType requestType) {
 		TicketRequest ticketRequest = null;
@@ -295,6 +298,9 @@ public class TicketRequestFactory {
 			break;
 		case UNTRUSTED_ONLINE_VERIFICATION:
 			ticketRequest = untrustedOnlineVerificationTicketRequest;
+			break;
+		case BULK_REKYC:
+			ticketRequest = bulkReKycTicketRequest;
 			break;
 		default:
 			break;
