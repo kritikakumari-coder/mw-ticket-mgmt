@@ -32,6 +32,7 @@ import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.P2PInwardTransferReversalService;
 import com.finnomo.mw.service.impl.PeriodicRejectTransferServiceImpl;
 import com.finnomo.mw.service.impl.QcbTechTicketRequest;
+import com.finnomo.mw.service.impl.ReKycTicketRequest;
 import com.finnomo.mw.service.impl.RefundTicketRequest;
 import com.finnomo.mw.service.impl.RegistrationTicketRequest;
 import com.finnomo.mw.service.impl.ReleaseTicketRequest;
@@ -144,6 +145,8 @@ public class TicketRequestFactory {
 	private UntrustedOnlineVerificationTicketRequest untrustedOnlineVerificationTicketRequest;
 	@Autowired
 	private BulkReKycTicketRequest bulkReKycTicketRequest;
+	@Autowired
+	private ReKycTicketRequest reKycTicketRequest;
 
 	public TicketRequest getInstance(BORequestType requestType) {
 		TicketRequest ticketRequest = null;
@@ -301,6 +304,9 @@ public class TicketRequestFactory {
 			break;
 		case BULK_REKYC:
 			ticketRequest = bulkReKycTicketRequest;
+			break;
+		case RE_KYC:
+			ticketRequest = reKycTicketRequest;
 			break;
 		default:
 			break;
