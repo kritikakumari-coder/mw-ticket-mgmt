@@ -48,5 +48,4 @@ public class APIConstants {
     public static final String CHECK_VALIDATE_OFFUS_FILE_TICKET_ACTION = "/offUsFileTicketAction";
     //rekyc
     public static final String PROCESS_REKYC = "/processReKyc";
-    public static final String RE_KYC = "/reKyc";
 }
