@@ -46,5 +46,6 @@ public class APIConstants {
 	public static final String TXN_COMPLETION = "/txnCompletion";
 	public static final String REVERT = "/revert";
     public static final String CHECK_VALIDATE_OFFUS_FILE_TICKET_ACTION = "/offUsFileTicketAction";
-
+    //rekyc
+    public static final String PROCESS_REKYC = "/processReKyc";
 }
