@@ -345,7 +345,6 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		revTxnHistory.setReversalWithCommission(reversalDto.isRevrsalWithCommission());
 		revTxnHistory.setReversalReason(reversalDto.getReversalReason());
 
-		// doubt if RM to be set AutoReversal ????
 		if (isMcTxn(revTxnHistory) || isLMTxn(revTxnHistory) || isRMTxn(revTxnHistory)) {
 			revTxnHistory.setAutoReversal(reversalDto.isAutoReversal());
 		}
