@@ -40,7 +40,19 @@ spec:
         envFrom:
         - secretRef:
             name: middleware-config-server
-
+        
+        livenessProbe:
+          httpGet:
+            path: /ticket-mgmt/actuator/health
+            port: 8080
+          initialDelaySeconds: 50
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /ticket-mgmt/actuator/health
+            port: 8080
+          initialDelaySeconds: 50
+          periodSeconds: 5
         resources:
           requests:
             cpu: "0.1"
