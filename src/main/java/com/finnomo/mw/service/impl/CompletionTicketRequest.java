@@ -22,6 +22,7 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.enums.TransactionAction;
 import com.finnomo.mw.core.enums.TransactionStatus;
+import com.finnomo.mw.core.enums.TransactionSubType;
 import com.finnomo.mw.core.model.ReversalTransactionHistory;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.core.model.TransactionHistory;
@@ -320,6 +321,11 @@ public class CompletionTicketRequest implements TicketRequest {
 					.txnType(transactionHistory.getTransactionType()).txnAction(TransactionAction.CREDIT).build();
 			if (TransactionType.REMITTANCE.equals(transactionHistory.getTransactionType()))
 				userValidationDto.setVendorCode(transactionHistory.getNar4ReferenceNum());
+			if (TransactionType.UTILITY.equals(transactionHistory.getTransactionType()))
+				userValidationDto
+						.setTxnType(TransactionSubType.KAHRAMAA.equals(transactionHistory.getTransactionSubType())
+								? TransactionType.UTILITY_KAHRAMAA
+								: TransactionType.valueOf(transactionHistory.getTransactionSubType().name()));
 			ResponseDTO responseDTO = userValidationService.userValidation(request, userValidationDto);
 			if (responseDTO.getStatusCode().equals(ResponseCodeConstants.NO_CUSTOMER_PROFILE_FOUND_CODE))
 				return true;
