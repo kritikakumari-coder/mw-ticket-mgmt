@@ -21,6 +21,8 @@ import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.BulkReKycTicketDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
+import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
+import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.ValidatorUtility;
@@ -42,8 +44,16 @@ public class BulkReKycTicketRequest implements TicketRequest {
 
 		try
 		{
+			if(!(ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus()) || ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())))
+			{
+				log.info("approvedStatus is neither Success not Failure");
+				throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
+			}
+			
 			Ticket ticket = agentActionDto.getTicket();
 			BulkReKycTicketDTO bulkReKycTicketDTO = Utility.getObjectFromTicketData(ticket.getTicketData(), BulkReKycTicketDTO.class);
+			bulkReKycTicketDTO.setTicketStatus(agentActionDto.getApproveStatus().name());
+			
 			ValidatorUtility.isNotNull(bulkReKycTicketDTO, ResponseCodeConstants.NO_DATA_FOUND_CODE);
 			log.info("bulkReKycTicketDTO : {}",bulkReKycTicketDTO);
 			RestTemplate restTemplate = new RestTemplate();
