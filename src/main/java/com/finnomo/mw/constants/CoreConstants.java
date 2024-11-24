@@ -47,4 +47,5 @@ public class CoreConstants {
 	public static final String SLASH = "/";
 	public static final String NOTIFY = "/external/notify";
 	public static final String CUSTOMER_WALLET = "/customer/wallet/";
+	public static final String CUSTOMER_AUTH = "/customer/auth/";
 }
