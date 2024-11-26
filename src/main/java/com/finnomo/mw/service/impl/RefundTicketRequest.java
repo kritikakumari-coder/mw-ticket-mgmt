@@ -70,6 +70,12 @@ public class RefundTicketRequest implements TicketRequest {
 		case REMITTANCE:
 			try {
 				responseDTO = imtPaymentReversalService.reversalTxn(request, reversalDto);
+
+				if(responseDTO.getStatusCode()==ResponseCodeConstants.REVERSAL_TXN_PENDING_PARKED){
+					log.info("Pending Park transaction Case : {}", responseDTO);
+					responseDTO =  responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
+				}
+
 			} catch (Exception e) {
 				log.error("exception in : IMT reversalTxn : {}", e.getMessage());
 			}

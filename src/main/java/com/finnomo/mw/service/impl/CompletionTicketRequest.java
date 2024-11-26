@@ -96,7 +96,7 @@ public class CompletionTicketRequest implements TicketRequest {
 			// responseDTO = paymentService.chargeBackInUnSettle(request,
 			// transactionHistory, null, null);
 			// }
-			if (revTransactionHistory != null) {
+			if (revTransactionHistory != null && TransactionType.REMITTANCE.equals(transactionHistory.getTransactionType())) {
 				log.info("pending txn completion started for txnId: {} and txnType: {}, txnSubType : {}",
 						transactionHistory.getTransactionId(), transactionHistory.getTransactionType(),
 						transactionHistory.getTransactionSubType());
