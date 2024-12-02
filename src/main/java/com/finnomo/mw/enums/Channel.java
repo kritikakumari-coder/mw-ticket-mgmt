@@ -2,7 +2,7 @@ package com.finnomo.mw.enums;
 
 public enum Channel {
 
-	APP, WEB, EXT, CRON, ET, POS , ECR, ATN, M2P;
+	APP, WEB, EXT, CRON, ET, POS , ECR, ATN, M2P, QPAY;
 
 	public static Channel getChannel(String channelValue) {
 		Channel type = null;
