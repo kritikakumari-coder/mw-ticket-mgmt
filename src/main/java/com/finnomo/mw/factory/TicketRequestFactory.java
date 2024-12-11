@@ -10,6 +10,7 @@ import com.finnomo.mw.service.impl.AmlUpdateTicketRequest;
 import com.finnomo.mw.service.impl.AtmCommissionPostingTicketRequest;
 import com.finnomo.mw.service.impl.AuthorizationReversalImpl;
 import com.finnomo.mw.service.impl.B2BMoneyMovementServiceImpl;
+import com.finnomo.mw.service.impl.BulkReKycTicketRequest;
 import com.finnomo.mw.service.impl.CardCollectionImpl;
 import com.finnomo.mw.service.impl.Cashback;
 import com.finnomo.mw.service.impl.CashinATM;
@@ -31,6 +32,7 @@ import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.P2PInwardTransferReversalService;
 import com.finnomo.mw.service.impl.PeriodicRejectTransferServiceImpl;
 import com.finnomo.mw.service.impl.QcbTechTicketRequest;
+import com.finnomo.mw.service.impl.ReKycTicketRequest;
 import com.finnomo.mw.service.impl.RefundTicketRequest;
 import com.finnomo.mw.service.impl.RegistrationTicketRequest;
 import com.finnomo.mw.service.impl.ReleaseTicketRequest;
@@ -39,6 +41,7 @@ import com.finnomo.mw.service.impl.ResetPasswordRequestService;
 import com.finnomo.mw.service.impl.ResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.SalaryReversal;
 import com.finnomo.mw.service.impl.SsmCustomerCashinReversal;
+import com.finnomo.mw.service.impl.UntrustedOnlineVerificationTicketRequest;
 import com.finnomo.mw.service.impl.UpdateKycTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgBankTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgDetailTicketRequest;
@@ -138,6 +141,12 @@ public class TicketRequestFactory {
 	private AuthorizationReversalImpl authReversalImpl;
 	@Autowired
 	private CardCollectionImpl cardCollectionImpl;
+	@Autowired
+	private UntrustedOnlineVerificationTicketRequest untrustedOnlineVerificationTicketRequest;
+	@Autowired
+	private BulkReKycTicketRequest bulkReKycTicketRequest;
+	@Autowired
+	private ReKycTicketRequest reKycTicketRequest;
 
 	public TicketRequest getInstance(BORequestType requestType) {
 		TicketRequest ticketRequest = null;
@@ -289,6 +298,15 @@ public class TicketRequestFactory {
 			break;
 		case CARD_COLLECTION:
 			ticketRequest = cardCollectionImpl;
+			break;
+		case UNTRUSTED_ONLINE_VERIFICATION:
+			ticketRequest = untrustedOnlineVerificationTicketRequest;
+			break;
+		case BULK_REKYC:
+			ticketRequest = bulkReKycTicketRequest;
+			break;
+		case RE_KYC:
+			ticketRequest = reKycTicketRequest;
 			break;
 		default:
 			break;

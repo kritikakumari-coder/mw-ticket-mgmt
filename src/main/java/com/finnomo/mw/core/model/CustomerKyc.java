@@ -5,6 +5,7 @@ import java.sql.Date;
 import java.sql.Timestamp;
 
 import com.finnomo.mw.core.model.CustomerProfile.UserType;
+import com.finnomo.mw.enums.Channel;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -45,4 +46,5 @@ public class CustomerKyc implements Serializable {
 	private Date ridExpiryDate;
 	private boolean isDeleted;
 	private UserType userType;
+	private Channel channel;
 }
