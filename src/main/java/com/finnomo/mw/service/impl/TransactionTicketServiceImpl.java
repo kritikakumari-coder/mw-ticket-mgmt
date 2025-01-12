@@ -95,6 +95,9 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 	@Value("${sms.call.center.help.details}")
 	private String smscustomerCareHelp;
 
+	@Value("${fund.transfer.reversal.time}")
+	private Integer fundTransferReversalTime;
+
 	@Autowired
 	private TransactionHistoryRepository transactionHistoryRepository;
 	@Autowired
@@ -491,6 +494,11 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 	}
 
 	private void validateTransactionHistory(TransactionHistory txnHistory) {
+		if (TransactionType.FUND_TRANSFER.equals(txnHistory.getTransactionType())
+				&& DateUtility.getHourDifference(txnHistory.getTransactionDateTime().getTime(),
+						System.currentTimeMillis()) > fundTransferReversalTime) {
+			throw new ValidationException(ResponseCodeConstants.REVERSAL_TIME_THRESHOLD_EXCEEDED);
+		}
 		if ((ApplicationConstants.LM.equalsIgnoreCase(txnHistory.getNar4ReferenceNum())
 				|| ApplicationConstants.RM.equalsIgnoreCase(txnHistory.getNar4ReferenceNum()))
 				&& TransactionType.REMITTANCE.equals(txnHistory.getTransactionType())
