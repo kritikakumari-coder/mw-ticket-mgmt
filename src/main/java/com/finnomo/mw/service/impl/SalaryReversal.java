@@ -61,7 +61,7 @@ public class SalaryReversal implements TicketRequest {
 
 			String mwPayment = mwPaymentUrl + APIConstants.API_VERSIONING + APIConstants.REVERSAL_TICKET;
 
-			log.info("Executing url :{} ", mwPayment);
+			log.info("Executing url :{} with body : {}", mwPayment, reversalDto);
 			responseEntity = webClient.post().uri(mwPayment)
 					.header(ApplicationConstants.CHANNEL, ApplicationConstants.WEB)
 					.bodyValue(reversalDto).exchange().flatMap(res -> {
