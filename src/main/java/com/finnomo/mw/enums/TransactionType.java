@@ -23,7 +23,7 @@ public enum TransactionType {
 	REMITTANCE_SETTLEMENT, REMITTANCE_SETTLEMENT_REFUND, REMITTANCE_LM, CUSTOMER_CASHIN_POS, UTILITY_KAHRAMAA, UTILITY,
 	DOMESTIC_TRANSFER, CARD_PAYMENT, CARD_WITHDRAWAL, CARD_BALANCE_CHECK, REVERSAL_CARD_PAYMENT,
 	REVERSAL_CARD_WITHDRAWAL, CARD_REQUEST_FEE, CARD_MAINT_ORG, CARD_MAINT_CUST, CARD_REPL_FEE, DISPUTE_FEE, RECOVERY, FUND_TRANSFER,
-	QATAR_COOL;
+	QATAR_COOL, FUND_TRANSFER_REVERSAL;
 
 	public static List<String> getTransactionTypeList() {
 		List<String> txnTypeList = new ArrayList<>();
@@ -57,8 +57,8 @@ public enum TransactionType {
 	public TransactionType getReversalTxnType() {
 		TransactionType reversalTxnType;
 		switch (this) {
-		case SALARY_DISBURSAL:
-			reversalTxnType = TransactionType.SALARY_REVERSAL;
+		case FUND_TRANSFER:
+			reversalTxnType = TransactionType.FUND_TRANSFER_REVERSAL;
 			break;
 		case ATM_CASHIN:
 			reversalTxnType = TransactionType.ATM_CASHIN_REVERSAL;
