@@ -494,11 +494,14 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 	}
 
 	private void validateTransactionHistory(TransactionHistory txnHistory) {
-		if (TransactionType.FUND_TRANSFER.equals(txnHistory.getTransactionType())
-				&& DateUtility.getHourDifference(txnHistory.getTransactionDateTime().getTime(),
-						System.currentTimeMillis()) > fundTransferReversalTime) {
-			throw new ValidationException(ResponseCodeConstants.REVERSAL_TIME_THRESHOLD_EXCEEDED);
+		if (TransactionType.FUND_TRANSFER.equals(txnHistory.getTransactionType())) {
+			if (DateUtility.getHourDifference(txnHistory.getTransactionDateTime().getTime(),
+					System.currentTimeMillis()) > fundTransferReversalTime) {
+				throw new ValidationException(ResponseCodeConstants.REVERSAL_TIME_THRESHOLD_EXCEEDED);
+			} else
+				return;
 		}
+
 		if ((ApplicationConstants.LM.equalsIgnoreCase(txnHistory.getNar4ReferenceNum())
 				|| ApplicationConstants.RM.equalsIgnoreCase(txnHistory.getNar4ReferenceNum()))
 				&& TransactionType.REMITTANCE.equals(txnHistory.getTransactionType())
