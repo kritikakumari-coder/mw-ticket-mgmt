@@ -107,6 +107,22 @@ public class UpdateOrgFunctionalityTicketRequest implements TicketRequest {
 			map.put("digitalCapabilities", orgUpdateFunctionalityDto.getFunctionality().getDigitalCapabilities());
 			organizationDetailsRepo.update(String.valueOf(orgDetails.getId()), map);
 		}
+		if (orgUpdateFunctionalityDto.getFunctionality() != null
+				&& orgUpdateFunctionalityDto.getFunctionality().getFundTransferApiCapabilities() != null) {
+			OrganizationDetails orgDetails = organizationDetailsRepo.findByOrgId(customerId);
+			Map<String, Object> map = new HashMap<>();
+			map.put("fundTransferApiCapabilities",
+					orgUpdateFunctionalityDto.getFunctionality().getFundTransferApiCapabilities());
+			organizationDetailsRepo.update(String.valueOf(orgDetails.getId()), map);
+		}
+		if (orgUpdateFunctionalityDto.getFunctionality() != null
+				&& orgUpdateFunctionalityDto.getFunctionality().getFundTransferBoCapabilities() != null) {
+			OrganizationDetails orgDetails = organizationDetailsRepo.findByOrgId(customerId);
+			Map<String, Object> map = new HashMap<>();
+			map.put("fundTransferBoCapabilities",
+					orgUpdateFunctionalityDto.getFunctionality().getFundTransferBoCapabilities());
+			organizationDetailsRepo.update(String.valueOf(orgDetails.getId()), map);
+		}
 		sendSuccessCommForUpdateFunctionality(111l, orgUpdateFunctionalityDto.getFunctionality(), customerProfile,
 				"approved", adminAgentEmail);
 		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
