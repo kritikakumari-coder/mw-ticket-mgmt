@@ -25,6 +25,7 @@ import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.enums.SettlementStatus;
 import com.finnomo.mw.core.enums.TransactionStatus;
 import com.finnomo.mw.core.enums.TransactionSubStatus;
+import com.finnomo.mw.core.enums.TransactionSubType;
 import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.AgentDetail.AgentLevel;
 import com.finnomo.mw.core.model.AgentLevelData;
@@ -94,6 +95,21 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 
 	@Value("${sms.call.center.help.details}")
 	private String smscustomerCareHelp;
+
+	@Value("${kahramaa.reversal.time}")
+	private  Integer kahramaaReversalTime;
+
+	@Value("${qatar.cool.reversal.time}")
+	private  Integer qatarCoolReversalTime;
+
+	@Value("${karawa.reversal.time}")
+	private  Integer karawaReversalTime;
+
+	@Value("${prepaid.reversal.time}")
+	private  Integer prepaidReversalTime;
+
+	@Value("${postpaid.reversal.time}")
+	private  Integer  postpaidReversalTime;
 
 	@Autowired
 	private TransactionHistoryRepository transactionHistoryRepository;
@@ -519,7 +535,7 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 			}
 		} else if (TransactionType.UTILITY.equals(txnHistory.getTransactionType())) {
 			if (!DateUtility.getDaysDifference(txnHistory.getTransactionDateTime(),
-					Utility.getConfiguredDaysForVendor(txnHistory.getTransactionSubType()))) {
+					getConfiguredDaysForVendor(txnHistory.getTransactionSubType()))) {
 				log.info(
 						"validateTxnHistory Utility reversal threshold reached for vendor:{}",
 						txnHistory.getTransactionSubType());
@@ -723,6 +739,25 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		ValidatorUtility.isNotNull(saveTicketResponse, ResponseCodeConstants.EXCEPTION_CODE);
 
 		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, saveTicketResponse);
+	}
+
+	public  Integer getConfiguredDaysForVendor(TransactionSubType transactionSubType) {
+		switch (transactionSubType) {
+			case RECHARGE_POSTPAID:
+			case RECHARGE_POSTPAID_MERCHANT:
+				return postpaidReversalTime;
+			case RECHARGE_PREPAID:
+			case RECHARGE_PREPAID_MERCHANT:
+				return prepaidReversalTime;
+			case QATAR_COOL:
+				return qatarCoolReversalTime;
+			case KAHRAMAA:
+				return kahramaaReversalTime;
+			case UTILITY_KARAWA:
+				return karawaReversalTime;
+			default:
+				return null;
+		}
 	}
 
 }
