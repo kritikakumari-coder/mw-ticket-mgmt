@@ -121,7 +121,8 @@ public class DateUtility {
 
 	public static Boolean getDaysDifference(Timestamp transactionDateTime, Integer configuredDaysForVendor) {
 		try {
-
+			log.info("getDaysDifference for transactionDateTime:{}, configuredDaysForVendor:{}", transactionDateTime,
+					configuredDaysForVendor);
 			Timestamp currentTimestamp = new Timestamp(System.currentTimeMillis());
 			Calendar calendar = Calendar.getInstance();
 			calendar.setTime(currentTimestamp);
@@ -129,7 +130,7 @@ public class DateUtility {
 			Timestamp thresholdTimestamp = new Timestamp(calendar.getTimeInMillis());
 			return transactionDateTime.after(thresholdTimestamp);
 		} catch (Exception e) {
-			log.error("Exception while getting days difference : {}", e.getMessage());
+			log.error("Exception while getting days difference : {}", ExceptionUtils.getStackTrace(e));
 			return false;
 		}
 	}
