@@ -517,6 +517,14 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 					|| !Optional.ofNullable(txnHistory.getPayeeMobileNum()).isPresent()) {
 				throw new ValidationException(ResponseCodeConstants.PAYEE_DETAILS_NOT_FOUND);
 			}
+		} else if (TransactionType.UTILITY.equals(txnHistory.getTransactionType())) {
+			if (!DateUtility.getDaysDifference(txnHistory.getTransactionDateTime(),
+					Utility.getConfiguredDaysForVendor(txnHistory.getTransactionSubType()))) {
+				log.info(
+						"validateTxnHistory Utility reversal threshold reached for vendor:{}",
+						txnHistory.getTransactionSubType());
+				throw new ValidationException(ResponseCodeConstants.REVERSAL_TIME_THRESHOLD_EXCEEDED);
+			}
 		} else {
 			if (!isTxnTypeValid(txnHistory.getTransactionType(), txnHistory.getNar4ReferenceNum()))
 				throw new ValidationException(ResponseCodeConstants.TXN_TYPE_NOT_ALLOWED_FOR_REVERSAL);

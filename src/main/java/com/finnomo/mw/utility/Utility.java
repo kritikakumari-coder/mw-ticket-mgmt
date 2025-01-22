@@ -1,28 +1,47 @@
 package com.finnomo.mw.utility;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.finnomo.mw.constants.ApplicationConstants;
-import com.finnomo.mw.core.model.CustomerProfile.UserType;
-import com.finnomo.mw.dto.SearchUserTicketDTO;
-import com.finnomo.mw.enums.Channel;
-import com.google.gson.Gson;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
-import org.slf4j.MDC;
-import org.springframework.stereotype.Component;
-
-import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.util.Base64;
 import java.util.Optional;
 import java.util.UUID;
 
+import javax.servlet.http.HttpServletRequest;
+
+import org.apache.commons.lang3.StringUtils;
+import org.slf4j.MDC;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.core.enums.TransactionSubType;
+import com.finnomo.mw.core.model.CustomerProfile.UserType;
+import com.finnomo.mw.dto.SearchUserTicketDTO;
+import com.finnomo.mw.enums.Channel;
+
+import lombok.extern.slf4j.Slf4j;
+
 @Slf4j
 @Component
 public class Utility {
+
+	@Value("${kahramaa.reversal.time}")
+	private static Integer kahramaaReversalTime;
+
+	@Value("${qatar.cool.reversal.time}")
+	private static Integer qatarCoolReversalTime;
+
+	@Value("${karawa.reversal.time}")
+	private static Integer karawaReversalTime;
+
+	@Value("${prepaid.reversal.time}")
+	private static Integer prepaidReversalTime;
+
+	@Value("${postpaid.reversal.time}")
+	private static Integer  postpaidReversalTime;
 
 	private static ObjectMapper objectMapper = new ObjectMapper();
 
@@ -203,5 +222,24 @@ public class Utility {
 			log.error("error while converting json string to object, reason: {}", e.getMessage());
 			return null;
         }
+	}
+
+   	public static Integer getConfiguredDaysForVendor(TransactionSubType transactionSubType) {
+		switch (transactionSubType) {
+			case RECHARGE_POSTPAID:
+			case RECHARGE_POSTPAID_MERCHANT:
+				return postpaidReversalTime;
+			case RECHARGE_PREPAID:
+			case RECHARGE_PREPAID_MERCHANT:
+				return prepaidReversalTime;
+			case QATAR_COOL:
+				return qatarCoolReversalTime;
+			case KAHRAMAA:
+				return kahramaaReversalTime;
+			case UTILITY_KARAWA:
+				return karawaReversalTime;
+			default:
+				return null;
+		}
 	}
 }

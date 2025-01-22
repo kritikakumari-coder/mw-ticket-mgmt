@@ -2,6 +2,9 @@ package com.finnomo.mw.utility;
 
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Calendar;
 import java.util.Date;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -114,6 +117,21 @@ public class DateUtility {
 			return 0L;
 		}
 
+	}
+
+	public static Boolean getDaysDifference(Timestamp transactionDateTime, Integer configuredDaysForVendor) {
+		try {
+
+			Timestamp currentTimestamp = new Timestamp(System.currentTimeMillis());
+			Calendar calendar = Calendar.getInstance();
+			calendar.setTime(currentTimestamp);
+			calendar.add(Calendar.DAY_OF_MONTH, -configuredDaysForVendor);
+			Timestamp thresholdTimestamp = new Timestamp(calendar.getTimeInMillis());
+			return transactionDateTime.after(thresholdTimestamp);
+		} catch (Exception e) {
+			log.error("Exception while getting days difference : {}", e.getMessage());
+			return false;
+		}
 	}
 
 }
