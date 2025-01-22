@@ -83,7 +83,7 @@ public class RefundTicketRequest implements TicketRequest {
 				log.error("exception in : IMT reversalTxn : {}", e.getMessage());
 			}
 			break;
-		case UTILITY_REVERSAL:
+		case UTILITY:
 			log.info("doing {} reversal with reversalDTO : {}", reversalDto.getTransactionType(), reversalDto);
 			try {
 				responseDTO = paymentService.reversalTxn(request, reversalDto);
