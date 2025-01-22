@@ -109,7 +109,7 @@ public class UpdateOrgFunctionalityTicketRequest implements TicketRequest {
 		if (orgUpdateFunctionalityDto.getFunctionality() != null
 				&& orgUpdateFunctionalityDto.getFunctionality().getFundTransferBoCapabilities() != null) {
 			log.info("Fund Transfer BO Capabilities for Roles AccessMapping for org ID: {}",customerId);
-			rolesAccessMapping.setFundTransferCapabilitiesAPI(orgUpdateFunctionalityDto
+			rolesAccessMapping.setFundTransferCapabilitiesBO(orgUpdateFunctionalityDto
 					.getFunctionality().getFundTransferBoCapabilities());
 		}
 
