@@ -98,7 +98,21 @@ public class UpdateOrgFunctionalityTicketRequest implements TicketRequest {
 					.orgSubType(Utility.valueOf(customerProfile.getUserSubType())).build();
 
 		NonNullBeanUtil.copyProperties(orgUpdateFunctionalityDto.getFunctionality(), rolesAccessMapping);
-		rolesAccessMapping.setTicketStatus(TicketStatus.valueOf(agentActionDto.getApproveStatus().name()));	
+		rolesAccessMapping.setTicketStatus(TicketStatus.valueOf(agentActionDto.getApproveStatus().name()));
+
+		if (orgUpdateFunctionalityDto.getFunctionality() != null
+				&& orgUpdateFunctionalityDto.getFunctionality().getFundTransferApiCapabilities() != null) {
+			log.info("Fund Transfer API Capabilities for Roles AccessMapping for org ID: {}",customerId);
+			rolesAccessMapping.setFundTransferCapabilitiesAPI(orgUpdateFunctionalityDto
+					.getFunctionality().getFundTransferApiCapabilities());
+		}
+		if (orgUpdateFunctionalityDto.getFunctionality() != null
+				&& orgUpdateFunctionalityDto.getFunctionality().getFundTransferBoCapabilities() != null) {
+			log.info("Fund Transfer BO Capabilities for Roles AccessMapping for org ID: {}",customerId);
+			rolesAccessMapping.setFundTransferCapabilitiesAPI(orgUpdateFunctionalityDto
+					.getFunctionality().getFundTransferBoCapabilities());
+		}
+
 		rolesAccessMappingRepository.save(rolesAccessMapping);
 		if (orgUpdateFunctionalityDto.getFunctionality() != null
 				&& orgUpdateFunctionalityDto.getFunctionality().getDigitalCapabilities() != null) {
