@@ -61,4 +61,8 @@ public class RolesAccessMapping {
 
 	private Boolean customerPaymentPOS;
 
+	private Boolean fundTransferCapabilitiesBO;
+
+	private Boolean fundTransferCapabilitiesAPI;
+
 }

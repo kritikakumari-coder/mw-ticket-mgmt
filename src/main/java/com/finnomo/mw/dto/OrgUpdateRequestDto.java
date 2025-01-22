@@ -57,5 +57,7 @@ public class OrgUpdateRequestDto {
 	private Boolean isBiometricPopUp;
 	
 	private String adminAgentEmail;
+	private Boolean fundTransferBoCapabilities;
+	private Boolean fundTransferApiCapabilities;
 
 }

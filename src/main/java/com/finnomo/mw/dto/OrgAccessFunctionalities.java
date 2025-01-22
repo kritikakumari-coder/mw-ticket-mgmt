@@ -30,4 +30,6 @@ public class OrgAccessFunctionalities {
 	private Boolean customerRegistration;
 	private Boolean digitalCapabilities;
 	private TicketStatus ticketStatus;
+	private Boolean fundTransferBoCapabilities;
+	private Boolean fundTransferApiCapabilities;
 }
