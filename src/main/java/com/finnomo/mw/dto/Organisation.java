@@ -69,6 +69,4 @@ public class Organisation {
 	ArrayList<Object> signatory;
 	private String organizationCode;
 	private boolean rfiRequired;
-	private boolean fundTransferBoCapabilities;
-	private boolean fundTransferApiCapabilities;
 }
