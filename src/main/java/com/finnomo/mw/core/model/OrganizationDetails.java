@@ -72,6 +72,5 @@ public class OrganizationDetails {
 	private String storeClearanceFrequency;
 	private Double cutoffBalance;
 	private String organizationNotificationUrl;
-	private boolean fundTransferBoCapabilities;
-	private boolean fundTransferApiCapabilities;
+
 }
