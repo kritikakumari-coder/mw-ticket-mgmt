@@ -5,11 +5,7 @@ import java.sql.Timestamp;
 import com.finnomo.mw.core.model.CustomerProfile.UserType;
 import com.finnomo.mw.enums.Channel;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.Column;
@@ -22,6 +18,7 @@ import javax.persistence.Column;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
+@ToString
 public class RolesAccessMapping {
 
 	public enum TicketStatus {

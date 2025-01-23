@@ -91,13 +91,19 @@ public class UpdateOrgFunctionalityTicketRequest implements TicketRequest {
 		RolesAccessMapping rolesAccessMapping = rolesAccessMappingRepository
 				.findByOrganizationCodeAndIsActive(customerId, true);
 
+
 		if (rolesAccessMapping == null)
 			rolesAccessMapping = RolesAccessMapping.builder().organizationCode(customerId).isActive(true)
 					.isAllowed(true).isAppLoginEnabled(true).channel(Utility.getChannel(request))
 					.userType(customerProfile.getUserType())
 					.orgSubType(Utility.valueOf(customerProfile.getUserSubType())).build();
+		log.info("Roles Access Mapping for org ID: {}",rolesAccessMapping);
+
+		log.info("v2 Roles Access Mapping for org ID: {}",orgUpdateFunctionalityDto.getFunctionality());
 
 		NonNullBeanUtil.copyProperties(orgUpdateFunctionalityDto.getFunctionality(), rolesAccessMapping);
+
+		log.info("v3 Roles Access Mapping for org ID: {}",rolesAccessMapping);
 		rolesAccessMapping.setTicketStatus(TicketStatus.valueOf(agentActionDto.getApproveStatus().name()));
 
 		if (orgUpdateFunctionalityDto.getFunctionality() != null
