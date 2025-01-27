@@ -77,5 +77,7 @@ public class ApplicationConstants {
 	public static final String COMMA = ",";
 
 	public static final String SIGNATORY_SHAREHOLDER_ADDITION = "SIGNATORY_SHAREHOLDER_ADDITION";
-
+	public static final String LANGUAGE_NAME = "appLanguage";
+	public static final String DEVICE_ID = "deviceId";
+	public static final String DEVICE_TYPE = "deviceType";
 }
