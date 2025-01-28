@@ -204,4 +204,12 @@ public class Utility {
 			return null;
         }
 	}
+
+	public static String getDeviceId(HttpServletRequest request) {
+		return request.getHeader(ApplicationConstants.DEVICE_ID);
+	}
+	public static String getDeviceType(HttpServletRequest request) {
+		return request.getHeader(ApplicationConstants.DEVICE_TYPE);
+	}
+
 }
