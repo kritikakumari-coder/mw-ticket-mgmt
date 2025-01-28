@@ -64,6 +64,7 @@ import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.service.TransactionTicketService;
 import com.finnomo.mw.service.UpdateTicketService;
 import com.finnomo.mw.service.UserBasedMessageService;
+import com.finnomo.mw.utility.AmountUtility;
 import com.finnomo.mw.utility.DateUtility;
 import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.ValidatorUtility;
@@ -365,6 +366,17 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 			revTxnHistory.setAutoReversal(reversalDto.isAutoReversal());
 		}
 
+		if (TransactionType.UTILITY_REVERSAL.equals(revTxnHistory.getTransactionType())
+				&& !reversalDto.isRevrsalWithCommission()) {
+			revTxnHistory.setTransactionAmount(AmountUtility.calculateUtilityReversalTxnAmount(
+					transactionHistory.getTransactionTotalAmount(), transactionHistory.getVodafoneComission()));
+		}
+
+		if (TransactionType.UTILITY_REVERSAL.equals(revTxnHistory.getTransactionType())
+				&& reversalDto.isRevrsalWithCommission()) {
+			revTxnHistory.setTransactionFee(AmountUtility.convertAmount(transactionHistory.getVodafoneComission()));
+		}
+
 		agentLevelData = agentLevelDataRepository.save(agentLevelData);
 		log.info("agentLevelData saved successfully: {}", agentLevelData);
 		ticket.setAgentLevelDataId(String.valueOf(agentLevelData.getAgentLevelId()));
@@ -534,6 +546,12 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 				throw new ValidationException(ResponseCodeConstants.PAYEE_DETAILS_NOT_FOUND);
 			}
 		} else if (TransactionType.UTILITY.equals(txnHistory.getTransactionType())) {
+
+			if (TransactionSubType.RECHARGE_POSTPAID_MERCHANT.equals(txnHistory.getTransactionSubType()) ||
+					TransactionSubType.RECHARGE_POSTPAID_MERCHANT.equals(txnHistory.getTransactionSubType())) {
+				throw new ValidationException(ResponseCodeConstants.TXN_TYPE_NOT_ALLOWED_FOR_REVERSAL);
+			}
+
 			if (!DateUtility.getDaysDifference(txnHistory.getTransactionDateTime(),
 					getConfiguredDaysForVendor(txnHistory.getTransactionSubType()))) {
 				log.info(
