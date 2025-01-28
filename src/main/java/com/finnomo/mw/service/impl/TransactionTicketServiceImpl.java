@@ -361,30 +361,36 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		revTxnHistory.setReversalChargeApplied(reversalDto.isReversalChargeApplied());
 		revTxnHistory.setReversalWithCommission(reversalDto.isRevrsalWithCommission());
 		revTxnHistory.setReversalReason(reversalDto.getReversalReason());
+		
 
 		if (isMcTxn(revTxnHistory) || isLMTxn(revTxnHistory) || isRMTxn(revTxnHistory)) {
 			revTxnHistory.setAutoReversal(reversalDto.isAutoReversal());
 		}
 
-		if (TransactionType.UTILITY_REVERSAL.equals(revTxnHistory.getTransactionType())
-				&& !reversalDto.isRevrsalWithCommission()) {
-			revTxnHistory.setTransactionAmount(AmountUtility.calculateUtilityReversalTxnAmount(
-					transactionHistory.getTransactionTotalAmount(), transactionHistory.getVodafoneComission()));
+		if (TransactionType.UTILITY_REVERSAL.equals(revTxnHistory.getTransactionType())) {
+			if (TransactionSubType.UTILITY_KARAWA.name().equals(revTxnHistory.getNar10ReferenceNum())) {
+				revTxnHistory.setTransactionAmount(transactionHistory.getTransactionTotalAmount());
+			}
+
+			if (!reversalDto.isRevrsalWithCommission()) {
+				revTxnHistory.setTransactionAmount(AmountUtility.calculateUtilityReversalTxnAmount(
+						transactionHistory.getTransactionTotalAmount(), transactionHistory.getVodafoneComission()));
+			}
+
+			if (reversalDto.isRevrsalWithCommission()) {
+				revTxnHistory.setTransactionFee(AmountUtility.convertAmount(transactionHistory.getVodafoneComission()));
+			}
+
+			if (TransactionSubType.UTILITY_KARAWA.name().equals(revTxnHistory.getNar10ReferenceNum())
+					&& transactionHistory.getNar4ReferenceNum() != "0.0") {
+				revTxnHistory.setTransactionAmount(AmountUtility.calculateUtilityReversalTxnAmount(
+						revTxnHistory.getTransactionAmount(),
+						Double.valueOf(transactionHistory.getNar4ReferenceNum())));
+			}
+
 		}
 
-		if (TransactionType.UTILITY_REVERSAL.equals(revTxnHistory.getTransactionType())
-				&& reversalDto.isRevrsalWithCommission()) {
-			revTxnHistory.setTransactionFee(AmountUtility.convertAmount(transactionHistory.getVodafoneComission()));
-		}
-
-		if (TransactionType.UTILITY_REVERSAL.equals(revTxnHistory.getTransactionType())
-				&& TransactionSubType.UTILITY_KARAWA.name().equals(revTxnHistory.getNar10ReferenceNum())
-				&& transactionHistory.getNar4ReferenceNum() != "0.0") {
-			revTxnHistory.setTransactionAmount(AmountUtility.calculateUtilityReversalTxnAmount(
-					revTxnHistory.getTransactionAmount(),
-					Double.valueOf(transactionHistory.getNar4ReferenceNum())));
-		}
-
+		
 		agentLevelData = agentLevelDataRepository.save(agentLevelData);
 		log.info("agentLevelData saved successfully: {}", agentLevelData);
 		ticket.setAgentLevelDataId(String.valueOf(agentLevelData.getAgentLevelId()));
