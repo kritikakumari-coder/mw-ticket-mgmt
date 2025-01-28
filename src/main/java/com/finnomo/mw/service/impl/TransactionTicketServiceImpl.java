@@ -370,6 +370,12 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 				&& !reversalDto.isRevrsalWithCommission()) {
 			revTxnHistory.setTransactionAmount(AmountUtility.calculateUtilityReversalTxnAmount(
 					transactionHistory.getTransactionTotalAmount(), transactionHistory.getVodafoneComission()));
+			if (TransactionSubType.UTILITY_KARAWA.name().equals(revTxnHistory.getNar10ReferenceNum())
+					&& transactionHistory.getNar4ReferenceNum() != "0.0") {
+				revTxnHistory.setTransactionAmount(AmountUtility.calculateUtilityReversalTxnAmount(
+						revTxnHistory.getTransactionAmount(),
+						Double.valueOf(transactionHistory.getNar4ReferenceNum())));
+			}
 		}
 
 		if (TransactionType.UTILITY_REVERSAL.equals(revTxnHistory.getTransactionType())
