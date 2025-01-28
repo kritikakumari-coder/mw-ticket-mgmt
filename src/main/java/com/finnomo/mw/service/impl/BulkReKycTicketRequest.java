@@ -14,6 +14,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
 import com.finnomo.mw.constants.APIConstants;
@@ -94,27 +95,33 @@ public class BulkReKycTicketRequest implements TicketRequest {
 
 	private void processBulkReKycAsync(BulkReKycTicketDTO bulkReKycTicketDTO,
 			BulkReKycCustomRequestDto bulkReKycCustomerRequestDto) {
-		log.info("Custom request : {}", bulkReKycCustomerRequestDto);
-		RestTemplate restTemplate = new RestTemplate();
-		HttpHeaders headers = new HttpHeaders();
-		headers.setContentType(MediaType.APPLICATION_JSON);
-		headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
-		headers.add(ApplicationConstants.CHANNEL, bulkReKycCustomerRequestDto.getChannel().name());
-		headers.add(ApplicationConstants.CUSTOMER_ID, String.valueOf(bulkReKycCustomerRequestDto.getCustomerId()));
-		headers.add(ApplicationConstants.REQUEST_ID, String.valueOf(bulkReKycCustomerRequestDto.getRequestId()));
-		headers.add(ApplicationConstants.CORRELATION_ID, bulkReKycCustomerRequestDto.getCorrelationId());
-		headers.add(ApplicationConstants.DEVICE_ID, bulkReKycCustomerRequestDto.getDeviceId());
-		headers.add(ApplicationConstants.DEVICE_TYPE, bulkReKycCustomerRequestDto.getDeviceType());
-		headers.add(ApplicationConstants.LANGUAGE_NAME, bulkReKycCustomerRequestDto.getLangugage());
+		try {
+			log.info("Custom request : {}", bulkReKycCustomerRequestDto);
+			RestTemplate restTemplate = new RestTemplate();
+			HttpHeaders headers = new HttpHeaders();
+			headers.setContentType(MediaType.APPLICATION_JSON);
+			headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+			headers.add(ApplicationConstants.CHANNEL, bulkReKycCustomerRequestDto.getChannel().name());
+			headers.add(ApplicationConstants.CUSTOMER_ID, String.valueOf(bulkReKycCustomerRequestDto.getCustomerId()));
+			headers.add(ApplicationConstants.REQUEST_ID, String.valueOf(bulkReKycCustomerRequestDto.getRequestId()));
+			headers.add(ApplicationConstants.CORRELATION_ID, bulkReKycCustomerRequestDto.getCorrelationId());
+			headers.add(ApplicationConstants.DEVICE_ID, bulkReKycCustomerRequestDto.getDeviceId());
+			headers.add(ApplicationConstants.DEVICE_TYPE, bulkReKycCustomerRequestDto.getDeviceType());
+			headers.add(ApplicationConstants.LANGUAGE_NAME, bulkReKycCustomerRequestDto.getLangugage());
 
 
-		HttpEntity<Object> entity = new HttpEntity<>(bulkReKycTicketDTO, headers);
-		ResponseEntity<ResponseDTO> processReKycResponse = restTemplate.postForEntity(
-				registrationUrl + APIConstants.API_VERSIONING + APIConstants.PROCESS_REKYC, entity,
-				ResponseDTO.class);
-		log.info("response from registration : {}", processReKycResponse.getBody());
-		ResponseDTO resp = processReKycResponse.getBody();
-		log.info("Response from registration : {}", resp);
+			HttpEntity<Object> entity = new HttpEntity<>(bulkReKycTicketDTO, headers);
+			ResponseEntity<ResponseDTO> processReKycResponse = restTemplate.postForEntity(
+					registrationUrl + APIConstants.API_VERSIONING + APIConstants.PROCESS_REKYC, entity,
+					ResponseDTO.class);
+			log.info("response from registration : {}", processReKycResponse.getBody());
+			ResponseDTO resp = processReKycResponse.getBody();
+			log.info("Response from registration : {}", resp);
+		} catch (RestClientException e) {
+			log.error("Error encountered in rest call : {}", ExceptionUtils.getStackTrace(e));
+		} catch (Exception e) {
+			log.error("Exception occurred in processBulkReKycAsync : {}", ExceptionUtils.getStackTrace(e));
+		}
 	}
 
 	@Override
