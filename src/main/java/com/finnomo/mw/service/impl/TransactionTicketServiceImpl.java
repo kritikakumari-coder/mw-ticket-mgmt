@@ -368,9 +368,6 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		}
 
 		if (TransactionType.UTILITY_REVERSAL.equals(revTxnHistory.getTransactionType())) {
-			if (TransactionSubType.UTILITY_KARAWA.name().equals(revTxnHistory.getNar10ReferenceNum())) {
-				revTxnHistory.setTransactionAmount(transactionHistory.getTransactionTotalAmount());
-			}
 
 			if (!reversalDto.isRevrsalWithCommission()) {
 				revTxnHistory.setTransactionAmount(AmountUtility.calculateUtilityReversalTxnAmount(
@@ -381,16 +378,8 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 				revTxnHistory.setTransactionFee(AmountUtility.convertAmount(transactionHistory.getVodafoneComission()));
 			}
 
-			if (TransactionSubType.UTILITY_KARAWA.name().equals(revTxnHistory.getNar10ReferenceNum())
-					&& transactionHistory.getNar4ReferenceNum() != "0.0") {
-				revTxnHistory.setTransactionAmount(AmountUtility.calculateUtilityReversalTxnAmount(
-						revTxnHistory.getTransactionAmount(),
-						Double.valueOf(transactionHistory.getNar4ReferenceNum())));
-			}
-
 		}
 
-		
 		agentLevelData = agentLevelDataRepository.save(agentLevelData);
 		log.info("agentLevelData saved successfully: {}", agentLevelData);
 		ticket.setAgentLevelDataId(String.valueOf(agentLevelData.getAgentLevelId()));
