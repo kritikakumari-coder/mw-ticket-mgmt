@@ -34,5 +34,6 @@ public class OrganisationServiceChargeDTO implements Serializable {
 	private Double merchantCommissionValueFlat;
 	private String txnSubType;
 	private String commissionSource;
+	private String txnType;
 
 }

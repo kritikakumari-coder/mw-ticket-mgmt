@@ -476,6 +476,7 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 				.slabEnd(orgServiceChargeDTO.getEndRange()).commissionValue(orgServiceChargeDTO.getVodafoneComm())
 				.commissionType(orgServiceChargeDTO.getCommisionType())
 				.dateTimeOfLastUpdate(DateUtility.getCurrentTimeStamp())
+				.txnType(orgServiceChargeDTO.getTxnType())
 				.commissionSource(
 						orgServiceChargeDTO.getCommissionSource() != null ? orgServiceChargeDTO.getCommissionSource()
 								: "MERCHANT")
