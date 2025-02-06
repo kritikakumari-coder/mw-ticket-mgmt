@@ -308,8 +308,6 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		ReversalTransactionHistory revTxnHistory = reversalTxnHistoryService.buildReversalTxnHistory(request,
 				transactionHistory);
 
-		modifyReversalTxnHistory(revTxnHistory);
-
 		AgentLevelData agentLevelData = AgentLevelData.builder().module(requestType)
 				.customerId(transactionHistory.getCustomerId()).recordId(transactionHistory.getTransactionId()).build();
 		agentLevelData.setL1AgentId(String.valueOf(agentDetail.getAgentDetailId()));
@@ -349,6 +347,8 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		revTxnHistory.setReversalChargeApplied(reversalDto.isReversalChargeApplied());
 		revTxnHistory.setReversalWithCommission(reversalDto.isRevrsalWithCommission());
 		revTxnHistory.setReversalReason(reversalDto.getReversalReason());
+
+		modifyReversalTxnHistory(revTxnHistory);
 
 		if (isMcTxn(revTxnHistory) || isLMTxn(revTxnHistory) || isRMTxn(revTxnHistory)) {
 			revTxnHistory.setAutoReversal(reversalDto.isAutoReversal());
