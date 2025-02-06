@@ -348,6 +348,8 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		revTxnHistory.setReversalWithCommission(reversalDto.isRevrsalWithCommission());
 		revTxnHistory.setReversalReason(reversalDto.getReversalReason());
 
+		modifyReversalTxnHistory(revTxnHistory);
+
 		if (isMcTxn(revTxnHistory) || isLMTxn(revTxnHistory) || isRMTxn(revTxnHistory)) {
 			revTxnHistory.setAutoReversal(reversalDto.isAutoReversal());
 		}
@@ -383,6 +385,15 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		sendReversalInitiateNotification(transactionHistory);
 
 		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, saveTicketResponse);
+	}
+
+	private static void modifyReversalTxnHistory(ReversalTransactionHistory revTxnHistory) {
+		if(TransactionType.FUND_TRANSFER_REVERSAL.equals(revTxnHistory.getTransactionType())
+				&& (!revTxnHistory.isReversalWithCommission())){
+				revTxnHistory.setTransactionTotalAmount(revTxnHistory.getTransactionAmount());
+				revTxnHistory.setTransactionFee(0d);
+				revTxnHistory.setVodafoneComission(0d);
+		}
 	}
 
 	private AgentAccessDetailMasterData getAgentAccessDetail(HttpServletRequest request, TicketRequest ticketRequest) {
