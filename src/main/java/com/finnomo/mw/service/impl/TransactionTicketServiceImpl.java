@@ -12,6 +12,7 @@ import java.util.Optional;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
+import com.finnomo.mw.core.enums.TransactionAction;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -272,8 +273,16 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 
 	@Override
 	public ResponseDTO createRefundTicket(HttpServletRequest request, ReversalDto reversalDto) {
-		TransactionHistory transactionHistory = transactionHistoryRepository
-				.findFirstByTransactionId(reversalDto.getTransactionId());
+
+		TransactionHistory transactionHistory = null;
+		if (BORequestType.SALARY_REVERSAL.equals(reversalDto.getTicketCategory())) {
+			transactionHistory = transactionHistoryRepository
+					.findFirstByTransactionIdAndTransactionAction(reversalDto.getTransactionId(),
+							TransactionAction.DEBIT);
+		} else {
+			transactionHistory = transactionHistoryRepository
+					.findFirstByTransactionId(reversalDto.getTransactionId());
+		}
 		ValidatorUtility.isNotNull(transactionHistory, ResponseCodeConstants.NO_TXN_FOUND);
 		reversalDto.setTransactionType(transactionHistory.getTransactionType());
 		

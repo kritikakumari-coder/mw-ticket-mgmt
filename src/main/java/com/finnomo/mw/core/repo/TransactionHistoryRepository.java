@@ -5,6 +5,7 @@ import java.util.List;
 
 import javax.annotation.PostConstruct;
 
+import com.finnomo.mw.core.enums.TransactionAction;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -32,6 +33,7 @@ public class TransactionHistoryRepository {
 	public static final String SAVE = "save";
 
 	private static final String TRANSACTION_ID = "transactionId";
+	public static final String TRANSACTION_ACTION = "transactionAction";
 
 	private String transactionHistoryBaseUrl;
 
@@ -52,6 +54,15 @@ public class TransactionHistoryRepository {
 
 	    ResponseDTO responseDTO = webClient.callCorePost(transactionHistoryBaseUrl.concat(SAVE), transactionHistory,
 				null);
+		return webClient.getFirstInstance(responseDTO, TransactionHistory.class);
+	}
+
+	public TransactionHistory findFirstByTransactionIdAndTransactionAction(String transactionId, TransactionAction transactionAction) {
+		List<SearchCriteria> criterias = Arrays
+				.asList(new SearchCriteria(TRANSACTION_ID, transactionId, SearchOperation.EQUAL),
+						new SearchCriteria(TRANSACTION_ACTION, transactionAction, SearchOperation.EQUAL));
+
+		ResponseDTO responseDTO = webClient.callCorePost(transactionHistoryBaseUrl, criterias, null);
 		return webClient.getFirstInstance(responseDTO, TransactionHistory.class);
 	}
 
