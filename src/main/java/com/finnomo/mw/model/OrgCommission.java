@@ -29,7 +29,7 @@ public class OrgCommission implements Serializable {
 	}
 
 	private Long id;
-	private TxnType txnType;
+	private String txnType;
 	private Double slabStart;
 	private Double slabEnd;
 	private CommssionType commissionType;
