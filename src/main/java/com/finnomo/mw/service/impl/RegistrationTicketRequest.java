@@ -21,15 +21,18 @@ import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.KycLimitMaster;
+import com.finnomo.mw.dto.OcrJourney;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.enums.ClickAction;
 import com.finnomo.mw.enums.LockEventType;
+import com.finnomo.mw.enums.OcrAction;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.mw.repo.KycLimitMasterRepository;
 import com.finnomo.mw.service.NotificationService;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.ValidatorUtility;
+import com.finnomo.mw.utility.WebClientUtility;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -53,6 +56,8 @@ public class RegistrationTicketRequest implements TicketRequest {
 	protected String waitTime;
 	@Autowired
 	private KycLimitMasterRepository kycLimitMasterRepository;
+	@Autowired
+	private WebClientUtility webClientUtility;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -88,8 +93,19 @@ public class RegistrationTicketRequest implements TicketRequest {
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
 			notificationService.sendEmailAndSmsToCustomer(customerId, EngagementConstants.CUSTOMER_KYC_APPROVED, map);
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
-
 			log.info("approvedStatus is Failure");
+			//CR438
+			log.info("checking for approvereason");
+			if(agentActionDto.getApproveReason()!=null &&  (ApplicationConstants.DOCUMENT_REJECTED.equalsIgnoreCase(agentActionDto.getApproveReason()) || ApplicationConstants.SELFIE_EYEGAZE_REJECTED.equalsIgnoreCase(agentActionDto.getApproveReason())))
+			{
+				log.info("create an entry in ocr journey with reject reason : {}",agentActionDto.getApproveReason());
+				OcrJourney ocrJourney =OcrJourney.builder()
+						.mobile(customerProfile.getMobile())
+						.action(OcrAction.RESUBMIT_KYC)
+						.build();
+				webClientUtility.createOcrJourneyForKyc(ocrJourney);
+
+			}
 			kycUpdates.put(CustomerKycRepository.KYC_STATUS, KycStatus.FAILURE);
 			eventLockService.lockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.KYC_REJECTED, customerKyc.getKycStatus(), KycStatus.FAILURE);
 			map.put(ApplicationConstants.REJECTION_REASON, agentActionDto.getApproveReason());

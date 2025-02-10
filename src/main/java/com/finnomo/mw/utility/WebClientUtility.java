@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 import org.apache.commons.collections.MapUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.InputStreamResource;
@@ -24,10 +25,12 @@ import org.springframework.web.util.UriBuilder;
 
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.Ticket;
+import com.finnomo.mw.dto.OcrJourney;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SearchTicketCategoryDto;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
@@ -54,6 +57,12 @@ public class WebClientUtility {
 
 	@Value("${core.onboard.url}")
 	private String coreOnboardBaseUrl;
+	
+	@Value("${qcb.deregister.url}")
+	protected String qcbDeregisterURL;
+	
+	@Value("${registration.url}")
+	private String regBaseUrl;
 
 	public static final String PAGE = "page";
 	public static final String SIZE = "size";
@@ -445,6 +454,21 @@ public class WebClientUtility {
 		log.info("HYSTRIX fallBack method called for url: {}, criteria: {}, params: {}", url, criteria, params);
 		return null;
 
+	}
+
+	public void createOcrJourneyForKyc(OcrJourney ocrJourney ) {
+
+		try
+		{
+			String uri=regBaseUrl+APIConstants.OCR_JOURNEY_FOR_KYC;
+			log.info("calling : {} with ocrJourney : {}" , uri,ocrJourney);
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(ocrJourney).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			log.info("response from reg's createOcrJourneyForKyc : {}" ,responseDTO);
+		}
+		catch (Exception e) {
+			log.info("Exception occurred in createOcrJourneyForKyc : {}",ExceptionUtils.getStackTrace(e));
+		}
 	}
 
 }
