@@ -102,6 +102,7 @@ public class RegistrationTicketRequest implements TicketRequest {
 				OcrJourney ocrJourney =OcrJourney.builder()
 						.mobile(customerProfile.getMobile())
 						.action(OcrAction.RESUBMIT_KYC)
+						.kycRejectionReason(agentActionDto.getApproveReason())
 						.build();
 				webClientUtility.createOcrJourneyForKyc(ocrJourney);
 
