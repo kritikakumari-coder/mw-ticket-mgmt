@@ -86,6 +86,7 @@ public class ResubmitKycTicketRequest implements TicketRequest {
 				OcrJourney ocrJourney =OcrJourney.builder()
 						.mobile(customerProfile.getMobile())
 						.action(OcrAction.RESUBMIT_KYC)
+						.kycRejectionReason(agentActionDto.getApproveReason())
 						.build();
 				webClientUtility.createOcrJourneyForKyc(ocrJourney);
 
