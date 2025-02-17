@@ -1,12 +1,15 @@
 package com.finnomo.mw.service.impl;
 
+import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
+import com.finnomo.mw.dto.ReversalDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ApplicationConstants;
@@ -19,6 +22,7 @@ import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.WebClientUtility;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.util.DefaultUriBuilderFactory;
 
 /**
  * @author sagar.kalra
@@ -37,8 +41,12 @@ public class PaymentService {
 	@Value("${core.internal.payment.url}")
 	private String coreInternalPaymentUrl;
 
+	@Value("${mw.payment.url}")
+	private String mwPaymentUrl;
+
 	public static final String INITIATE_TRANSACTION = "/initiateTransaction";
 	public static final String COMPLETE_TRANSACTION = "/completeTransaction";
+	public static final String PAYMENT_REVERSAL_TICKET = "/reversal-ticket";
 
 	public ResponseDTO initiatePayment(HttpServletRequest request, TransactionHistory transactionHistory) {
 		ResponseDTO responseDTO = webClient.callCorePost(coreInternalPaymentUrl.concat(INITIATE_TRANSACTION),
@@ -94,4 +102,19 @@ public class PaymentService {
 		return passingHeaders;
 	}
 
+	public ResponseDTO reversalTxn(HttpServletRequest request, ReversalDto reversalDto) {
+		try {
+			String token = request.getHeader(ApplicationConstants.X_CORRELATION_ID);
+			String url = mwPaymentUrl + PAYMENT_REVERSAL_TICKET;
+			log.info("hitting bank payment reversal API : {}, correlationID : {}", url, token);
+			HttpHeaders headers = new HttpHeaders();
+			headers.add(ApplicationConstants.REQUEST_ID, request.getHeader(ApplicationConstants.REQUEST_ID));
+			return webClient.callMwPayment(coreInternalPaymentUrl.concat(COMPLETE_TRANSACTION),
+					reversalDto, getPassingHeaders(request));
+		} catch (Exception e) {
+			log.info("Exception caught in bank payment reversal, exception: {}", e.getMessage());
+		}
+		return null;
+
+	}
 }

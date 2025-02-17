@@ -232,6 +232,7 @@ public class TicketRequestFactory {
 		case NO_COMMISSION_POSTING:
 			ticketRequest = atmCommissionPostingTicketRequest;
 			break;
+		case QPAY_TXN_REVERSAL:
 		case SALARY_REVERSAL:
 			ticketRequest = salaryReversal;
 			break;
