@@ -24,5 +24,7 @@ public class MerchantFunctionalityDTO {
 	private Boolean cashInPOS;
 	
 	private Boolean customerPaymentPOS;
+	private Boolean fundTransferBoCapabilities;
+	private Boolean fundTransferApiCapabilities;
 
 }

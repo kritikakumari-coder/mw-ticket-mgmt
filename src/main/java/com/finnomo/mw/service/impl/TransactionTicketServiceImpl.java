@@ -12,6 +12,7 @@ import java.util.Optional;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
+import com.finnomo.mw.core.enums.TransactionAction;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -94,6 +95,9 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 
 	@Value("${sms.call.center.help.details}")
 	private String smscustomerCareHelp;
+
+	@Value("${fund.transfer.reversal.time}")
+	private Integer fundTransferReversalTime;
 
 	@Autowired
 	private TransactionHistoryRepository transactionHistoryRepository;
@@ -269,8 +273,16 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 
 	@Override
 	public ResponseDTO createRefundTicket(HttpServletRequest request, ReversalDto reversalDto) {
-		TransactionHistory transactionHistory = transactionHistoryRepository
-				.findFirstByTransactionId(reversalDto.getTransactionId());
+
+		TransactionHistory transactionHistory = null;
+		if (BORequestType.SALARY_REVERSAL.equals(reversalDto.getTicketCategory())) {
+			transactionHistory = transactionHistoryRepository
+					.findFirstByTransactionIdAndTransactionAction(reversalDto.getTransactionId(),
+							TransactionAction.DEBIT);
+		} else {
+			transactionHistory = transactionHistoryRepository
+					.findFirstByTransactionId(reversalDto.getTransactionId());
+		}
 		ValidatorUtility.isNotNull(transactionHistory, ResponseCodeConstants.NO_TXN_FOUND);
 		reversalDto.setTransactionType(transactionHistory.getTransactionType());
 		
@@ -345,6 +357,8 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		revTxnHistory.setReversalWithCommission(reversalDto.isRevrsalWithCommission());
 		revTxnHistory.setReversalReason(reversalDto.getReversalReason());
 
+		modifyReversalTxnHistory(revTxnHistory);
+
 		if (isMcTxn(revTxnHistory) || isLMTxn(revTxnHistory) || isRMTxn(revTxnHistory)) {
 			revTxnHistory.setAutoReversal(reversalDto.isAutoReversal());
 		}
@@ -380,6 +394,15 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		sendReversalInitiateNotification(transactionHistory);
 
 		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, saveTicketResponse);
+	}
+
+	private static void modifyReversalTxnHistory(ReversalTransactionHistory revTxnHistory) {
+		if(TransactionType.FUND_TRANSFER_REVERSAL.equals(revTxnHistory.getTransactionType())
+				&& (!revTxnHistory.isReversalWithCommission())){
+				revTxnHistory.setTransactionTotalAmount(revTxnHistory.getTransactionAmount());
+				revTxnHistory.setTransactionFee(0d);
+				revTxnHistory.setVodafoneComission(0d);
+		}
 	}
 
 	private AgentAccessDetailMasterData getAgentAccessDetail(HttpServletRequest request, TicketRequest ticketRequest) {
@@ -491,6 +514,14 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 	}
 
 	private void validateTransactionHistory(TransactionHistory txnHistory) {
+		if (TransactionType.FUND_TRANSFER.equals(txnHistory.getTransactionType())) {
+			if (DateUtility.getHourDifference(txnHistory.getTransactionDateTime().getTime(),
+					System.currentTimeMillis()) > fundTransferReversalTime) {
+				throw new ValidationException(ResponseCodeConstants.REVERSAL_TIME_THRESHOLD_EXCEEDED);
+			} else
+				return;
+		}
+
 		if ((ApplicationConstants.LM.equalsIgnoreCase(txnHistory.getNar4ReferenceNum())
 				|| ApplicationConstants.RM.equalsIgnoreCase(txnHistory.getNar4ReferenceNum()))
 				&& TransactionType.REMITTANCE.equals(txnHistory.getTransactionType())
@@ -533,7 +564,7 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 				|| "RM".equalsIgnoreCase(nar4RefNo)))
 				|| TransactionType.PEERTOBANK_TRANSFER.equals(txnType) || TransactionType.BANK_CASHOUT.equals(txnType)
 				|| TransactionType.PEERTOPEER_INWARD_TRANSFER.equals(txnType)
-				|| TransactionType.SALARY_DISBURSAL.equals(txnType)
+				|| TransactionType.FUND_TRANSFER.equals(txnType)
 				|| TransactionType.SSM_CUSTOMER_CASHIN.equals(txnType) || TransactionType.REMITTANCE.equals(txnType)
 				|| TransactionType.MERCHANT_TO_BANK.equals(txnType));
 	}
