@@ -7,6 +7,8 @@ import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
+import com.finnomo.mw.enums.Channel;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -202,6 +204,9 @@ public class CompletionTicketRequest implements TicketRequest {
 		} else if (ApplicationConstants.REJECTED_STATUS.equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())
 				&& ApplicationConstants.APPROVED_STATUS.equals(agentActionDto.getApproveStatus().toString())) {
 			responseCode = ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY;
+			if(Channel.QPAY.equals(transactionHistory.getChannel())){
+				responseCode = ResponseCodeConstants.SUCCESS_CODE;
+			}
 			if (isDeregistered(request, transactionHistory)) {
 				paymentService.chargeBackInUnSettle(request, transactionHistory, null, null);
 				return responseDTOBuilder.build(responseCode);
@@ -284,6 +289,9 @@ public class CompletionTicketRequest implements TicketRequest {
 							transactionHistory.getTransactionType(), entity);
 					ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
 					responseDTO = response.getBody();
+					if(Channel.QPAY.equals(transactionHistory.getChannel())){
+						responseCode = ObjectUtils.isEmpty(responseDTO)?responseCode:responseDTO.getStatusCode();
+					}
 					log.info("Response for txn completion : {}", responseDTO);
 				}
 			}
