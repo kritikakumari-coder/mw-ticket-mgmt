@@ -6,11 +6,13 @@ import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
+import com.finnomo.mw.core.enums.WpsConsentStatus;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.CustomerProfile.UserType;
 import com.finnomo.mw.core.model.RolesAccessMapping.TicketStatus;
@@ -76,7 +78,21 @@ public class UpdateWpsConsentTicketRequest implements TicketRequest {
 		if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 			log.info("approvedStatus is Success");
 			consent.setTicketStatus(TicketStatus.APPROVED);
-			sendCommunicationForConsentRemoval(Utility.getRequestId(request) , customerProfile, consent.getEmployerOrgId());
+			if(WpsConsentStatus.ACCEPTED.equals(consent.getStatus()))
+			{
+				log.info("marking customer profile as wps enabled.");
+				customerProfile.setIsWpsEnabled(Boolean.TRUE);
+				if(StringUtils.isEmpty(customerProfile.getVirtualIban()))
+				{
+					customerProfile.setVirtualIban("VIBAN_INPROCESS");
+				}
+			}
+			else
+			{
+				log.info("marking customer profile as wps disabled.");
+				customerProfile.setIsWpsEnabled(Boolean.FALSE);
+				sendCommunicationForConsentRemoval(Utility.getRequestId(request) , customerProfile, consent.getEmployerOrgId());
+			}
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 			log.info("approvedStatus is Failure");
@@ -86,7 +102,9 @@ public class UpdateWpsConsentTicketRequest implements TicketRequest {
 			log.info("approvedStatus is neither Success not Failure");
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
 		}
-		
+		log.info("saving profile with wps details : {}",customerProfile);
+		customerProfileRepository.save(customerProfile);
+		log.info("saved profile with wps details.");
 		log.info("saving wpsConsent : {}",consent);
 		consent = wpsConsentRepository.save(consent);
 		log.info("saved wpsConsent.");
