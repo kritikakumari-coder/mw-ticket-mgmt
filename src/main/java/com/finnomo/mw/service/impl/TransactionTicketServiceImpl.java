@@ -26,6 +26,7 @@ import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.enums.SettlementStatus;
 import com.finnomo.mw.core.enums.TransactionStatus;
 import com.finnomo.mw.core.enums.TransactionSubStatus;
+import com.finnomo.mw.core.enums.TransactionSubType;
 import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.AgentDetail.AgentLevel;
 import com.finnomo.mw.core.model.AgentLevelData;
@@ -64,6 +65,7 @@ import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.service.TransactionTicketService;
 import com.finnomo.mw.service.UpdateTicketService;
 import com.finnomo.mw.service.UserBasedMessageService;
+import com.finnomo.mw.utility.AmountUtility;
 import com.finnomo.mw.utility.DateUtility;
 import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.ValidatorUtility;
@@ -98,6 +100,21 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 
 	@Value("${fund.transfer.reversal.time}")
 	private Integer fundTransferReversalTime;
+
+	@Value("${kahramaa.reversal.time}")
+	private  Integer kahramaaReversalTime;
+
+	@Value("${qatar.cool.reversal.time}")
+	private  Integer qatarCoolReversalTime;
+
+	@Value("${karawa.reversal.time}")
+	private  Integer karawaReversalTime;
+
+	@Value("${prepaid.reversal.time}")
+	private  Integer prepaidReversalTime;
+
+	@Value("${postpaid.reversal.time}")
+	private  Integer  postpaidReversalTime;
 
 	@Autowired
 	private TransactionHistoryRepository transactionHistoryRepository;
@@ -357,10 +374,30 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		revTxnHistory.setReversalWithCommission(reversalDto.isRevrsalWithCommission());
 		revTxnHistory.setReversalReason(reversalDto.getReversalReason());
 
+
 		modifyReversalTxnHistory(revTxnHistory);
 
 		if (isMcTxn(revTxnHistory) || isLMTxn(revTxnHistory) || isRMTxn(revTxnHistory)) {
 			revTxnHistory.setAutoReversal(reversalDto.isAutoReversal());
+		}
+
+		if (TransactionType.UTILITY_REVERSAL.equals(revTxnHistory.getTransactionType())) {
+			revTxnHistory.setTransactionTotalAmount(transactionHistory.getTransactionTotalAmount());
+			revTxnHistory.setTransactionFee(AmountUtility.convertAmount(transactionHistory.getVodafoneComission()));
+			revTxnHistory.setVodafoneComission(
+					reversalDto.isRevrsalWithCommission() ? transactionHistory.getVodafoneComission() : 0.0d);
+
+			if (!reversalDto.isRevrsalWithCommission()) {
+				revTxnHistory.setTransactionAmount(AmountUtility.calculateUtilityReversalTxnAmount(
+						transactionHistory.getTransactionTotalAmount(), transactionHistory.getVodafoneComission()));
+			}
+
+			if (reversalDto.isRevrsalWithCommission()
+					&& TransactionSubType.UTILITY_KARAWA.equals(transactionHistory.getTransactionSubType())) {
+				revTxnHistory.setTransactionAmount(transactionHistory.getTransactionTotalAmount());
+			}
+
+
 		}
 
 		agentLevelData = agentLevelDataRepository.save(agentLevelData);
@@ -547,6 +584,20 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 			if (!Optional.ofNullable(txnHistory.getPayeeCustomerId()).isPresent()
 					|| !Optional.ofNullable(txnHistory.getPayeeMobileNum()).isPresent()) {
 				throw new ValidationException(ResponseCodeConstants.PAYEE_DETAILS_NOT_FOUND);
+			}
+		} else if (TransactionType.UTILITY.equals(txnHistory.getTransactionType())) {
+
+			if (TransactionSubType.RECHARGE_POSTPAID_MERCHANT.equals(txnHistory.getTransactionSubType()) ||
+					TransactionSubType.RECHARGE_POSTPAID_MERCHANT.equals(txnHistory.getTransactionSubType())) {
+				throw new ValidationException(ResponseCodeConstants.TXN_TYPE_NOT_ALLOWED_FOR_REVERSAL);
+			}
+
+			if (!DateUtility.getDaysDifference(txnHistory.getTransactionDateTime(),
+					getConfiguredDaysForVendor(txnHistory.getTransactionSubType()))) {
+				log.info(
+						"validateTxnHistory Utility reversal threshold reached for vendor:{}",
+						txnHistory.getTransactionSubType());
+				throw new ValidationException(ResponseCodeConstants.REVERSAL_TIME_THRESHOLD_EXCEEDED);
 			}
 		} else {
 			if (!isTxnTypeValid(txnHistory.getTransactionType(), txnHistory.getNar4ReferenceNum()))
@@ -746,6 +797,25 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		ValidatorUtility.isNotNull(saveTicketResponse, ResponseCodeConstants.EXCEPTION_CODE);
 
 		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, saveTicketResponse);
+	}
+
+	public  Integer getConfiguredDaysForVendor(TransactionSubType transactionSubType) {
+		switch (transactionSubType) {
+			case RECHARGE_POSTPAID:
+			case RECHARGE_POSTPAID_MERCHANT:
+				return postpaidReversalTime;
+			case RECHARGE_PREPAID:
+			case RECHARGE_PREPAID_MERCHANT:
+				return prepaidReversalTime;
+			case QATAR_COOL:
+				return qatarCoolReversalTime;
+			case KAHRAMAA:
+				return kahramaaReversalTime;
+			case UTILITY_KARAWA:
+				return karawaReversalTime;
+			default:
+				return null;
+		}
 	}
 
 }

@@ -36,6 +36,9 @@ public class RefundTicketRequest implements TicketRequest {
 	@Autowired
 	private IMTPaymentReversalService imtPaymentReversalService;
 
+	@Autowired
+	PaymentService paymentService;
+
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 
@@ -80,6 +83,15 @@ public class RefundTicketRequest implements TicketRequest {
 				log.error("exception in : IMT reversalTxn : {}", e.getMessage());
 			}
 			break;
+		case UTILITY:
+			log.info("doing {} reversal with reversalDTO : {}", reversalDto.getTransactionType(), reversalDto);
+			try {
+				responseDTO = paymentService.reversalTxn(request, reversalDto);
+			} catch (Exception ex) {
+				log.error("exception in : {} reversalTxn : {}", reversalDto.getTransactionType(), ex.getMessage());
+			}
+			break;
+
 		case MERCHANT_TO_BANK:	
 		case PEERTOBANK_TRANSFER:
 			log.info("doing p2b/M2B reversal");
