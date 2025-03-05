@@ -464,6 +464,7 @@ public ResponseDTO callMwPayment(String fullUrl, Object bodyData, Map<String, St
 				}
 			}
 		}).retrieve().bodyToMono(ResponseDTO.class).block();
+	}
 	public void createOcrJourneyForKyc(OcrJourney ocrJourney ) {
 
 		try
