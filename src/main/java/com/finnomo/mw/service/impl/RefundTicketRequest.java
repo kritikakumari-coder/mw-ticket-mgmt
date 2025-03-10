@@ -78,7 +78,7 @@ public class RefundTicketRequest implements TicketRequest {
 
 		if(ObjectUtils.isEmpty(reversalDto.getTransactionType())) {
 			log.info("v1 reversalDto : {}", reversalDto);
-			ReversalTransactionHistory reversalTransactionHistory = reversalTransactionHistoryRepository.findFirstByTransactionId(reversalDto.getTransactionId());
+			ReversalTransactionHistory reversalTransactionHistory = reversalTransactionHistoryRepository.findFirstByReversalTransactionId(reversalDto.getTransactionId());
 			log.info("v2 reversalTransactionHistory : {}", reversalTransactionHistory);
 			if (!ObjectUtils.isEmpty(reversalTransactionHistory)) {
 				reversalDto.setTransactionType(reversalTransactionHistory.getTransactionType());
