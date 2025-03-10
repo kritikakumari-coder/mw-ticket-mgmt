@@ -2,6 +2,8 @@ package com.finnomo.mw.service.impl;
 
 import javax.servlet.http.HttpServletRequest;
 
+import com.finnomo.mw.core.model.ReversalTransactionHistory;
+import com.finnomo.mw.core.repo.ReversalTransactionHistoryRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -22,6 +24,7 @@ import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.ValidatorUtility;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.util.ObjectUtils;
 
 @Service
 @Slf4j
@@ -38,6 +41,9 @@ public class RefundTicketRequest implements TicketRequest {
 
 	@Autowired
 	PaymentService paymentService;
+
+	@Autowired
+	ReversalTransactionHistoryRepository reversalTransactionHistoryRepository;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -69,6 +75,15 @@ public class RefundTicketRequest implements TicketRequest {
 
 		ResponseDTO responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
 		log.info("reversalDto final  : {} ",reversalDto );
+
+		if(ObjectUtils.isEmpty(reversalDto.getTransactionType())) {
+			ReversalTransactionHistory reversalTransactionHistory = reversalTransactionHistoryRepository.findFirstByTransactionId(reversalDto.getTransactionId());
+			if (!ObjectUtils.isEmpty(reversalTransactionHistory)) {
+				reversalDto.setTransactionType(reversalTransactionHistory.getTransactionType());
+			} else {
+				return responseDTOBuilder.build(ResponseCodeConstants.FAILURE_CODE);
+			}
+		}
 		switch (reversalDto.getTransactionType()) {
 		case REMITTANCE:
 			try {
