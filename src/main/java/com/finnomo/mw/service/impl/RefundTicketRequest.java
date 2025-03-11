@@ -78,7 +78,7 @@ public class RefundTicketRequest implements TicketRequest {
 
 		if(ObjectUtils.isEmpty(reversalDto.getTransactionType())) {
 			log.info("v1 reversalDto : {}", reversalDto);
-			ReversalTransactionHistory reversalTransactionHistory = reversalTransactionHistoryRepository.findFirstByReversalTransactionId(reversalDto.getTransactionId());
+			ReversalTransactionHistory reversalTransactionHistory = reversalTransactionHistoryRepository.findFirstByParentTxnId(reversalDto.getTransactionId());
 			log.info("v2 reversalTransactionHistory : {}", reversalTransactionHistory);
 			if (!ObjectUtils.isEmpty(reversalTransactionHistory)) {
 				reversalDto.setTransactionType(reversalTransactionHistory.getTransactionType());
@@ -103,6 +103,7 @@ public class RefundTicketRequest implements TicketRequest {
 			}
 			break;
 		case PEER_TO_MERCHANT_REVERSAL:
+		case PEER_TO_MERCHANT:
 			log.info("doing p2m reversal with reversalDTO : {}",reversalDto);
 			try {
 				responseDTO = paymentService.reversalTxn(request, reversalDto);
