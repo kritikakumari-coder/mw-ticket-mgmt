@@ -48,7 +48,7 @@ public class RefundTicketRequest implements TicketRequest {
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 
-		log.info("Taking action on ticket id : {}", agentActionDto.getTicketId());
+		log.info("Taking action on ticket id : {} and agentActionDto : {}", agentActionDto.getTicketId(),agentActionDto);
 		if (!ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 			log.info("status is not success, so returning back");
 			return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
