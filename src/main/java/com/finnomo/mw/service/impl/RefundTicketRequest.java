@@ -49,13 +49,18 @@ public class RefundTicketRequest implements TicketRequest {
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 
 		log.info("Taking action on ticket id : {} and agentActionDto : {}", agentActionDto.getTicketId(),agentActionDto);
+
 		if (!ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
+			Ticket ticket = agentActionDto.getTicket();
+			log.info("inside RefundTicketRequest ");
+			ReversalDto reversalDto = Utility.getObjectFromTicketData(ticket.getTicketData(), ReversalDto.class);
+			log.info("reversalDto : {} ",reversalDto );
 			log.info("status is not success, so returning back");
 			return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
 		}
 		
 		Ticket ticket = agentActionDto.getTicket();
-		
+
 		log.info("insisde RefundTicketRequest ");
 		ReversalDto reversalDto = Utility.getObjectFromTicketData(ticket.getTicketData(), ReversalDto.class);
 		log.info("reversalDto : {} ",reversalDto );
