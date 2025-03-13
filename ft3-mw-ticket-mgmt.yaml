@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mw-ticket-mgmt
+  #namespace: dev-middleware
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mw-ticket-mgmt
+  template:
+    metadata:
+      labels:
+        app: mw-ticket-mgmt
+    spec:
+      containers:
+      - name: mw-ticket-mgmt
+        image: acripaydev.azurecr.io/mw-ticket-mgmt
+        
+        
+        ports:
+        - containerPort: 8080
+        - containerPort: 8081
+        - containerPort: 8082
+        env:
+       # - name: JDBC_URL
+        #  value: jdbc:properties:/etc/config/jdbc.properties
+        - name: DB_DRIVER
+          value: oracle.jdbc.driver.OracleDriver
+        
+        - name: JDBC_URL
+          valueFrom:
+            configMapKeyRef:
+              name: db-config
+              key: JDBC_URL
+          #value: jdbc:oracle:thin:@//10.0.4.73:1521/ServiceName=IPAYMWDB
+          #value: jdbc:oracle:thin:@//10.0.4.73:1521/IPAYMWDB
+
+        
+        envFrom:
+        - secretRef:
+            name: middleware-config-server
+
+        
+       
