@@ -77,5 +77,7 @@ public class ApplicationConstants {
 	public static final String COMMA = ",";
 
 	public static final String SIGNATORY_SHAREHOLDER_ADDITION = "SIGNATORY_SHAREHOLDER_ADDITION";
+	public static final String DOCUMENT_REJECTED = "DOCUMENT";
+	public static final String SELFIE_EYEGAZE_REJECTED = "SELFIE_EYEGAZE";
 
 }
