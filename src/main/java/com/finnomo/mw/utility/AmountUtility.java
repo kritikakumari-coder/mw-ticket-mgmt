@@ -24,4 +24,9 @@ public class AmountUtility {
 				.setScale(2, RoundingMode.HALF_EVEN).doubleValue();
 	}
 
+	public static Double calculateUtilityReversalTxnAmount(Double totalAmount, Double fee) {
+		return BigDecimal.valueOf(convertAmount(totalAmount) - convertAmount(fee)).setScale(2, RoundingMode.HALF_EVEN)
+				.doubleValue();
+	}
+
 }

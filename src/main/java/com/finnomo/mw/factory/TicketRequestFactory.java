@@ -22,6 +22,7 @@ import com.finnomo.mw.service.impl.DelinkAccountServiceRequest;
 import com.finnomo.mw.service.impl.DeregisterTicketRequest;
 import com.finnomo.mw.service.impl.ExtendCashback;
 import com.finnomo.mw.service.impl.ManualAdjustment;
+import com.finnomo.mw.service.impl.ManualKycTicketRequest;
 import com.finnomo.mw.service.impl.ManualRegistration;
 import com.finnomo.mw.service.impl.MerchantCRExpiryUpdateTicketRequest;
 import com.finnomo.mw.service.impl.MerchantUpgradeTicketRequest;
@@ -147,6 +148,8 @@ public class TicketRequestFactory {
 	private BulkReKycTicketRequest bulkReKycTicketRequest;
 	@Autowired
 	private ReKycTicketRequest reKycTicketRequest;
+	@Autowired
+	private ManualKycTicketRequest manualKycTicketRequest;
 
 	public TicketRequest getInstance(BORequestType requestType) {
 		TicketRequest ticketRequest = null;
@@ -308,6 +311,8 @@ public class TicketRequestFactory {
 			break;
 		case RE_KYC:
 			ticketRequest = reKycTicketRequest;
+		case MANUAL_KYC:
+			ticketRequest = manualKycTicketRequest;
 			break;
 		default:
 			break;

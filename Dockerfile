@@ -1,4 +1,4 @@
-FROM adoptopenjdk:11-jre-hotspot
+FROM acripaydev.azurecr.io/adoptopenjdk:11-jre-hotspot
 WORKDIR /
 ENV TZ="Asia/Qatar"
 COPY target/*.jar ticket-mgmt-1.0.jar

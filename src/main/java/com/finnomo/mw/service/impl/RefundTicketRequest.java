@@ -4,6 +4,7 @@ import javax.servlet.http.HttpServletRequest;
 
 import com.finnomo.mw.core.model.ReversalTransactionHistory;
 import com.finnomo.mw.core.repo.ReversalTransactionHistoryRepository;
+import com.finnomo.mw.core.repo.ReversalTransactionHistoryRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -43,7 +44,7 @@ public class RefundTicketRequest implements TicketRequest {
 	PaymentService paymentService;
 
 	@Autowired
-	ReversalTransactionHistoryRepository reversalTransactionHistoryRepository;
+    ReversalTransactionHistoryRepository reversalTransactionHistoryRepository;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -117,7 +118,16 @@ public class RefundTicketRequest implements TicketRequest {
 			}
 			break;
 
-		case MERCHANT_TO_BANK:	
+		case UTILITY:
+			log.info("doing {} reversal with reversalDTO : {}", reversalDto.getTransactionType(), reversalDto);
+			try {
+				responseDTO = paymentService.reversalTxn(request, reversalDto);
+			} catch (Exception ex) {
+				log.error("exception in : {} reversalTxn : {}", reversalDto.getTransactionType(), ex.getMessage());
+			}
+			break;
+
+		case MERCHANT_TO_BANK:
 		case PEERTOBANK_TRANSFER:
 			log.info("doing p2b/M2B reversal");
 			try {

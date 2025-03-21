@@ -1,13 +1,10 @@
 package com.finnomo.mw.service.impl;
 
-import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
-import com.finnomo.mw.constants.APIConstants;
-import com.finnomo.mw.dto.ReversalDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -15,16 +12,14 @@ import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
-import com.finnomo.mw.core.model.ReversalTransactionHistory;
 import com.finnomo.mw.core.model.TransactionHistory;
 import com.finnomo.mw.dto.CompleteTransactionHistoryDTO;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.ReversalDto;
 import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.WebClientUtility;
 
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.reactive.function.client.WebClient;
-import org.springframework.web.util.DefaultUriBuilderFactory;
 
 /**
  * @author sagar.kalra
@@ -43,15 +38,12 @@ public class PaymentService {
 	@Value("${core.internal.payment.url}")
 	private String coreInternalPaymentUrl;
 
-	@Value("${payment.url}")
+	@Value("${mw.payment.url}")
 	private String mwPaymentUrl;
-
-	@Autowired
-	private WebClient webClientRef;
 
 	public static final String INITIATE_TRANSACTION = "/initiateTransaction";
 	public static final String COMPLETE_TRANSACTION = "/completeTransaction";
-	public static final String PAYMENT_REVERSAL_TICKET = "/reversal-ticket";
+public static final String PAYMENT_REVERSAL_TICKET = "/reversal-ticket";
 
 	public ResponseDTO initiatePayment(HttpServletRequest request, TransactionHistory transactionHistory) {
 		ResponseDTO responseDTO = webClient.callCorePost(coreInternalPaymentUrl.concat(INITIATE_TRANSACTION),
@@ -108,26 +100,18 @@ public class PaymentService {
 	}
 
 	public ResponseDTO reversalTxn(HttpServletRequest request, ReversalDto reversalDto) {
-		ResponseDTO responseEntity = null;
 		try {
 			String token = request.getHeader(ApplicationConstants.X_CORRELATION_ID);
-			String mwPayment = mwPaymentUrl + APIConstants.API_VERSIONING + APIConstants.REVERSAL_TICKET;
-			log.info("hitting bank payment reversal API : {}, correlationID : {}", mwPayment, token);
-
-			log.info("Executing url :{} with body : {}", mwPayment, reversalDto);
-			responseEntity = webClientRef.post().uri(mwPayment)
-					.header(ApplicationConstants.CHANNEL, ApplicationConstants.WEB)
-					.bodyValue(reversalDto).exchange().flatMap(res -> {
-						return res.bodyToMono(ResponseDTO.class);
-					}).block();
-
-			log.info("response from Core : {} ", responseEntity);
+			String url = mwPaymentUrl + PAYMENT_REVERSAL_TICKET;
+			log.info("hitting payment reversal API : {}, correlationID : {}", url, token);
+			HttpHeaders headers = new HttpHeaders();
+			headers.add(ApplicationConstants.REQUEST_ID, request.getHeader(ApplicationConstants.REQUEST_ID));
+			return webClient.callMwPayment(url,
+					reversalDto, getPassingHeaders(request));
 		} catch (Exception e) {
-			log.error("Error fetching data from payment", e);
-			responseEntity.setStatusCode(ResponseCodeConstants.EXCEPTION_CODE);
+			log.info("Exception caught in reversalTxn, exception: {}", e.getMessage());
 		}
-		log.info("response from Core : {} ", responseEntity);
-		return responseEntity;
+		return null;
 
 	}
 }
