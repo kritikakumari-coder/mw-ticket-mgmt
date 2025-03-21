@@ -112,7 +112,7 @@ public class PaymentService {
 		try {
 			String token = request.getHeader(ApplicationConstants.X_CORRELATION_ID);
 			String mwPayment = mwPaymentUrl + APIConstants.API_VERSIONING + APIConstants.REVERSAL_TICKET;
-			log.info("hitting bank payment reversal API : {}, correlationID : {}", mwPayment, token);
+			log.info("hitting payment reversal API : {}, correlationID : {}", mwPayment, token);
 
 			log.info("Executing url :{} with body : {}", mwPayment, reversalDto);
 			responseEntity = webClientRef.post().uri(mwPayment)
