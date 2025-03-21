@@ -2,6 +2,8 @@ package com.finnomo.mw.service.impl;
 
 import javax.servlet.http.HttpServletRequest;
 
+import com.finnomo.mw.core.model.ReversalTransactionHistory;
+import com.finnomo.mw.core.repo.ReversalTransactionHistoryRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -22,6 +24,7 @@ import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.ValidatorUtility;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.util.ObjectUtils;
 
 @Service
 @Slf4j
@@ -39,17 +42,25 @@ public class RefundTicketRequest implements TicketRequest {
 	@Autowired
 	PaymentService paymentService;
 
+	@Autowired
+	ReversalTransactionHistoryRepository reversalTransactionHistoryRepository;
+
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 
-		log.info("Taking action on ticket id : {}", agentActionDto.getTicketId());
+		log.info("Taking action on ticket id : {} and agentActionDto : {}", agentActionDto.getTicketId(),agentActionDto);
+
 		if (!ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
+			Ticket ticket = agentActionDto.getTicket();
+			log.info("inside RefundTicketRequest ");
+			ReversalDto reversalDto = Utility.getObjectFromTicketData(ticket.getTicketData(), ReversalDto.class);
+			log.info("reversalDto : {} ",reversalDto );
 			log.info("status is not success, so returning back");
 			return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
 		}
 		
 		Ticket ticket = agentActionDto.getTicket();
-		
+
 		log.info("insisde RefundTicketRequest ");
 		ReversalDto reversalDto = Utility.getObjectFromTicketData(ticket.getTicketData(), ReversalDto.class);
 		log.info("reversalDto : {} ",reversalDto );
@@ -69,6 +80,19 @@ public class RefundTicketRequest implements TicketRequest {
 
 		ResponseDTO responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
 		log.info("reversalDto final  : {} ",reversalDto );
+
+		if(ObjectUtils.isEmpty(reversalDto.getTransactionType())) {
+			log.info("v1 reversalDto : {}", reversalDto);
+			ReversalTransactionHistory reversalTransactionHistory = reversalTransactionHistoryRepository.findFirstByReversalTransactionId(reversalDto.getTransactionId());
+			log.info("v2 reversalTransactionHistory : {}", reversalTransactionHistory);
+			if (!ObjectUtils.isEmpty(reversalTransactionHistory)) {
+				reversalDto.setTransactionType(reversalTransactionHistory.getTransactionType());
+				reversalDto.setTransactionId(reversalTransactionHistory.getParentTransactionId());
+				log.info("v3 reversalDto post fetch reversal txn : {}", reversalDto);
+			} else {
+				return responseDTOBuilder.build(ResponseCodeConstants.FAILURE_CODE);
+			}
+		}
 		switch (reversalDto.getTransactionType()) {
 		case REMITTANCE:
 			try {
@@ -84,6 +108,7 @@ public class RefundTicketRequest implements TicketRequest {
 			}
 			break;
 		case PEER_TO_MERCHANT_REVERSAL:
+		case PEER_TO_MERCHANT:
 			log.info("doing p2m reversal with reversalDTO : {}",reversalDto);
 			try {
 				responseDTO = paymentService.reversalTxn(request, reversalDto);
