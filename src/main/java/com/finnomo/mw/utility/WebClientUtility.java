@@ -57,10 +57,10 @@ public class WebClientUtility {
 
 	@Value("${core.onboard.url}")
 	private String coreOnboardBaseUrl;
-	
+
 	@Value("${qcb.deregister.url}")
 	protected String qcbDeregisterURL;
-	
+
 	@Value("${registration.url}")
 	private String regBaseUrl;
 
