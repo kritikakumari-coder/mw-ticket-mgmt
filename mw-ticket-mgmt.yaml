@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: mw-ticket-mgmt
-        image: acripaydev.azurecr.io/mw-ticket-mgmt
+        image: acripaydevqc01.azurecr.io/mw-ticket-mgmt
         
         
         ports:
@@ -43,9 +43,9 @@ spec:
 
         resources:
           requests:
-            cpu: "600m"
-            memory: "2400Mi"
+            cpu: "0.1"
+            memory: "800Mi"
           limits:
-            cpu: "1000m"
-            memory: "3100Mi"
+            cpu: "1"
+            memory: "2Gi"
        
