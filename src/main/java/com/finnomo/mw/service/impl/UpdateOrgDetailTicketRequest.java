@@ -484,6 +484,7 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 				.merchantCommissionValue(orgServiceChargeDTO.getMerchantCommissionValue())
 				.merchantCommissionValueFlat(orgServiceChargeDTO.getMerchantCommissionValueFlat())
 				.txnSubType(orgServiceChargeDTO.getTxnSubType())
+				.chargedOn(StringUtils.isEmpty(orgServiceChargeDTO.getChargedOn())?"TRANSACTION_AMOUNT" : orgServiceChargeDTO.getChargedOn())
 				.commissionSource(orgServiceChargeDTO.getCommissionSource()).build()
 
 		).collect(Collectors.toList());
