@@ -51,7 +51,7 @@ public class AtnResolutionTicketRequest implements TicketRequest{
 			log.info("txnHistory : {}",txnHistory);
 			if(txnHistory==null)
 			{
-				log.info("no txn hoistory found for ticketId : {}",ticketId);
+				log.info("no txn history found for ticketId : {}",ticketId);
 				return responseDTOBuilder.build(ResponseCodeConstants.FAILURE_CODE);
 			}
 
@@ -72,7 +72,7 @@ public class AtnResolutionTicketRequest implements TicketRequest{
 			else if(ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus()))
 			{
 				log.info("ticket is rejected, marking transaction as failed and closing the ticket.");
-				txnHistory.setTransactionStatus(TransactionStatus.FAILED);
+				txnHistory.setTransactionStatus(TransactionStatus.FAILURE);
 				log.info("saving txnHistory with failed status : {}",txnHistory);
 				transactionHistoryRepository.save(txnHistory);
 				log.info("saved txnHistory with failed status.");
@@ -86,7 +86,6 @@ public class AtnResolutionTicketRequest implements TicketRequest{
 
 	@Override
 	public String getAgentModule() {
-		// TODO Auto-generated method stub
 		return "ADD_MONEY_CONDITION_RESOLUTION";
 	}
 
