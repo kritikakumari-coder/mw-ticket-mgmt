@@ -19,4 +19,5 @@ import lombok.NoArgsConstructor;
 public class ManualWpsSubmitReqDTO {
 
 	private Long orgId;
+	private String ccNo;
 }
