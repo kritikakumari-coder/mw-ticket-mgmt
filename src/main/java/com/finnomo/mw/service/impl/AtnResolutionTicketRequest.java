@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import com.finnomo.mw.constants.APIConstants;
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.enums.TransactionStatus;
 import com.finnomo.mw.core.model.TransactionHistory;
@@ -65,7 +66,7 @@ public class AtnResolutionTicketRequest implements TicketRequest{
 				headers.add("Channel", "WEB");
 				HttpEntity<Object> entity = new HttpEntity<>(txnHistory, headers);
 				ResponseEntity<ResponseDTO> atnResolutionResponseEntity = restTemplate
-						.postForEntity(bankPaymentUrl
+						.postForEntity(bankPaymentUrl + APIConstants.API_WEB_VERSIONING
 								+ APIConstants.ATN_RESOLUTION, entity, ResponseDTO.class);
 				log.info("response from bank payment : {}", atnResolutionResponseEntity);
 			}
