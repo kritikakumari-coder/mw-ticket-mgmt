@@ -100,7 +100,7 @@ public class WebClientUtility {
 	
 	
 
-	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+//	@HystrixCommand(fallbackMethod = "coreServiceFallback")
 	public ResponseEntity<Object> viewTicket(String url, Long ticketId) {
 
 		URI uri = new DefaultUriBuilderFactory(ticketingSystemUrl).builder().path(url).build(ticketId);
