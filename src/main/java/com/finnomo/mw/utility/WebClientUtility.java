@@ -101,11 +101,13 @@ public class WebClientUtility {
 	
 
 //	@HystrixCommand(fallbackMethod = "coreServiceFallback")
-	public ResponseEntity<Object> viewTicket(String url, Long ticketId) {
+	public ResponseDTO viewTicket(String url, Long ticketId) {
 
 		URI uri = new DefaultUriBuilderFactory(ticketingSystemUrl).builder().path(url).build(ticketId);
-		return webClientBuilder.build().get().uri(uri).retrieve().toEntity(Object.class).block();
-
+		ResponseDTO responseDTO = webClientBuilder.build().get().uri(uri).retrieve().bodyToMono(ResponseDTO.class)
+				.block();
+		checkCoreException(responseDTO);
+		return responseDTO;
 	}
 
 	@HystrixCommand(fallbackMethod = "coreServiceFallback")

@@ -82,7 +82,9 @@ public class TicketController {
 	@Operation(summary = "This API is used to search a single Ticket from the system based on the ticket Id")
 	public ResponseEntity<Object> viewTicket(@PathVariable("ticketId") Long ticketId) {
 		String url = VIEW;
-		return webClientUtility.viewTicket(url, ticketId);
+		ResponseDTO responseDTO =  webClientUtility.viewTicket(url, ticketId);
+		log.info("Returning response from view ticket API : {}", responseDTO);
+		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}
 
 	@PostMapping(value = CATEGORIES)
