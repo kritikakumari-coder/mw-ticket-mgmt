@@ -150,6 +150,8 @@ public class TicketRequestFactory {
 	private ReKycTicketRequest reKycTicketRequest;
 	@Autowired
 	private ManualKycTicketRequest manualKycTicketRequest;
+	@Autowired
+	private PartnerSettlementRate partnerSettlementRate;
 
 	public TicketRequest getInstance(BORequestType requestType) {
 		TicketRequest ticketRequest = null;
