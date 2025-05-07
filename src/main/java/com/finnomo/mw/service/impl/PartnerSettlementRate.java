@@ -67,6 +67,8 @@ public class PartnerSettlementRate implements TicketRequest{
 		HttpHeaders headers = new HttpHeaders();
 		headers.setContentType(MediaType.APPLICATION_JSON);
 		headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+		headers.set("agentId", Utility.getAgentId(request));
+		headers.set("channel", Utility.getChannel(request).name());
 		HttpEntity<Object> entity = new HttpEntity<>(settlementDto, headers);
 		log.info("calling imt service");
 		ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
