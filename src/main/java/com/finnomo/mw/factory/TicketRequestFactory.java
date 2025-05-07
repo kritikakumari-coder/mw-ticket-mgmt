@@ -31,6 +31,7 @@ import com.finnomo.mw.service.impl.OffusSettlementCBQ;
 import com.finnomo.mw.service.impl.OrgKycTicketRequest;
 import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.P2PInwardTransferReversalService;
+import com.finnomo.mw.service.impl.PartnerSettlementRate;
 import com.finnomo.mw.service.impl.PeriodicRejectTransferServiceImpl;
 import com.finnomo.mw.service.impl.QcbTechTicketRequest;
 import com.finnomo.mw.service.impl.ReKycTicketRequest;
@@ -315,6 +316,9 @@ public class TicketRequestFactory {
 			ticketRequest = reKycTicketRequest;
 		case MANUAL_KYC:
 			ticketRequest = manualKycTicketRequest;
+			break;
+		case PARTNER_SETTLEMET_RATE:
+			ticketRequest = partnerSettlementRate;
 			break;
 		default:
 			break;
