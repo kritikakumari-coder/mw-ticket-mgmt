@@ -83,7 +83,7 @@ public class PartnerSettlementRate implements TicketRequest{
 
 	@Override
 	public String getAgentModule() {
-		return "update_partner_settlement_rate";
+		return "PARTNER_SETTLEMET_RATE";
 	}
 
 }
