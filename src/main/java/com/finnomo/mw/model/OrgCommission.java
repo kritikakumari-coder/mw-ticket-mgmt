@@ -3,6 +3,7 @@ package com.finnomo.mw.model;
 import java.io.Serializable;
 import java.sql.Timestamp;
 
+import com.finnomo.mw.enums.ChargedOnType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -42,5 +43,5 @@ public class OrgCommission implements Serializable {
 	private Double merchantCommissionValue;
 	private Double merchantCommissionValueFlat;
 	private String txnSubType;
-	private String chargedOn;
+	private ChargedOnType chargedOn;
 }

@@ -2,6 +2,7 @@ package com.finnomo.mw.dto;
 
 import java.io.Serializable;
 
+import com.finnomo.mw.enums.ChargedOnType;
 import com.finnomo.mw.model.OrgCommission.CommssionType;
 
 import lombok.AllArgsConstructor;
@@ -35,6 +36,6 @@ public class OrganisationServiceChargeDTO implements Serializable {
 	private String txnSubType;
 	private String commissionSource;
 	private String txnType;
-	private String chargedOn;
+	private ChargedOnType chargedOn;
 
 }
