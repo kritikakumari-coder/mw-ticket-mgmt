@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 
+import com.finnomo.mw.enums.ChargedOnType;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.ObjectUtils;
@@ -484,6 +485,7 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 				.merchantCommissionValue(orgServiceChargeDTO.getMerchantCommissionValue())
 				.merchantCommissionValueFlat(orgServiceChargeDTO.getMerchantCommissionValueFlat())
 				.txnSubType(orgServiceChargeDTO.getTxnSubType())
+				.chargedOn(orgServiceChargeDTO.getChargedOn()==null? ChargedOnType.TRANSACTION_AMOUNT : orgServiceChargeDTO.getChargedOn())
 				.commissionSource(orgServiceChargeDTO.getCommissionSource()).build()
 
 		).collect(Collectors.toList());
