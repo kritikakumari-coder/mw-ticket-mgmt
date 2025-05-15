@@ -52,5 +52,6 @@ public class APIConstants {
 	public static final String OCR_JOURNEY_FOR_KYC = "/v1/createOcrJourneyForKyc";//cr438
 	//wps pdd
 	public static final String UPDATE_M2P_ENTITIES = "/checkAndUpdateM2PEntities";
+	public static final String PARTNER_SETTLEMENT_RATE = "/partnerSettlementRate";
 
 }
