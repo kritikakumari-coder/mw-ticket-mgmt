@@ -50,5 +50,7 @@ public class APIConstants {
     public static final String PROCESS_REKYC = "/processReKyc";
 	public static final String REVERSAL_TICKET = "/reversal-ticket";
 	public static final String OCR_JOURNEY_FOR_KYC = "/v1/createOcrJourneyForKyc";//cr438
+	//wps pdd
+	public static final String UPDATE_M2P_ENTITIES = "/checkAndUpdateM2PEntities";
 
 }

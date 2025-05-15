@@ -64,7 +64,7 @@ public class RemoveConsentServiceImpl implements TicketRequest {
 			log.info("approvedStatus is Success");
 			consent.setReferanceId(String.valueOf(agentActionDto.getTicketId()));
 			consent.setStatus(WpsConsentStatus.REMOVED);
-			consent.setRemovedBy(agentActionDto.getAgentId());
+			consent.setUpdatedBy(agentActionDto.getAgentId());
 			consent.setTicketStatus(TicketStatus.APPROVED);
 			sendCommunicationForConsentRemoval(Utility.getRequestId(request) , customerProfile, consent.getEmployerOrgId());
 			notifyConsentUpdate(request, consent, customerProfile);
