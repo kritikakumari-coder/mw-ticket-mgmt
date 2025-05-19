@@ -46,3 +46,16 @@ spec:
           limits:
             cpu: "1000m"
             memory: "3100Mi"
+        
+        livenessProbe:
+          httpGet:
+            path: /ticket-mgmt/actuator/health
+            port: 8080
+          initialDelaySeconds: 50
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /ticket-mgmt/actuator/health
+            port: 8080
+          initialDelaySeconds: 70
+          periodSeconds: 5
