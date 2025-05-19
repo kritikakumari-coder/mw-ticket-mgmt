@@ -112,6 +112,12 @@ public class UpdateOrgFunctionalityTicketRequest implements TicketRequest {
 			rolesAccessMapping.setFundTransferCapabilitiesBO(orgUpdateFunctionalityDto
 					.getFunctionality().getFundTransferBoCapabilities());
 		}
+		if (orgUpdateFunctionalityDto.getFunctionality() != null
+				&& orgUpdateFunctionalityDto.getFunctionality().getInternationalRemittance() != null) {
+			log.info("International remittance for Roles AccessMapping for org ID: {}", customerId);
+			rolesAccessMapping.setInternationalRemittance(orgUpdateFunctionalityDto
+					.getFunctionality().getInternationalRemittance());
+		}
 
 		rolesAccessMappingRepository.save(rolesAccessMapping);
 		if (orgUpdateFunctionalityDto.getFunctionality() != null
