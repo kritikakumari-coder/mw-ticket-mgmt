@@ -317,7 +317,7 @@ public class TicketRequestFactory {
 		case MANUAL_KYC:
 			ticketRequest = manualKycTicketRequest;
 			break;
-		case PARTNER_SETTLEMET_RATE:
+		case PARTNER_SETTLEMENT_RATE:
 			ticketRequest = partnerSettlementRate;
 			break;
 		default:
