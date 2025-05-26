@@ -51,6 +51,8 @@ import com.finnomo.mw.service.impl.UpdateOrgFunctionalityTicketRequest;
 import com.finnomo.mw.service.impl.UpdateWpsConsentTicketRequest;
 import com.finnomo.mw.service.impl.UpgradeAccountServiceRequest;
 
+import static com.finnomo.mw.constants.APIConstants.PARTNER_SETTLEMENT_RATE;
+
 @Service
 public class TicketRequestFactory {
 
