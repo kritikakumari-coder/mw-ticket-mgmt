@@ -323,7 +323,7 @@ public class TicketRequestFactory {
 		case UPDATE_WPS_CONSENT:
 			ticketRequest = updateWpsConsentTicketRequest;
 			break;
-		case PARTNER_SETTLEMET_RATE:
+		case PARTNER_SETTLEMENT_RATE:
 			ticketRequest = partnerSettlementRate;
 			break;
 		default:
