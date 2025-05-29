@@ -183,8 +183,8 @@ public class CompletionTicketRequest implements TicketRequest {
 					HttpHeaders headers = new HttpHeaders();
 					headers.setContentType(MediaType.APPLICATION_JSON);
 					headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
-
-					if(transactionHistory.getTransactionStatus().equals(TransactionStatus.PENDING)
+					log.info("Transaction Status {} ", transactionHistory.getTransactionStatus());
+					if(transactionHistory.getTransactionStatus().name().equals(TransactionStatus.PENDING.name())
 						&& transactionHistory.getNar4ReferenceNum().equalsIgnoreCase(VendorCodeEnum.TP.name())){
 
 						url = mwImtPaymentUrl + CANCEL_TRANSACTON;
