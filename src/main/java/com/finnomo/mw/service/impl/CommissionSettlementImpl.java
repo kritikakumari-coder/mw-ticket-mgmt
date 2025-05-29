@@ -55,9 +55,11 @@ public class CommissionSettlementImpl implements TicketRequest {
 			vendorCodeList.add(VendorCodeEnum.GE);
 			vendorCodeList.add(VendorCodeEnum.MC);
 			vendorCodeList.add(VendorCodeEnum.LM);
+			vendorCodeList.add(VendorCodeEnum.TP);
 			vendorCodeList.add(VendorCodeEnum.VFQ_GE);
 			vendorCodeList.add(VendorCodeEnum.VFQ_MC);
 			vendorCodeList.add(VendorCodeEnum.VFQ_LM);
+			vendorCodeList.add(VendorCodeEnum.VFQ_TP);
 
 			// For IMT commission settlement
 			if (vendorCodeList.contains(commissionSettlementHistory.getCommissionVendor())) {
