@@ -177,35 +177,7 @@ public class CompletionTicketRequest implements TicketRequest {
 				else {
 					log.info("pending txn completion started for txnId: {} and txnType: {}",
 							transactionHistory.getTransactionId(), transactionHistory.getTransactionType());
-
-					String url = "";
-					RestTemplate restTemplate = new RestTemplate();
-					HttpHeaders headers = new HttpHeaders();
-					headers.setContentType(MediaType.APPLICATION_JSON);
-					headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
-					log.info("Transaction Status {} ", transactionHistory.getTransactionStatus());
-					if(transactionHistory.getTransactionStatus().name().equals(TransactionStatus.PENDING.name())
-						&& transactionHistory.getNar4ReferenceNum().equalsIgnoreCase(VendorCodeEnum.TP.name())){
-
-						url = mwImtPaymentUrl + CANCEL_TRANSACTON;
-
-						IMTCancelTransDTO imtCancelTransDTO = IMTCancelTransDTO.builder()
-								.txnId(transactionHistory.getTransactionId())
-								.otherSystemTxnId(transactionHistory.getReferenceNum())
-								.vendorCode(transactionHistory.getNar4ReferenceNum())
-								.reason(agentActionDto.getApproveComment()).build();
-
-						HttpEntity<Object> entity = new HttpEntity<>(imtCancelTransDTO, headers);
-						log.info("Transaction cancellation started for Vendor : {} and RestCall : {}", transactionHistory.getNar4ReferenceNum(), entity);
-						ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
-						responseDTO = response.getBody();
-						if (responseDTO == null || responseDTO.getStatusCode() < ResponseCodeConstants.SUCCESS_CODE) {
-							log.error("Error while performing action for ticket id : {}", agentActionDto.getTicketId());
-								return responseDTO;
-						}
-					}
-
-					url = mwPaymentUrl + ApplicationConstants.TXN_COMPLETION;
+					String url = mwPaymentUrl + ApplicationConstants.TXN_COMPLETION;
 					log.info("Url : {} to call another service.", url);
 
 					TxnCompletionDTO txnCompletionDto = new TxnCompletionDTO();
@@ -214,6 +186,10 @@ public class CompletionTicketRequest implements TicketRequest {
 					txnCompletionDto.setRemarks(agentActionDto.getApproveComment());
 					txnCompletionDto.setTransactionId(transactionHistory.getTransactionId());
 
+					RestTemplate restTemplate = new RestTemplate();
+					HttpHeaders headers = new HttpHeaders();
+					headers.setContentType(MediaType.APPLICATION_JSON);
+					headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
 					HttpEntity<Object> entity = new HttpEntity<>(txnCompletionDto, headers);
 					log.info(
 							"Transaction completion started for SUCCESS from L1 & L2 on txnType : {} and RestCall : {}",
@@ -292,7 +268,36 @@ public class CompletionTicketRequest implements TicketRequest {
 				} else {
 					log.info("pending txn completion started for txnId: {} and txnType: {}",
 							transactionHistory.getTransactionId(), transactionHistory.getTransactionType());
-					String url = mwPaymentUrl + ApplicationConstants.TXN_COMPLETION;
+
+					String url = "";
+
+					RestTemplate restTemplate = new RestTemplate();
+					HttpHeaders headers = new HttpHeaders();
+					headers.setContentType(MediaType.APPLICATION_JSON);
+					headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+
+					log.info("Transaction Status {} ", transactionHistory.getTransactionStatus());
+					if(transactionHistory.getTransactionStatus().name().equals(TransactionStatus.PENDING.name())
+							&& transactionHistory.getNar4ReferenceNum().equalsIgnoreCase(VendorCodeEnum.TP.name())){
+
+						url = mwImtPaymentUrl + CANCEL_TRANSACTON;
+
+						IMTCancelTransDTO imtCancelTransDTO = IMTCancelTransDTO.builder()
+								.txnId(transactionHistory.getTransactionId())
+								.otherSystemTxnId(transactionHistory.getReferenceNum())
+								.vendorCode(transactionHistory.getNar4ReferenceNum())
+								.reason(agentActionDto.getApproveComment()).build();
+
+						HttpEntity<Object> entity = new HttpEntity<>(imtCancelTransDTO, headers);
+						log.info("Transaction cancellation started for Vendor : {} and RestCall : {}", transactionHistory.getNar4ReferenceNum(), entity);
+						ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
+						responseDTO = response.getBody();
+						if (responseDTO == null || responseDTO.getStatusCode() < ResponseCodeConstants.SUCCESS_CODE) {
+							log.error("Error while performing action for ticket id : {}", agentActionDto.getTicketId());
+							return responseDTO;
+						}
+					}
+					url = mwPaymentUrl + ApplicationConstants.TXN_COMPLETION;
 					log.info("Url : {} to call another service.", url);
 
 					TxnCompletionDTO txnCompletionDto = new TxnCompletionDTO();
@@ -301,11 +306,8 @@ public class CompletionTicketRequest implements TicketRequest {
 					txnCompletionDto.setRemarks(agentActionDto.getApproveComment());
 					txnCompletionDto.setTransactionId(transactionHistory.getTransactionId());
 
-					RestTemplate restTemplate = new RestTemplate();
-					HttpHeaders headers = new HttpHeaders();
-					headers.setContentType(MediaType.APPLICATION_JSON);
-					headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
 					HttpEntity<Object> entity = new HttpEntity<>(txnCompletionDto, headers);
+
 					log.info(
 							"Transaction completion started for SUCCESS from L1 & L2 on txnType : {} and RestCall : {}",
 							transactionHistory.getTransactionType(), entity);
