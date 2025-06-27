@@ -8,6 +8,7 @@ import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.service.impl.AddMoneyViaVibanServiceImpl;
 import com.finnomo.mw.service.impl.AmlUpdateTicketRequest;
 import com.finnomo.mw.service.impl.AtmCommissionPostingTicketRequest;
+import com.finnomo.mw.service.impl.AtnResolutionTicketRequest;
 import com.finnomo.mw.service.impl.AuthorizationReversalImpl;
 import com.finnomo.mw.service.impl.B2BMoneyMovementServiceImpl;
 import com.finnomo.mw.service.impl.BulkReKycTicketRequest;
@@ -154,6 +155,8 @@ public class TicketRequestFactory {
 	private ReKycTicketRequest reKycTicketRequest;
 	@Autowired
 	private ManualKycTicketRequest manualKycTicketRequest;
+	@Autowired
+	private AtnResolutionTicketRequest atnResolutionTicketRequest;
 	@Autowired
 	private UpdateWpsConsentTicketRequest updateWpsConsentTicketRequest;
 	@Autowired
@@ -327,6 +330,9 @@ public class TicketRequestFactory {
 			break;
 		case PARTNER_SETTLEMENT_RATE:
 			ticketRequest = partnerSettlementRate;
+			break;
+		case ADD_MONEY_CONDITION_RESOLUTION:
+			ticketRequest = atnResolutionTicketRequest;
 			break;
 		default:
 			break;
