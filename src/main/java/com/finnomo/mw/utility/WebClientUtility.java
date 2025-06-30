@@ -12,11 +12,13 @@ import java.util.Map.Entry;
 
 import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.reactive.function.client.WebClient.Builder;
@@ -29,6 +31,7 @@ import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
+import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.OcrJourney;
 import com.finnomo.mw.dto.ResponseDTO;
@@ -63,6 +66,9 @@ public class WebClientUtility {
 
 	@Value("${registration.url}")
 	private String regBaseUrl;
+
+	@Value("${iban.auto.allocation}")
+	private Boolean ibanAutoAllocation;
 
 	public static final String PAGE = "page";
 	public static final String SIZE = "size";
@@ -477,6 +483,25 @@ public ResponseDTO callMwPayment(String fullUrl, Object bodyData, Map<String, St
 		}
 		catch (Exception e) {
 			log.info("Exception occurred in createOcrJourneyForKyc : {}",ExceptionUtils.getStackTrace(e));
+		}
+	}
+
+	//pdd59
+	@Async
+	public void allocateIban(CustomerProfile customerProfile, String corrId) {
+		log.info("inside allocateIban with corrId : {}", corrId);
+		MDC.put(ApplicationConstants.CORRELATION_ID_FOR_LOGGING, corrId);
+		log.info("ibanAutoAllocation : {}", ibanAutoAllocation);
+		if (Boolean.TRUE.equals(ibanAutoAllocation)) {
+			try {
+				String uri = regBaseUrl + APIConstants.ALLOCATE_IBAN + "?isAutoAllocation=" + ibanAutoAllocation;
+				log.info("calling : {} with customerProfile : {}", uri, customerProfile);
+				ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(customerProfile).retrieve()
+						.bodyToMono(ResponseDTO.class).block();
+				log.info("response from reg's allocateIban : {}", responseDTO);
+			} catch (Exception e) {
+				log.error("Exception occurred in allocateIban : {}", ExceptionUtils.getStackTrace(e));
+			}
 		}
 	}
 
