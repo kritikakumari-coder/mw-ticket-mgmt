@@ -32,6 +32,7 @@ import com.finnomo.mw.service.impl.OffusSettlementCBQ;
 import com.finnomo.mw.service.impl.OrgKycTicketRequest;
 import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.P2PInwardTransferReversalService;
+import com.finnomo.mw.service.impl.PartnerSettlementRate;
 import com.finnomo.mw.service.impl.PeriodicRejectTransferServiceImpl;
 import com.finnomo.mw.service.impl.QcbTechTicketRequest;
 import com.finnomo.mw.service.impl.ReKycTicketRequest;
@@ -153,6 +154,8 @@ public class TicketRequestFactory {
 	private ManualKycTicketRequest manualKycTicketRequest;
 	@Autowired
 	private AtnResolutionTicketRequest atnResolutionTicketRequest;
+	@Autowired
+	private PartnerSettlementRate partnerSettlementRate;
 
 	public TicketRequest getInstance(BORequestType requestType) {
 		TicketRequest ticketRequest = null;
@@ -319,6 +322,9 @@ public class TicketRequestFactory {
 			break;
 		case ADD_MONEY_CONDITION_RESOLUTION:
 			ticketRequest = atnResolutionTicketRequest;
+			break;
+		case PARTNER_SETTLEMENT_RATE:
+			ticketRequest = partnerSettlementRate;
 			break;
 		default:
 			break;
