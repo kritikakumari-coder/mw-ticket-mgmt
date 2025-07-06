@@ -418,6 +418,7 @@ public class WebClientUtility {
 	}
 
 	public ResponseDTO callCorePost(String fullUrl, Object bodyData, Map<String, String> passingheaders) {
+		log.info("callCorePost(), fullUrl: {}, bodyData: {}, passingheaders: {}", fullUrl, bodyData, passingheaders);
 		return webClientBuilder.build().post().uri(fullUrl).bodyValue(bodyData).headers(httpHeaders -> {
 			if (MapUtils.isNotEmpty(passingheaders)) {
 				for (Entry<String, String> entry : passingheaders.entrySet()) {
