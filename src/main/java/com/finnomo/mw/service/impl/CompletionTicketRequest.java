@@ -372,6 +372,7 @@ public class CompletionTicketRequest implements TicketRequest {
 								? TransactionType.UTILITY_KAHRAMAA
 								: TransactionType.valueOf(transactionHistory.getTransactionSubType().name()));
 			ResponseDTO responseDTO = userValidationService.userValidation(request, userValidationDto);
+			log.info("Response from user validation for deregistered check: {}", responseDTO);
 			if (responseDTO.getStatusCode().equals(ResponseCodeConstants.NO_CUSTOMER_PROFILE_FOUND_CODE))
 				return true;
 		} catch (Exception e) {
