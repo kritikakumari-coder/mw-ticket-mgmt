@@ -34,6 +34,7 @@ public class TransactionHistoryRepository {
 
 	private static final String TRANSACTION_ID = "transactionId";
 	public static final String TRANSACTION_ACTION = "transactionAction";
+	public static final String TICKET_NUM = "ticketNum";
 
 	private String transactionHistoryBaseUrl;
 
@@ -61,6 +62,14 @@ public class TransactionHistoryRepository {
 		List<SearchCriteria> criterias = Arrays
 				.asList(new SearchCriteria(TRANSACTION_ID, transactionId, SearchOperation.EQUAL),
 						new SearchCriteria(TRANSACTION_ACTION, transactionAction, SearchOperation.EQUAL));
+
+		ResponseDTO responseDTO = webClient.callCorePost(transactionHistoryBaseUrl, criterias, null);
+		return webClient.getFirstInstance(responseDTO, TransactionHistory.class);
+	}
+
+	public TransactionHistory findFirstByTicketId(String ticketId) {
+		List<SearchCriteria> criterias = Arrays
+				.asList(new SearchCriteria(TICKET_NUM, ticketId, SearchOperation.EQUAL));
 
 		ResponseDTO responseDTO = webClient.callCorePost(transactionHistoryBaseUrl, criterias, null);
 		return webClient.getFirstInstance(responseDTO, TransactionHistory.class);
