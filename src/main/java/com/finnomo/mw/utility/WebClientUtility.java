@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import com.finnomo.mw.dto.*;
 import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,11 +31,6 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.Ticket;
-import com.finnomo.mw.dto.OcrJourney;
-import com.finnomo.mw.dto.ResponseDTO;
-import com.finnomo.mw.dto.SearchTicketCategoryDto;
-import com.finnomo.mw.dto.SearchUserTicketDTO;
-import com.finnomo.mw.dto.ViewTicketCategoryDto;
 import com.finnomo.mw.exception.WebClientException;
 import com.netflix.hystrix.contrib.javanica.annotation.HystrixCommand;
 
@@ -63,6 +59,10 @@ public class WebClientUtility {
 
 	@Value("${registration.url}")
 	private String regBaseUrl;
+
+
+	@Value("${mw.account.profile.url}")
+	private String mwProfileBaseUrl;
 
 	public static final String PAGE = "page";
 	public static final String SIZE = "size";
@@ -418,6 +418,7 @@ public class WebClientUtility {
 	}
 
 	public ResponseDTO callCorePost(String fullUrl, Object bodyData, Map<String, String> passingheaders) {
+		log.info("callCorePost(), fullUrl: {}, bodyData: {}, passingheaders: {}", fullUrl, bodyData, passingheaders);
 		return webClientBuilder.build().post().uri(fullUrl).bodyValue(bodyData).headers(httpHeaders -> {
 			if (MapUtils.isNotEmpty(passingheaders)) {
 				for (Entry<String, String> entry : passingheaders.entrySet()) {
@@ -479,5 +480,23 @@ public class WebClientUtility {
 			log.info("Exception occurred in createOcrJourneyForKyc : {}",ExceptionUtils.getStackTrace(e));
 		}
 	}
+
+
+	public ResponseDTO updateTransactionStatusForPendingLinkStatus(String apiPath, R2PRequestDto dto) {
+		try {
+			String uri = mwProfileBaseUrl.concat(apiPath);
+			log.info("uri: {}", uri);
+			ResponseDTO responseDto =  webClientBuilder.build().post().uri(uri).bodyValue(
+							dto).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			log.info("received response from account profile service {}", responseDto);
+			return responseDto;
+		} catch (Exception e) {
+			log.error("Exception caught in updateTransactionStatusForPendingLinkStatus(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+
+
 
 }

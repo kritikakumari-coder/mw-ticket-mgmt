@@ -53,4 +53,7 @@ public class APIConstants {
 	public static final String ATN_RESOLUTION = "/atnResolution";
 	public static final String PARTNER_SETTLEMENT_RATE = "/partnerSettlementRate";
 
+	//for r2p account-mgmt
+	public static final String  UPDATE_TRANSACTION_STATUS_IN_R2P = "/r2p-update-transaction-status";
+
 }
