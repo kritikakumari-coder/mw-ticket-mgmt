@@ -66,7 +66,7 @@ public class OrgIbanTicketRequest implements TicketRequest{
 		} catch (Exception e) {
 			log.error("Exception occurred in takeAction of CustIbanTicketRequest : {}",
 					ExceptionUtils.getStackTrace(e));
-			return responseDTOBuilder.build(ResponseCodeConstants.FAILURE_CODE);
+			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
 		}
     }
 
