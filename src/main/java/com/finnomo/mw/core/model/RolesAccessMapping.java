@@ -65,4 +65,6 @@ public class RolesAccessMapping {
 
 	private Boolean fundTransferCapabilitiesAPI;
 
+	private Boolean internationalRemittance;
+
 }
