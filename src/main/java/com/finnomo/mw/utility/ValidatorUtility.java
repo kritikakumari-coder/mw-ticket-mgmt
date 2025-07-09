@@ -64,4 +64,8 @@ public class ValidatorUtility {
 		}
 	}
 
+	public static boolean isNotNullAndEmpty(Object obj) {
+		return obj != null && !obj.toString().isEmpty();
+	}
+
 }
