@@ -13,6 +13,10 @@ spec:
       labels:
         app: mw-ticket-mgmt
     spec:
+      hostAliases:
+        - ip: "10.20.94.20"
+          hostnames:
+            - "app.ft4.ipay.vodafone.com.qa"
       containers:
       - name: mw-ticket-mgmt
         image: acripaydev.azurecr.io/mw-ticket-mgmt
@@ -43,9 +47,9 @@ spec:
 
         resources:
           requests:
-            cpu: "600m"
-            memory: "2400Mi"
+            cpu: "100m"
+            memory: "800Mi"
           limits:
             cpu: "1000m"
-            memory: "3100Mi"
+            memory: "2Gi"
        
