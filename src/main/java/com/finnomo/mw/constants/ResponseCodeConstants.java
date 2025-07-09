@@ -52,5 +52,5 @@ public class ResponseCodeConstants {
 	public static final int FAILURE_CODE = 4007;
 	public static final int PARKED_TXN_CODE = 22982;
 	public static final int REVERSAL_TXN_PENDING_PARKED = 9780;
-
+	public static final int IBAN_ALLOCATED_SUCCESS = 20001;
 }

@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import javax.servlet.http.HttpServletRequest;
+
 import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.MDC;
@@ -33,8 +35,10 @@ import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.Ticket;
+import com.finnomo.mw.dto.AllocateIbanRequestDTO;
 import com.finnomo.mw.dto.OcrJourney;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.SearchTicketCategoryDto;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.dto.ViewTicketCategoryDto;
@@ -51,6 +55,8 @@ public class WebClientUtility {
 	private ObjectMapper objectMapper;
 	@Autowired
 	private Builder webClientBuilder;
+	@Autowired
+	private ResponseDTOBuilder responseDTOBuilder;
 
 	@Value("${core.ticket.url}")
 	private String ticketingSystemUrl;
@@ -69,6 +75,9 @@ public class WebClientUtility {
 
 	@Value("${iban.auto.allocation}")
 	private Boolean ibanAutoAllocation;
+
+	@Value("${mw.payment.url}")
+	private String mwPaymentUrl;
 
 	public static final String PAGE = "page";
 	public static final String SIZE = "size";
@@ -489,19 +498,54 @@ public ResponseDTO callMwPayment(String fullUrl, Object bodyData, Map<String, St
 	//pdd59
 	@Async
 	public void allocateIban(CustomerProfile customerProfile, String corrId) {
-		log.info("inside allocateIban with corrId : {}", corrId);
 		MDC.put(ApplicationConstants.CORRELATION_ID_FOR_LOGGING, corrId);
+		log.info("inside allocateIban with corrId : {}", corrId);
 		log.info("ibanAutoAllocation : {}", ibanAutoAllocation);
 		if (Boolean.TRUE.equals(ibanAutoAllocation)) {
 			try {
-				String uri = regBaseUrl + APIConstants.ALLOCATE_IBAN + "?isAutoAllocation=" + ibanAutoAllocation;
-				log.info("calling : {} with customerProfile : {}", uri, customerProfile);
-				ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(customerProfile).retrieve()
+				String uri = regBaseUrl + APIConstants.ALLOCATE_IBAN;
+				AllocateIbanRequestDTO allocateIbanRequestDTO = AllocateIbanRequestDTO.builder()
+						.customerProfile(customerProfile)
+						.isAutoAllocation(ibanAutoAllocation)
+						.build();
+				log.info("calling : {} with allocateIbanRequestDTO : {}", uri, allocateIbanRequestDTO);
+				ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(allocateIbanRequestDTO).retrieve()
 						.bodyToMono(ResponseDTO.class).block();
 				log.info("response from reg's allocateIban : {}", responseDTO);
 			} catch (Exception e) {
 				log.error("Exception occurred in allocateIban : {}", ExceptionUtils.getStackTrace(e));
 			}
+		}
+	}
+
+	public ResponseDTO allocateIban(AllocateIbanRequestDTO allocateIbanRequestDTO) {
+		log.info("inside allocateIban with allocateIbanRequestDTO : {}", allocateIbanRequestDTO);
+		try {
+			String uri = regBaseUrl + APIConstants.ALLOCATE_IBAN;
+			log.info("calling : {} ", uri);
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(allocateIbanRequestDTO)
+					.retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			log.info("response from reg's allocateIban : {}", responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.error("Exception occurred in allocateIban : {}", ExceptionUtils.getStackTrace(e));
+			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
+		}
+	}
+
+	public ResponseDTO completeTransaction(HttpServletRequest request, AllocateIbanRequestDTO allocateIbanRequestDTO) {
+		try {
+			String uri = mwPaymentUrl + APIConstants.COMPLETE_IBAN_REQUEST_TXN;
+			log.info("calling : {} with allocateIbanRequestDTO : {}", uri, allocateIbanRequestDTO);
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(allocateIbanRequestDTO)
+					.retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			log.info("response from payment's completeTransaction : {}", responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.error("Exception occurred in completeTransaction : {}", ExceptionUtils.getStackTrace(e));
+			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
 		}
 	}
 
