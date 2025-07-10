@@ -213,6 +213,7 @@ public class TicketRequestFactory {
 		case ORG_DORMAT_UNLOCK:
 		case ORG_PERMANENT_LOCK:
 		case ORG_PERMANENT_UNLOCK:
+		case TEMP_UNLOCK:
 			ticketRequest = upgradeAccountServiceRequest;
 			break;
 		case CLAIM_ACCOUNT:
