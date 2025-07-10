@@ -52,8 +52,6 @@ import com.finnomo.mw.service.impl.UpdateOrgFunctionalityTicketRequest;
 import com.finnomo.mw.service.impl.UpdateWpsConsentTicketRequest;
 import com.finnomo.mw.service.impl.UpgradeAccountServiceRequest;
 
-import static com.finnomo.mw.constants.APIConstants.PARTNER_SETTLEMENT_RATE;
-
 @Service
 public class TicketRequestFactory {
 
@@ -325,14 +323,14 @@ public class TicketRequestFactory {
 		case MANUAL_KYC:
 			ticketRequest = manualKycTicketRequest;
 			break;
+		case ADD_MONEY_CONDITION_RESOLUTION:
+			ticketRequest = atnResolutionTicketRequest;
+			break;
 		case UPDATE_WPS_CONSENT:
 			ticketRequest = updateWpsConsentTicketRequest;
 			break;
 		case PARTNER_SETTLEMENT_RATE:
 			ticketRequest = partnerSettlementRate;
-			break;
-		case ADD_MONEY_CONDITION_RESOLUTION:
-			ticketRequest = atnResolutionTicketRequest;
 			break;
 		default:
 			break;
