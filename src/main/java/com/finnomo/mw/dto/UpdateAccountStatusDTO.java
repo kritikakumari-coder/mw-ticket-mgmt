@@ -57,4 +57,6 @@ public class UpdateAccountStatusDTO {
 	private LockType lockType;
 	
 	private List<String> imageIds;
+
+	private String tempUnlockDays;
 }
