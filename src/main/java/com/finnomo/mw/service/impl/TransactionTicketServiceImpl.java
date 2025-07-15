@@ -400,6 +400,11 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 
 		}
 
+		if (TransactionType.FEE.equals(transactionHistory.getTransactionType())
+				&& TransactionSubType.IBAN_REQUEST_FEE.equals(transactionHistory.getTransactionSubType())) {
+			revTxnHistory.setTransactionSubType(TransactionSubType.IBAN_REQUEST_FEE);
+		}
+
 		agentLevelData = agentLevelDataRepository.save(agentLevelData);
 		log.info("agentLevelData saved successfully: {}", agentLevelData);
 		ticket.setAgentLevelDataId(String.valueOf(agentLevelData.getAgentLevelId()));
@@ -598,6 +603,12 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 						"validateTxnHistory Utility reversal threshold reached for vendor:{}",
 						txnHistory.getTransactionSubType());
 				throw new ValidationException(ResponseCodeConstants.REVERSAL_TIME_THRESHOLD_EXCEEDED);
+			}
+		} else if (TransactionType.FEE.equals(txnHistory.getTransactionType())
+				&& TransactionSubType.IBAN_REQUEST_FEE.equals(txnHistory.getTransactionSubType())) {
+			if (txnHistory.getVodaSettlementStatus() != null
+					&& txnHistory.getVodaSettlementStatus().equals(SettlementStatus.SUCCESS)) {
+				throw new ValidationException(ResponseCodeConstants.SETTLEMENT_ALREADY_DONE);
 			}
 		} else {
 			if (!isTxnTypeValid(txnHistory.getTransactionType(), txnHistory.getNar4ReferenceNum()))
