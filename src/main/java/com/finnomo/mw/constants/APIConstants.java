@@ -51,6 +51,6 @@ public class APIConstants {
 	public static final String REVERSAL_TICKET = "/reversal-ticket";
 	public static final String OCR_JOURNEY_FOR_KYC = "/v1/createOcrJourneyForKyc";//cr438
     public static final String ALLOCATE_IBAN = "/v1/iban/allocate";
-    public static final String COMPLETE_IBAN_REQUEST_TXN = "/v1/iban/completeTxn";
+    public static final String COMPLETE_IBAN_REQUEST_TXN = "/iban/completeTxn";
 
 }
