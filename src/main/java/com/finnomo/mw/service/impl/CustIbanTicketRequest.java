@@ -63,7 +63,11 @@ public class CustIbanTicketRequest implements TicketRequest {
 			}
 			log.info("iban allocated successfully, going to complete the transaction.");
 			allocateIbanRequestDTO.setStatusCode(ResponseCodeConstants.SUCCESS_CODE);
-			ResponseDTO completeTransactionResponse = webClientUtility.completeTransaction(request, allocateIbanRequestDTO);
+			ResponseDTO completeTransactionResponse = webClientUtility.completeTransaction(request,
+					allocateIbanRequestDTO);
+			if (completeTransactionResponse.getStatusCode() == ResponseCodeConstants.SUCCESS_CODE) {
+				return allocateIbanResponse;
+			}
 			return completeTransactionResponse;
 
 		} catch (Exception e) {
