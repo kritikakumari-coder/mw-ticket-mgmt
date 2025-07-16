@@ -5,6 +5,7 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Enumeration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -538,7 +539,17 @@ public ResponseDTO callMwPayment(String fullUrl, Object bodyData, Map<String, St
 		try {
 			String uri = mwPaymentUrl + APIConstants.COMPLETE_IBAN_REQUEST_TXN;
 			log.info("calling : {} with allocateIbanRequestDTO : {}", uri, allocateIbanRequestDTO);
-			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(allocateIbanRequestDTO)
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri)
+					.headers(httpHeaders -> {
+						// Copy headers from the original request
+						Enumeration<String> headerNames = request.getHeaderNames();
+						while (headerNames.hasMoreElements()) {
+							String headerName = headerNames.nextElement();
+							String headerValue = request.getHeader(headerName);
+							httpHeaders.add(headerName, headerValue);
+						}
+					})
+					.bodyValue(allocateIbanRequestDTO)
 					.retrieve()
 					.bodyToMono(ResponseDTO.class).block();
 			log.info("response from payment's completeTransaction : {}", responseDTO);
