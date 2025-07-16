@@ -21,4 +21,6 @@ public class AllocateIbanRequestDTO {
     private Object transferDTO;
     private Object commissionDTO;
     private int statusCode;
+    private Boolean feeWaived;
+    private Double fee;
 }
