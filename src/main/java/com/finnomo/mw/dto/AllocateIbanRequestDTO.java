@@ -24,4 +24,5 @@ public class AllocateIbanRequestDTO {
     private Boolean feeWaived;
     private Double fee;
     private VibanAllocation vibanAllocation;
+    private String txnId;
 }
