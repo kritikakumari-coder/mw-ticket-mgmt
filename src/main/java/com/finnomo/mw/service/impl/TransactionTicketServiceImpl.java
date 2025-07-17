@@ -300,6 +300,8 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 			transactionHistory = transactionHistoryRepository
 					.findFirstByTransactionId(reversalDto.getTransactionId());
 		}
+
+		
 		ValidatorUtility.isNotNull(transactionHistory, ResponseCodeConstants.NO_TXN_FOUND);
 		reversalDto.setTransactionType(transactionHistory.getTransactionType());
 		

@@ -549,4 +549,18 @@ public ResponseDTO callMwPayment(String fullUrl, Object bodyData, Map<String, St
 		}
 	}
 
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	public ResponseDTO getTransactionHistoryDataFromCoreWithCriteria(String baseUrl, String url,
+			List<SearchCriteria> criteria,
+			Map<String, Object> params) {
+
+		URI uri = buildCoreUrl(baseUrl, url, params);
+		log.info("getDataFromCoreWithCriteria(), uri: {}", uri);
+		ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(criteria).retrieve()
+				.bodyToMono(ResponseDTO.class).block();
+		checkCoreException(responseDTO);
+		return responseDTO;
+
+	}
+
 }
