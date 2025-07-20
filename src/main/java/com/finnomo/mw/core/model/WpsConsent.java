@@ -26,7 +26,7 @@ public class WpsConsent {
 
 	private String mobile;
 
-	private String removedBy;
+	private String updatedBy;
 
 	private WpsConsentStatus status;
 

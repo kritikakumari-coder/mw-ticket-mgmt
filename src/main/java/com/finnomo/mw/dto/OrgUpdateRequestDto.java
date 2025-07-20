@@ -1,5 +1,7 @@
 package com.finnomo.mw.dto;
 
+import java.util.List;
+
 import com.finnomo.mw.core.model.CustomerProfile.AccountType;
 import com.finnomo.mw.core.model.OrganizationDetails.SettlementOption;
 
@@ -57,5 +59,8 @@ public class OrgUpdateRequestDto {
 	private Boolean isBiometricPopUp;
 	
 	private String adminAgentEmail;
+	
+	private List<OrgCC> ccList;
+	private List<OrgCC> existingCcList;
 
 }
