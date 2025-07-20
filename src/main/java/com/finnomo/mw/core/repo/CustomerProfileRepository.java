@@ -61,5 +61,8 @@ public class CustomerProfileRepository {
 
 		return webClient.getFirstInstance(responseDTO, CLASS);
 	}
+	public CustomerProfile save(CustomerProfile customerProfile) {
+		return webClient.saveCore(URL, customerProfile, CLASS);
+	}
 
 }
