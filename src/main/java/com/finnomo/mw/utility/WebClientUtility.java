@@ -39,6 +39,7 @@ import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.ManualWpsSubmitReqDTO;
+import com.finnomo.mw.dto.OcrJourney;
 import com.finnomo.mw.dto.OrgCC;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
@@ -73,6 +74,12 @@ public class WebClientUtility {
 	
 	@Value("${registration.url}")
 	String mwRegBaseUrl;
+
+	@Value("${qcb.deregister.url}")
+	protected String qcbDeregisterURL;
+
+	@Value("${registration.url}")
+	private String regBaseUrl;
 
 	public static final String PAGE = "page";
 	public static final String SIZE = "size";
@@ -538,6 +545,30 @@ public class WebClientUtility {
 			log.error("Inside WpsUtility's checkAndUpdateM2PEntities, Exception occurred : {}",ExceptionUtils.getStackTrace(e));
 		}
 
+	}
+
+	public ResponseDTO callMwPayment(String fullUrl, Object bodyData, Map<String, String> passingheaders) {
+		return webClientBuilder.build().post().uri(fullUrl).bodyValue(bodyData).headers(httpHeaders -> {
+			if (MapUtils.isNotEmpty(passingheaders)) {
+				for (Entry<String, String> entry : passingheaders.entrySet()) {
+					httpHeaders.set(entry.getKey(), entry.getValue());
+				}
+			}
+		}).retrieve().bodyToMono(ResponseDTO.class).block();
+	}
+	public void createOcrJourneyForKyc(OcrJourney ocrJourney ) {
+
+		try
+		{
+			String uri=regBaseUrl+APIConstants.OCR_JOURNEY_FOR_KYC;
+			log.info("calling : {} with ocrJourney : {}" , uri,ocrJourney);
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(ocrJourney).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			log.info("response from reg's createOcrJourneyForKyc : {}" ,responseDTO);
+		}
+		catch (Exception e) {
+			log.info("Exception occurred in createOcrJourneyForKyc : {}",ExceptionUtils.getStackTrace(e));
+		}
 	}
 
 }

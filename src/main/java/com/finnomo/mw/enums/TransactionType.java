@@ -84,6 +84,9 @@ public enum TransactionType {
 		case DIGITAL_PAYMENT:
 			reversalTxnType = TransactionType.DIGITAL_PAYMENT_REVERSAL;
 			break;
+		case UTILITY:
+			reversalTxnType = TransactionType.UTILITY_REVERSAL;
+			break;
 		default:
 			reversalTxnType = this;
 			break;

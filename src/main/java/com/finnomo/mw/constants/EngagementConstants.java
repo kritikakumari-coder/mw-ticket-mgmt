@@ -64,5 +64,6 @@ public class EngagementConstants {
 	public static final String CALL_CENTRE_HELPLINE_SMS = "callCenterHelpDetailsSMS";
 	public static final String EMP_NAME = "empName";
 	public static final String WPS_CONSENT_REMOVAL = "23959";
+	public static final String MANUAL_KYC_REJECT = "1232";
 
 }

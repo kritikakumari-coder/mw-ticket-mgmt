@@ -1,0 +1,5 @@
+package com.finnomo.mw.enums;
+
+public enum OcrAction {
+	REGISTRATION,RESUBMIT_KYC,ONLINE_VERIFICATION,UPDATE_KYC,CHECK_UNTRUSTED_RID,RE_KYC
+}

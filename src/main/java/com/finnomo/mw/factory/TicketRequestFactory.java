@@ -8,6 +8,7 @@ import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.service.impl.AddMoneyViaVibanServiceImpl;
 import com.finnomo.mw.service.impl.AmlUpdateTicketRequest;
 import com.finnomo.mw.service.impl.AtmCommissionPostingTicketRequest;
+import com.finnomo.mw.service.impl.AtnResolutionTicketRequest;
 import com.finnomo.mw.service.impl.AuthorizationReversalImpl;
 import com.finnomo.mw.service.impl.B2BMoneyMovementServiceImpl;
 import com.finnomo.mw.service.impl.BulkReKycTicketRequest;
@@ -22,6 +23,7 @@ import com.finnomo.mw.service.impl.DelinkAccountServiceRequest;
 import com.finnomo.mw.service.impl.DeregisterTicketRequest;
 import com.finnomo.mw.service.impl.ExtendCashback;
 import com.finnomo.mw.service.impl.ManualAdjustment;
+import com.finnomo.mw.service.impl.ManualKycTicketRequest;
 import com.finnomo.mw.service.impl.ManualRegistration;
 import com.finnomo.mw.service.impl.MerchantCRExpiryUpdateTicketRequest;
 import com.finnomo.mw.service.impl.MerchantUpgradeTicketRequest;
@@ -30,6 +32,7 @@ import com.finnomo.mw.service.impl.OffusSettlementCBQ;
 import com.finnomo.mw.service.impl.OrgKycTicketRequest;
 import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.P2PInwardTransferReversalService;
+import com.finnomo.mw.service.impl.PartnerSettlementRate;
 import com.finnomo.mw.service.impl.PeriodicRejectTransferServiceImpl;
 import com.finnomo.mw.service.impl.QcbTechTicketRequest;
 import com.finnomo.mw.service.impl.ReKycTicketRequest;
@@ -150,6 +153,12 @@ public class TicketRequestFactory {
 	private ReKycTicketRequest reKycTicketRequest;
 	@Autowired
 	private UpdateWpsConsentTicketRequest updateWpsConsentTicketRequest;
+	@Autowired
+	private ManualKycTicketRequest manualKycTicketRequest;
+	@Autowired
+	private AtnResolutionTicketRequest atnResolutionTicketRequest;
+	@Autowired
+	private PartnerSettlementRate partnerSettlementRate;
 
 	public TicketRequest getInstance(BORequestType requestType) {
 		TicketRequest ticketRequest = null;
@@ -235,6 +244,7 @@ public class TicketRequestFactory {
 		case NO_COMMISSION_POSTING:
 			ticketRequest = atmCommissionPostingTicketRequest;
 			break;
+		case QPAY_TXN_REVERSAL:
 		case SALARY_REVERSAL:
 			ticketRequest = salaryReversal;
 			break;
@@ -310,6 +320,14 @@ public class TicketRequestFactory {
 			break;
 		case RE_KYC:
 			ticketRequest = reKycTicketRequest;
+		case MANUAL_KYC:
+			ticketRequest = manualKycTicketRequest;
+			break;
+		case ADD_MONEY_CONDITION_RESOLUTION:
+			ticketRequest = atnResolutionTicketRequest;
+			break;
+		case PARTNER_SETTLEMENT_RATE:
+			ticketRequest = partnerSettlementRate;
 			break;
 		case UPDATE_WPS_CONSENT:
 			ticketRequest = updateWpsConsentTicketRequest;

@@ -7,14 +7,15 @@ import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
-import com.finnomo.mw.core.model.ReversalTransactionHistory;
 import com.finnomo.mw.core.model.TransactionHistory;
 import com.finnomo.mw.dto.CompleteTransactionHistoryDTO;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.ReversalDto;
 import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.WebClientUtility;
 
@@ -37,8 +38,12 @@ public class PaymentService {
 	@Value("${core.internal.payment.url}")
 	private String coreInternalPaymentUrl;
 
+	@Value("${mw.payment.url}")
+	private String mwPaymentUrl;
+
 	public static final String INITIATE_TRANSACTION = "/initiateTransaction";
 	public static final String COMPLETE_TRANSACTION = "/completeTransaction";
+public static final String PAYMENT_REVERSAL_TICKET = "/reversal-ticket";
 
 	public ResponseDTO initiatePayment(HttpServletRequest request, TransactionHistory transactionHistory) {
 		ResponseDTO responseDTO = webClient.callCorePost(coreInternalPaymentUrl.concat(INITIATE_TRANSACTION),
@@ -94,4 +99,19 @@ public class PaymentService {
 		return passingHeaders;
 	}
 
+	public ResponseDTO reversalTxn(HttpServletRequest request, ReversalDto reversalDto) {
+		try {
+			String token = request.getHeader(ApplicationConstants.X_CORRELATION_ID);
+			String url = mwPaymentUrl + PAYMENT_REVERSAL_TICKET;
+			log.info("hitting payment reversal API : {}, correlationID : {}", url, token);
+			HttpHeaders headers = new HttpHeaders();
+			headers.add(ApplicationConstants.REQUEST_ID, request.getHeader(ApplicationConstants.REQUEST_ID));
+			return webClient.callMwPayment(url,
+					reversalDto, getPassingHeaders(request));
+		} catch (Exception e) {
+			log.info("Exception caught in reversalTxn, exception: {}", e.getMessage());
+		}
+		return null;
+
+	}
 }
