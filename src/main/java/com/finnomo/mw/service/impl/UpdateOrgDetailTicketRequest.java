@@ -4,6 +4,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
@@ -40,6 +41,7 @@ import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.CustomerAddressDTO;
 import com.finnomo.mw.dto.MerchantCoreMasterData;
+import com.finnomo.mw.dto.OrgCC;
 import com.finnomo.mw.dto.OrgUpdateDetailDto;
 import com.finnomo.mw.dto.OrgUpdateRequestDto;
 import com.finnomo.mw.dto.OrganisationServiceChargeDTO;
@@ -168,6 +170,16 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 				log.info("updated AdminAgent for org: {} completed", orgDetails.getOrgId());
 
 			}
+			if(CollectionUtils.isNotEmpty(updateDetails.getCcList()))
+			{
+				log.info("setting primary cc details in orgDetails");
+				Optional<OrgCC> primaryCC = updateDetails.getCcList().stream()
+						.filter(orgCC -> Boolean.TRUE.equals(orgCC.getIsPrimary())) 
+						.findFirst();
+				orgDetails.setCcEstablishmentNumber(primaryCC.get().getCcNo());
+				orgDetails.setCcExpiry(primaryCC.get().getCcExpiry());
+				log.info("primary cc details set.");
+			}
 			
 			masterData.setOrganizationDetails(orgDetails);
 		}
@@ -251,6 +263,37 @@ public class UpdateOrgDetailTicketRequest implements TicketRequest {
 			currAdminAgent.setIsAdmin(Boolean.FALSE);
 			agentDetailRepository.save(currAdminAgent);
 		}
+
+		//wps pdd changes
+		log.info("going for m2p call.");
+		List<OrgCC> orgCCListToUpdate;
+		List<OrgCC> existingOrgCCList;
+		if(CollectionUtils.isNotEmpty(updateDetails.getCcList()))
+		{
+			orgCCListToUpdate=updateDetails.getCcList();
+			existingOrgCCList=updateDetails.getExistingCcList();
+			log.info("orgCCListToUpdate : {} ---existingOrgCCList  : {}",orgCCListToUpdate,existingOrgCCList);
+			log.info("going to save update CC list.");
+			ResponseDTO updateAndSaveCCResp = webClient.updateAndSaveCC(orgCCListToUpdate,existingOrgCCList);
+			log.info("updateAndSaveCCResp : {}",updateAndSaveCCResp);
+			if(updateAndSaveCCResp==null || ResponseCodeConstants.SUCCESS_CODE!=updateAndSaveCCResp.getStatusCode())
+			{
+				log.info("unable to updateAndSaveCC.");
+				return updateAndSaveCCResp;
+			}
+			log.info("CCs updated successfully.");
+			for(OrgCC orgCC : orgCCListToUpdate)
+			{
+				if(orgCC.getId()==null)
+				{
+					log.info("its a new CC.");
+					webClient.manualWpsSubmit(request,orgCC);
+				}
+			}
+			log.info("going to call registration to check and update entities at m2p.");
+			webClient.checkAndUpdateM2PEntities(request,orgDetails.getOrgId());
+		}
+
 		amlCallForSignatoryShareHolderAddition(response,request, callSignatoryShareholderAmlCheck, orgDetails.getOrgId());
 
 		return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);

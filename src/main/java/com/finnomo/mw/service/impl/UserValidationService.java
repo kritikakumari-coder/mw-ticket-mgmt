@@ -50,15 +50,14 @@ public class UserValidationService {
 				return responseDTO;
 			}
 			log.info("user Validation passed: {}", userValidationDto);
-
 			responseDTO = webClient.callCorePost(coreVelocityBaseUrl.concat(USER).concat(VELOCITY).concat(CHECK),
 					userValidationDto, null);
+			log.info("Velocity API response : {}", responseDTO);
 			if (responseDTO.getStatusCode() < ResponseCodeConstants.SUCCESS_CODE) {
 				log.error("User did not Velocity Checks: {}, {}", userValidationDto.getIdentifier(),
 						responseDTO.getMessage());
 				return responseDTO;
 			}
-
 			log.info("user velocity Checks passed: {}", userValidationDto);
 
 			responseDTO.setData(webClient.getFirstInstance(responseDTO, CustomerMasterDataObject.class));
