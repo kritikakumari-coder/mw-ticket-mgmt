@@ -300,6 +300,8 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 			transactionHistory = transactionHistoryRepository
 					.findFirstByTransactionId(reversalDto.getTransactionId());
 		}
+
+		
 		ValidatorUtility.isNotNull(transactionHistory, ResponseCodeConstants.NO_TXN_FOUND);
 		reversalDto.setTransactionType(transactionHistory.getTransactionType());
 		
@@ -400,6 +402,11 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 
 		}
 
+		if (TransactionType.FEE.equals(transactionHistory.getTransactionType())
+				&& TransactionSubType.IBAN_REQUEST_FEE.equals(transactionHistory.getTransactionSubType())) {
+			revTxnHistory.setTransactionSubType(TransactionSubType.IBAN_REQUEST_FEE);
+		}
+
 		agentLevelData = agentLevelDataRepository.save(agentLevelData);
 		log.info("agentLevelData saved successfully: {}", agentLevelData);
 		ticket.setAgentLevelDataId(String.valueOf(agentLevelData.getAgentLevelId()));
@@ -413,9 +420,14 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		
 		log.info("revTxnHistory created for refund is: {}", revTxnHistory);
 
-		reversalTransactionHistoryRepository.saveReversalTransactionHistory(InitiateTransactionReversalDTO.builder()
-				.transactionHistory(transactionHistory).reversalTransactionHistory(revTxnHistory)
-				.transactionType(revTxnHistory.getTransactionType()).build());
+		if (TransactionType.FEE.equals(transactionHistory.getTransactionType())
+				&& TransactionSubType.IBAN_REQUEST_FEE.equals(transactionHistory.getTransactionSubType())) {
+			reversalTransactionHistoryRepository.saveReversalTransactionHistory(revTxnHistory);
+		} else {
+			reversalTransactionHistoryRepository.saveReversalTransactionHistory(InitiateTransactionReversalDTO.builder()
+					.transactionHistory(transactionHistory).reversalTransactionHistory(revTxnHistory)
+					.transactionType(revTxnHistory.getTransactionType()).build());
+		}
 
 		if (agentAccessRights.getMakerChecker().equals(ApplicationConstants.NO_MC)
 				&& (requestType.equals(BORequestType.SALARY_REVERSAL)
@@ -598,6 +610,12 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 						"validateTxnHistory Utility reversal threshold reached for vendor:{}",
 						txnHistory.getTransactionSubType());
 				throw new ValidationException(ResponseCodeConstants.REVERSAL_TIME_THRESHOLD_EXCEEDED);
+			}
+		} else if (TransactionType.FEE.equals(txnHistory.getTransactionType())
+				&& TransactionSubType.IBAN_REQUEST_FEE.equals(txnHistory.getTransactionSubType())) {
+			if (txnHistory.getVodaSettlementStatus() != null
+					&& txnHistory.getVodaSettlementStatus().equals(SettlementStatus.SUCCESS)) {
+				throw new ValidationException(ResponseCodeConstants.SETTLEMENT_ALREADY_DONE);
 			}
 		} else {
 			if (!isTxnTypeValid(txnHistory.getTransactionType(), txnHistory.getNar4ReferenceNum()))

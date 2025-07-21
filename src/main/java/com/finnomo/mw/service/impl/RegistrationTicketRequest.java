@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -91,6 +92,8 @@ public class RegistrationTicketRequest implements TicketRequest {
 			additionalFields.put(EngagementConstants.KYC_TYPE, customerKyc.getKycType().name());
 			additionalFields.put(EngagementConstants.WALLET_LIMIT, balanceLimit);
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
+			//pdd59
+			webClientUtility.allocateIban(customerProfile,MDC.get(ApplicationConstants.CORRELATION_ID_FOR_LOGGING));
 			notificationService.sendEmailAndSmsToCustomer(customerId, EngagementConstants.CUSTOMER_KYC_APPROVED, map);
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 			log.info("approvedStatus is Failure");
