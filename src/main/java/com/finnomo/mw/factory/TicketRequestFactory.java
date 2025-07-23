@@ -51,6 +51,7 @@ import com.finnomo.mw.service.impl.UpdateKycTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgBankTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgDetailTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgFunctionalityTicketRequest;
+import com.finnomo.mw.service.impl.UpdateWpsConsentTicketRequest;
 import com.finnomo.mw.service.impl.UpgradeAccountServiceRequest;
 
 @Service
@@ -152,6 +153,8 @@ public class TicketRequestFactory {
 	private BulkReKycTicketRequest bulkReKycTicketRequest;
 	@Autowired
 	private ReKycTicketRequest reKycTicketRequest;
+	@Autowired
+	private UpdateWpsConsentTicketRequest updateWpsConsentTicketRequest;
 	@Autowired
 	private ManualKycTicketRequest manualKycTicketRequest;
 	@Autowired
@@ -337,6 +340,9 @@ public class TicketRequestFactory {
 			break;
 		case ORG_IBAN_ALLOCATION:
 			ticketRequest = orgIbanTicketRequest;
+			break;
+		case UPDATE_WPS_CONSENT:
+			ticketRequest = updateWpsConsentTicketRequest;
 			break;
 		default:
 			break;

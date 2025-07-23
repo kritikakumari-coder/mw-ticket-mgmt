@@ -3,6 +3,7 @@ package com.finnomo.mw.utility;
 import java.lang.reflect.InvocationTargetException;
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Enumeration;
@@ -19,11 +20,15 @@ import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.InputStreamResource;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.reactive.function.client.WebClient.Builder;
 import org.springframework.web.util.DefaultUriBuilderFactory;
 import org.springframework.web.util.UriBuilder;
@@ -37,11 +42,14 @@ import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.AllocateIbanRequestDTO;
+import com.finnomo.mw.dto.ManualWpsSubmitReqDTO;
 import com.finnomo.mw.dto.OcrJourney;
+import com.finnomo.mw.dto.OrgCC;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.SearchTicketCategoryDto;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
+import com.finnomo.mw.dto.UpdateAndSaveCCDTO;
 import com.finnomo.mw.dto.ViewTicketCategoryDto;
 import com.finnomo.mw.exception.WebClientException;
 import com.netflix.hystrix.contrib.javanica.annotation.HystrixCommand;
@@ -67,6 +75,9 @@ public class WebClientUtility {
 
 	@Value("${core.onboard.url}")
 	private String coreOnboardBaseUrl;
+	
+	@Value("${registration.url}")
+	String mwRegBaseUrl;
 
 	@Value("${qcb.deregister.url}")
 	protected String qcbDeregisterURL;
@@ -469,6 +480,80 @@ public class WebClientUtility {
 			Map<String, Object> params) {
 		log.info("HYSTRIX fallBack method called for url: {}, criteria: {}, params: {}", url, criteria, params);
 		return null;
+
+	}
+	
+	public ResponseDTO updateAndSaveCC(List<OrgCC> orgCCListToUpdate, List<OrgCC> existingOrgCCList) {
+		try {
+			UpdateAndSaveCCDTO updateAndSaveCCDTO=UpdateAndSaveCCDTO.builder()
+					.existingOrgCCList(existingOrgCCList)
+					.orgCCListToUpdate(orgCCListToUpdate)
+					.build();
+			String uri=mwRegBaseUrl+"/v1/updateAndSaveCC";
+			log.info("Inside updateAndSaveCC, calling reg with url : {}",uri);
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(updateAndSaveCCDTO).retrieve().bodyToMono(ResponseDTO.class).block();
+			log.info("responseDTO : {}",responseDTO);
+			if(ResponseCodeConstants.SUCCESS_CODE!=responseDTO.getStatusCode())
+			{
+				log.info("unable to updateAndSaveCC.");
+				return responseDTO;
+			}
+			log.info("update successfull.");
+			return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
+
+		} catch (Exception e) {
+			log.error("Exception caught in updateAndSaveCC(), exception: {}", ExceptionUtils.getStackTrace(e));
+			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
+		}
+	}
+	
+	@Async
+	public void manualWpsSubmit(HttpServletRequest request, OrgCC orgCC) {
+		Long requestId=Utility.getRequestId(request);
+		try
+		{
+			ManualWpsSubmitReqDTO manualWpsSubmitReqDTO = ManualWpsSubmitReqDTO.builder().ccNo(orgCC.getCcNo()).build();
+			log.info("Inside WpsUtility's manualWpsSubmit with requestId : {} and ManualWpsSubmitReqDTO : {]",requestId,manualWpsSubmitReqDTO);
+			RestTemplate restTemplate = new RestTemplate();
+			HttpHeaders headers = new HttpHeaders();
+			headers.setContentType(MediaType.APPLICATION_JSON);
+			headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+			headers.add("Channel", "WEB");
+			HttpEntity<Object> entity = new HttpEntity<>(manualWpsSubmitReqDTO, headers);
+			String url = mwRegBaseUrl + APIConstants.API_VERSIONING + APIConstants.MANUAL_WPS_SUBMIT ;
+			log.info("Hitting registration's manualWpsSubmit with url : {} and request : {}", url,entity);
+			ResponseEntity<ResponseDTO> responseEntity = restTemplate.postForEntity(url, entity, ResponseDTO.class);
+			log.info("response from registration's manualWpsSubmit : {}", responseEntity);
+		}
+		catch(Exception e)
+		{
+			log.error("Inside WpsUtility's manualWpsSubmit with requestId : {} . Exception occurred : {}",requestId,ExceptionUtils.getStackTrace(e));
+
+		}
+
+	}
+
+	@Async
+	public void checkAndUpdateM2PEntities(HttpServletRequest request, Long customerId) {
+		try
+		{
+			ManualWpsSubmitReqDTO manualWpsSubmitReqDTO = ManualWpsSubmitReqDTO.builder().orgId(customerId).build();
+			log.info("Inside WpsUtility's checkAndUpdateM2PEntities with ManualWpsSubmitReqDTO : {}",manualWpsSubmitReqDTO);
+			RestTemplate restTemplate = new RestTemplate();
+			HttpHeaders headers = new HttpHeaders();
+			headers.setContentType(MediaType.APPLICATION_JSON);
+			headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+			headers.add("Channel", "WEB");
+			HttpEntity<Object> entity = new HttpEntity<>(manualWpsSubmitReqDTO, headers);
+			String url = mwRegBaseUrl + APIConstants.API_VERSIONING + APIConstants.API_WEB_VERSIONING +APIConstants.UPDATE_M2P_ENTITIES;
+			log.info("Hitting registration's checkAndUpdateM2PEntities with url : {} and request : {}", url,entity);
+			ResponseEntity<ResponseDTO> responseEntity = restTemplate.postForEntity(url, entity, ResponseDTO.class);
+			log.info("response from registration's checkAndUpdateM2PEntities : {}", responseEntity);
+		}
+		catch(Exception e)
+		{
+			log.error("Inside WpsUtility's checkAndUpdateM2PEntities, Exception occurred : {}",ExceptionUtils.getStackTrace(e));
+		}
 
 	}
 
