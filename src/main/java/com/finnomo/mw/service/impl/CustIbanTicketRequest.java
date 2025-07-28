@@ -50,9 +50,21 @@ public class CustIbanTicketRequest implements TicketRequest {
 					AllocateIbanRequestDTO.class);
 			ValidatorUtility.isNotNull(allocateIbanRequestDTO, ResponseCodeConstants.NO_DATA_FOUND_CODE);
 			if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
+				ResponseDTO responseDTO = webClientUtility
+						.updateVibanAllocationStatus(allocateIbanRequestDTO.getCustomerId(), "REJECTED");
+				log.info("responseDTO : {}", responseDTO);
+				log.info("txnId : {}", allocateIbanRequestDTO.getTxnId());
+
+				if (responseDTO.getStatusCode() != ResponseCodeConstants.SUCCESS_CODE
+						|| StringUtils.isEmpty(allocateIbanRequestDTO.getTxnId())) {
+					log.info("could not update viban allocation status : {}", responseDTO);
+					return responseDTO;
+				}
+				log.info("viban allocation status updated to REJECTED successfully");
 				// call payment to complete transation as failure
+
 				allocateIbanRequestDTO.setStatusCode(ResponseCodeConstants.FAILURE_CODE);
-				ResponseDTO responseDTO = webClientUtility.completeTransaction(request, allocateIbanRequestDTO);
+				responseDTO = webClientUtility.completeTransaction(request, allocateIbanRequestDTO);
 				return responseDTO;
 			}
 			allocateIbanRequestDTO.setIsTicketApproved(true);

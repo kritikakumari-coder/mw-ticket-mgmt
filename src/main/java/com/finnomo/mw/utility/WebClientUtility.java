@@ -659,4 +659,26 @@ public class WebClientUtility {
 
 	}
 
+
+
+    public ResponseDTO updateVibanAllocationStatus(Long customerId, String status) {
+        try {
+            String uri = regBaseUrl + APIConstants.UPDATE_IBAN_ALLOCATION_STATUS;
+            log.info("calling : {} with customerId : {} and status : {}", uri, customerId, status);
+            ResponseDTO responseDTO = webClientBuilder.build().put()
+                    .uri(uriBuilder -> uriBuilder
+                        .path(uri)
+                        .queryParam("customerId", customerId)
+                        .queryParam("status", status)
+                        .build())
+                    .retrieve()
+                    .bodyToMono(ResponseDTO.class).block();
+            log.info("response from reg's updateVibanAllocationStatus : {}", responseDTO);
+            return responseDTO;
+        } catch (Exception e) {
+            log.error("Exception occurred in updateVibanAllocationStatus : {}", ExceptionUtils.getStackTrace(e));
+            return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
+        }
+    }
+
 }
