@@ -5,6 +5,7 @@ import javax.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.Ticket;
@@ -62,6 +63,12 @@ public class CustIbanTicketRequest implements TicketRequest {
 				return allocateIbanResponse;
 			}
 			log.info("iban allocated successfully, going to complete the transaction.");
+			log.info("txnId : {}", allocateIbanRequestDTO.getTxnId());
+			if(StringUtils.isEmpty(allocateIbanRequestDTO.getTxnId()))
+			{
+				log.info("txnId is empty, no need to complete the transaction.");
+				return allocateIbanResponse;
+			}
 			allocateIbanRequestDTO.setStatusCode(ResponseCodeConstants.SUCCESS_CODE);
 			ResponseDTO completeTransactionResponse = webClientUtility.completeTransaction(request,
 					allocateIbanRequestDTO);
