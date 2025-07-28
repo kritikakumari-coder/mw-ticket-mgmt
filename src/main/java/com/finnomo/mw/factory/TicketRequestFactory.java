@@ -335,14 +335,16 @@ public class TicketRequestFactory {
 		case PARTNER_SETTLEMENT_RATE:
 			ticketRequest = partnerSettlementRate;
 			break;
+<<<<<<< HEAD
 		case CUST_IBAN_ALLOCATION:
 			ticketRequest = custIbanTicketRequest;
 			break;
 		case ORG_IBAN_ALLOCATION:
 			ticketRequest = orgIbanTicketRequest;
-			break;
+=======
 		case UPDATE_WPS_CONSENT:
 			ticketRequest = updateWpsConsentTicketRequest;
+>>>>>>> d39f92506f5c693b4be445d79994124f5c6d6e92
 			break;
 		default:
 			break;
