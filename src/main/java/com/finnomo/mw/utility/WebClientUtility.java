@@ -570,5 +570,12 @@ public class WebClientUtility {
 			log.info("Exception occurred in createOcrJourneyForKyc : {}",ExceptionUtils.getStackTrace(e));
 		}
 	}
+	
+	public ResponseDTO callNotificationService(String uri) {
+        ResponseDTO responseDTO = webClientBuilder.build().get().uri(uri)
+                .retrieve().bodyToMono(ResponseDTO.class).block();
+        checkCoreException(responseDTO);
+        return responseDTO;
+    }
 
 }
