@@ -81,5 +81,6 @@ public class ApplicationConstants {
 	public static final String DOCUMENT_REJECTED = "DOCUMENT";
 	public static final String SELFIE_EYEGAZE_REJECTED = "SELFIE_EYEGAZE";
 	public static final long Manual_Kyc_Review = 10;
+    public static final long Registration_Rejected = 13;
 
 }

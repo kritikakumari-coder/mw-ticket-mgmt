@@ -144,6 +144,11 @@ public class OrgKycTicketRequest implements TicketRequest {
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 			dataMap.put("review_outcome", ApprovalStatus.REJECTED.name());
 			dataMap.put("failure_reason", agentActionDto.getApproveReason());
+			dataMap.put("reject_stage","Manual_review" );
+			dataMap.put("rejection_reason", agentActionDto.getApproveReason());
+			log.info("starting to push transition event for Registration_Rejected");
+			notificationService.pushTransitionEvent(ApplicationConstants.Registration_Rejected, customerProfile,customerId, dataMap);
+			log.info("transition event pushed successfully for Registration_Rejected");
 			customerKyc.setKycStatus(KycStatus.FAILURE);
 			orgSubKYCs.forEach(sub -> {
 				if (agentActionDto.getFailedOrgSubTypes().contains(sub.getSubKycType())) {

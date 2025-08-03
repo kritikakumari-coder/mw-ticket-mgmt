@@ -84,6 +84,11 @@ public class ResubmitKycTicketRequest implements TicketRequest {
 			log.info("approvedStatus is Failure");
 			dataMap.put("review_outcome", ApprovalStatus.REJECTED.name());
 			dataMap.put("failure_reason", agentActionDto.getApproveReason());
+			dataMap.put("reject_stage","Manual_review" );
+			dataMap.put("rejection_reason", agentActionDto.getApproveReason());
+			log.info("starting to push transition event for Registration_Rejected");
+			notificationService.pushTransitionEvent(ApplicationConstants.Registration_Rejected, customerProfile,customerId, dataMap);
+			log.info("transition event pushed successfully for Registration_Rejected");
 			//CR438
 			log.info("checking for approvereason");
 			if(agentActionDto.getApproveReason()!=null &&  (ApplicationConstants.DOCUMENT_REJECTED.equalsIgnoreCase(agentActionDto.getApproveReason()) || ApplicationConstants.SELFIE_EYEGAZE_REJECTED.equalsIgnoreCase(agentActionDto.getApproveReason())))
