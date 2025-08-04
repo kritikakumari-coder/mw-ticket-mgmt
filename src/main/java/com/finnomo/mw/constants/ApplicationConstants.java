@@ -82,5 +82,8 @@ public class ApplicationConstants {
 	public static final String SELFIE_EYEGAZE_REJECTED = "SELFIE_EYEGAZE";
 	public static final long Manual_Kyc_Review = 10;
     public static final long Registration_Rejected = 13;
+	public static final String DEVICE_TYPE = "deviceType";
+	public static final String APP_VERSION = "appVersion";
+    public static final String DEVICE_ID = "deviceId";
 
 }

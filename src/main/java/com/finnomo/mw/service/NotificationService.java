@@ -95,7 +95,6 @@ public class NotificationService {
 		producer.sendMsgToTopic(notificationDTO);
 	}
 
-	//mo engage
 	public void pushTransitionEvent(Long eventId, CustomerProfile customerProfile,Long customerId, Map<String, String> dataMap) {
 		try {
 			// Get transaction event attributes using WebClient
@@ -125,14 +124,15 @@ public class NotificationService {
 			}
 
 			// Build event data with all TransitionElement parameters
-			Map<String, Object> eventData = new HashMap<>();
-			eventData.put("transitionType", "event"); // Since this is for transaction events
+            // Build event data with all TransitionElement parameters
+            Map<String, Object> eventData = new HashMap<>();
+            eventData.put("transitionType", "customer");
 			eventData.put("customerId", customerProfile != null ? customerProfile.getCustomerId() : null);
-			eventData.put("deviceId", customerProfile != null ? customerProfile.getCustomerId() : null);
+			eventData.put("deviceId", customerProfile!=null &&StringUtils.isNotEmpty(customerProfile.getCustomerTrustedDeviceid()) ? customerProfile.getCustomerTrustedDeviceid() : Utility.getDeviceId(Utility.getRequest()));
 			eventData.put("action", eventAttributes.get("eventName"));
 			eventData.put("attributes", eventAttributesString);
-			eventData.put("platform", "Backend");
-			eventData.put("appVersion", "1.0.0");
+			eventData.put("platform", Utility.getRequest().getHeader(ApplicationConstants.DEVICE_TYPE));
+			eventData.put("appVersion", Utility.getRequest().getHeader(ApplicationConstants.APP_VERSION));
 			eventData.put("currentTime",
 					DateUtility.getDateTimeFromPattern(new Date(), DateUtility.YYYY_MM_DD_T_HHMMSS));
 			eventData.put("userTimezoneOffset", "19800");
@@ -142,7 +142,7 @@ public class NotificationService {
 					.withPayload(objectMapper.writeValueAsString(eventData))
 					.setHeader(KafkaHeaders.TOPIC, transitionEventConsumer)
 					.setHeader(ApplicationConstants.CORRELATION_ID,
-							utility.getCorrelationIdForNextCall("TICKET_MANAGEMENT"))
+							utility.getCorrelationIdForNextCall("TICKETING" ))
 					.build();
 
 			kafkaTemplate.send(kafkaMessage);
