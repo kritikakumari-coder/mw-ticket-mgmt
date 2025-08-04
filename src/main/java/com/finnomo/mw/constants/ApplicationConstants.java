@@ -85,5 +85,6 @@ public class ApplicationConstants {
 	public static final String DEVICE_TYPE = "deviceType";
 	public static final String APP_VERSION = "appVersion";
     public static final String DEVICE_ID = "deviceId";
+	public static final long Tickets_Creation_Assocaited_Actions = 19;
 
 }
