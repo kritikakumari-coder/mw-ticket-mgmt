@@ -126,7 +126,7 @@ public class NotificationService {
 			// Build event data with all TransitionElement parameters
             // Build event data with all TransitionElement parameters
             Map<String, Object> eventData = new HashMap<>();
-            eventData.put("transitionType", "customer");
+            eventData.put("transitionType", eventId == 0 ? "customer" : "event");
 			eventData.put("customerId", customerProfile != null ? customerProfile.getCustomerId() : null);
 			eventData.put("deviceId", customerProfile!=null &&StringUtils.isNotEmpty(customerProfile.getCustomerTrustedDeviceid()) ? customerProfile.getCustomerTrustedDeviceid() : Utility.getDeviceId(Utility.getRequest()));
 			eventData.put("action", eventAttributes.get("eventName"));
