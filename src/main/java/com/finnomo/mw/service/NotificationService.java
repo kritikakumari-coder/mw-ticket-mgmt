@@ -135,7 +135,7 @@ public class NotificationService {
 			eventData.put("appVersion", Utility.getRequest().getHeader(ApplicationConstants.APP_VERSION));
 			eventData.put("currentTime",
 					DateUtility.getDateTimeFromPattern(new Date(), DateUtility.YYYY_MM_DD_T_HHMMSS));
-			eventData.put("userTimezoneOffset", "19800");
+			eventData.put("userTimezoneOffset", ApplicationConstants.MOENGAGE_USER_TIMEZONE_OFFSET);
 
 			// Create Kafka message
 			Message<String> kafkaMessage = MessageBuilder

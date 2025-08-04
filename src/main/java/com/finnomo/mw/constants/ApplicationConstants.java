@@ -86,5 +86,6 @@ public class ApplicationConstants {
 	public static final String APP_VERSION = "appVersion";
     public static final String DEVICE_ID = "deviceId";
 	public static final long Tickets_Creation_Assocaited_Actions = 19;
+	public static final String MOENGAGE_USER_TIMEZONE_OFFSET = "19800000";
 
 }
