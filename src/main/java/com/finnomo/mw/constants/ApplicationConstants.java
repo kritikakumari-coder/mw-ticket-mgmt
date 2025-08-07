@@ -88,4 +88,6 @@ public class ApplicationConstants {
 	public static final long Tickets_Creation_Assocaited_Actions = 19;
 	public static final String MOENGAGE_USER_TIMEZONE_OFFSET = "19800000";
 
+    public static final long MANUAL_TRANSACTION_REVIEW = 29;
+
 }
