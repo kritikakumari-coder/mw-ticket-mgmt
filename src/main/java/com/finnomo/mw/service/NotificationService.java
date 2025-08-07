@@ -180,7 +180,7 @@ public class NotificationService {
         try {
             Configuration cfg = new Configuration(Configuration.VERSION_2_3_30);
             cfg.setDefaultEncoding("UTF-8");
-            cfg.setTemplateExceptionHandler(TemplateExceptionHandler.RETHROW_HANDLER);
+            cfg.setTemplateExceptionHandler(TemplateExceptionHandler.IGNORE_HANDLER);
     
             //Create a template from the string
             Template template = new Template("transactionTemplate", templateString, cfg);
