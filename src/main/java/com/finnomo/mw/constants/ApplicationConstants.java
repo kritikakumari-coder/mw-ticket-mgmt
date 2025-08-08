@@ -89,5 +89,6 @@ public class ApplicationConstants {
 	public static final String MOENGAGE_USER_TIMEZONE_OFFSET = "19800000";
 
     public static final long MANUAL_TRANSACTION_REVIEW = 29;
+    public static final String EVENT_APPROVED_STATUS = "APPROVED";
 
 }

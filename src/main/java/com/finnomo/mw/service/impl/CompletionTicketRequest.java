@@ -111,7 +111,7 @@ public class CompletionTicketRequest implements TicketRequest {
 				txnCompletionDto.setRemarks(agentActionDto.getApproveComment());
 				txnCompletionDto.setTransactionId(transactionIdDto.getTransactionId());
                 dataMap.put("type",transactionHistory.getTransactionType().name());
-                dataMap.put("review_outcome",ApplicationConstants.APPROVED_STATUS);
+                dataMap.put("review_outcome",ApplicationConstants.EVENT_APPROVED_STATUS);
                 notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,transactionHistory.getCustomerId(), dataMap);
 
 				RestTemplate restTemplate = new RestTemplate();
@@ -192,7 +192,7 @@ public class CompletionTicketRequest implements TicketRequest {
 					txnCompletionDto.setTransactionId(transactionHistory.getTransactionId());
 
                     dataMap.put("type",transactionHistory.getTransactionType().name());
-                    dataMap.put("review_outcome",ApplicationConstants.APPROVED_STATUS);
+                    dataMap.put("review_outcome",ApplicationConstants.EVENT_APPROVED_STATUS);
                     notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,transactionHistory.getCustomerId(), dataMap);
 
 
@@ -302,7 +302,11 @@ public class CompletionTicketRequest implements TicketRequest {
 								.vendorCode(transactionHistory.getNar4ReferenceNum())
 								.reason(agentActionDto.getApproveComment()).build();
 
-						HttpEntity<Object> entity = new HttpEntity<>(imtCancelTransDTO, headers);
+                        dataMap.put("type",transactionHistory.getTransactionType().name());
+                        dataMap.put("review_outcome",ApplicationConstants.REJECTED_STATUS);
+                        notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,transactionHistory.getCustomerId(), dataMap);
+
+                        HttpEntity<Object> entity = new HttpEntity<>(imtCancelTransDTO, headers);
 						log.info("Transaction cancellation started for Vendor : {} and RestCall : {}", transactionHistory.getNar4ReferenceNum(), entity);
 						ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
 						responseDTO = response.getBody();

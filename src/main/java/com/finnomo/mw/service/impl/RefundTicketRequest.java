@@ -2,9 +2,11 @@ package com.finnomo.mw.service.impl;
 
 import javax.servlet.http.HttpServletRequest;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.core.model.ReversalTransactionHistory;
 import com.finnomo.mw.core.repo.ReversalTransactionHistoryRepository;
 import com.finnomo.mw.core.repo.ReversalTransactionHistoryRepository;
+import com.finnomo.mw.service.NotificationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -27,6 +29,9 @@ import com.finnomo.mw.utility.ValidatorUtility;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.ObjectUtils;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @Service
 @Slf4j
 public class RefundTicketRequest implements TicketRequest {
@@ -45,6 +50,9 @@ public class RefundTicketRequest implements TicketRequest {
 
 	@Autowired
     ReversalTransactionHistoryRepository reversalTransactionHistoryRepository;
+
+    @Autowired
+    NotificationService notificationService;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -83,17 +91,16 @@ public class RefundTicketRequest implements TicketRequest {
 		log.info("reversalDto final  : {} ",reversalDto );
 
 		if(ObjectUtils.isEmpty(reversalDto.getTransactionType())) {
-			log.info("v1 reversalDto : {}", reversalDto);
 			ReversalTransactionHistory reversalTransactionHistory = reversalTransactionHistoryRepository.findFirstByReversalTransactionId(reversalDto.getTransactionId());
-			log.info("v2 reversalTransactionHistory : {}", reversalTransactionHistory);
 			if (!ObjectUtils.isEmpty(reversalTransactionHistory)) {
 				reversalDto.setTransactionType(reversalTransactionHistory.getTransactionType());
 				reversalDto.setTransactionId(reversalTransactionHistory.getParentTransactionId());
-				log.info("v3 reversalDto post fetch reversal txn : {}", reversalDto);
+				log.info("reversalDto post fetch reversal txn : {}", reversalDto);
 			} else {
 				return responseDTOBuilder.build(ResponseCodeConstants.FAILURE_CODE);
 			}
 		}
+        Map<String,String> dataMap = new HashMap<>();
 		switch (reversalDto.getTransactionType()) {
 		case REMITTANCE:
 			try {
@@ -103,8 +110,12 @@ public class RefundTicketRequest implements TicketRequest {
 					log.info("Pending Park transaction Case : {}", responseDTO);
 					responseDTO =  responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
 				}
+                dataMap.put("type",reversalDto.getTransactionType().name());
+                dataMap.put("review_outcome", agentActionDto.getApproveStatus().name());
+                notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,Utility.getCustomerId(request), dataMap);
 
-			} catch (Exception e) {
+
+            } catch (Exception e) {
 				log.error("exception in : IMT reversalTxn : {}", e.getMessage());
 			}
 			break;
