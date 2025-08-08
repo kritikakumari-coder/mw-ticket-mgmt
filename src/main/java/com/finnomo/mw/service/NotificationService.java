@@ -141,7 +141,7 @@ public class NotificationService {
 			Message<String> kafkaMessage = MessageBuilder
 					.withPayload(objectMapper.writeValueAsString(eventData))
 					.setHeader(KafkaHeaders.TOPIC, transitionEventConsumer)
-					.setHeader(ApplicationConstants.CORRELATION_ID,
+					.setHeader(ApplicationConstants.CORRELATION_ID_FOR_LOGGING,
 							utility.getCorrelationIdForNextCall("TICKETING" ))
 					.build();
 
