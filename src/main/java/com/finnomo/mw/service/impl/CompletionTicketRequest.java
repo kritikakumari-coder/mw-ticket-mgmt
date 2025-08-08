@@ -293,7 +293,12 @@ public class CompletionTicketRequest implements TicketRequest {
 					headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
 
 					log.info("Transaction Status {} ", transactionHistory.getTransactionStatus());
-					if(transactionHistory.getTransactionStatus().name().equals(TransactionStatus.PENDING.name())
+                    dataMap.put("type",transactionHistory.getTransactionType().name());
+                    dataMap.put("review_outcome",ApplicationConstants.REJECTED_STATUS);
+                    dataMap.put("transactionId",transactionHistory.getTransactionId());
+                    notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,transactionHistory.getCustomerId(), dataMap);
+
+                    if(transactionHistory.getTransactionStatus().name().equals(TransactionStatus.PENDING.name())
 							&& ValidatorUtility.isNotNullAndEmpty(transactionHistory.getNar4ReferenceNum())
 							&& transactionHistory.getNar4ReferenceNum().equalsIgnoreCase(VendorCodeEnum.TP.name())){
 
@@ -304,11 +309,6 @@ public class CompletionTicketRequest implements TicketRequest {
 								.otherSystemTxnId(transactionHistory.getReferenceNum())
 								.vendorCode(transactionHistory.getNar4ReferenceNum())
 								.reason(agentActionDto.getApproveComment()).build();
-
-                        dataMap.put("type",transactionHistory.getTransactionType().name());
-                        dataMap.put("review_outcome",ApplicationConstants.REJECTED_STATUS);
-                        dataMap.put("transactionId",transactionHistory.getTransactionId());
-                        notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,transactionHistory.getCustomerId(), dataMap);
 
                         HttpEntity<Object> entity = new HttpEntity<>(imtCancelTransDTO, headers);
 						log.info("Transaction cancellation started for Vendor : {} and RestCall : {}", transactionHistory.getNar4ReferenceNum(), entity);
