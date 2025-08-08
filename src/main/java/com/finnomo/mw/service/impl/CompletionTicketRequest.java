@@ -191,7 +191,12 @@ public class CompletionTicketRequest implements TicketRequest {
 					txnCompletionDto.setRemarks(agentActionDto.getApproveComment());
 					txnCompletionDto.setTransactionId(transactionHistory.getTransactionId());
 
-					RestTemplate restTemplate = new RestTemplate();
+                    dataMap.put("type",transactionHistory.getTransactionType().name());
+                    dataMap.put("review_outcome",ApplicationConstants.APPROVED_STATUS);
+                    notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,transactionHistory.getCustomerId(), dataMap);
+
+
+                    RestTemplate restTemplate = new RestTemplate();
 					HttpHeaders headers = new HttpHeaders();
 					headers.setContentType(MediaType.APPLICATION_JSON);
 					headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
