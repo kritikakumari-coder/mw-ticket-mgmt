@@ -112,6 +112,7 @@ public class RefundTicketRequest implements TicketRequest {
 				}
                 dataMap.put("type",reversalDto.getTransactionType().name());
                 dataMap.put("review_outcome", agentActionDto.getApproveStatus().name());
+                dataMap.put("transactionId",reversalDto.getTransactionId());
                 notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,Utility.getCustomerId(request), dataMap);
 
 
