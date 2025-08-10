@@ -27,6 +27,7 @@ import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.enums.OcrAction;
 import com.finnomo.mw.exception.ValidationException;
+import com.finnomo.mw.model.LockingGrid;
 import com.finnomo.mw.service.NotificationService;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.ValidatorUtility;
@@ -70,6 +71,7 @@ public class ResubmitKycTicketRequest implements TicketRequest {
 		dataMap.put("type", "RESUBMIT");
 		if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 			log.info("approvedStatus is Success");
+			dataMap.put("status", LockingGrid.ProfileLock.ACTIVE.name());
 			dataMap.put("review_outcome", ApprovalStatus.APPROVED.name());
 			kycUpdates.put(CustomerKycRepository.KYC_STATUS, KycStatus.SUCCESS);
 			kycUpdates.put(CustomerKycRepository.IS_ENABLED, Boolean.TRUE);
@@ -82,6 +84,7 @@ public class ResubmitKycTicketRequest implements TicketRequest {
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 
 			log.info("approvedStatus is Failure");
+			dataMap.put("status", LockingGrid.ProfileLock.INACTIVE_KYCREJECT.name());
 			dataMap.put("review_outcome", ApprovalStatus.REJECTED.name());
 			dataMap.put("failure_reason", agentActionDto.getApproveReason());
 			dataMap.put("reject_stage","Manual_review" );
@@ -111,17 +114,22 @@ public class ResubmitKycTicketRequest implements TicketRequest {
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
 		}
 		customerKyc = customerKycRepository.updateCustomerKyc(customerKyc, kycUpdates);
-		if(customerProfile.getUserType().equals(UserType.ORGANIZATION)) {
+		if (customerProfile.getUserType().equals(UserType.ORGANIZATION)) {
 			log.info("Sending in app notification for org id : {}", customerProfile.getCustomerId());
 			sendSuccessCommunication(customerProfile, agentActionDto, customerKyc);
 		}
-		//mo engage
+		// mo engage
 		log.info("starting to push transition event for Manual_Kyc_Review");
-		notificationService.pushTransitionEvent(ApplicationConstants.Manual_Kyc_Review, customerProfile,customerId, dataMap);
+		notificationService.pushTransitionEvent(ApplicationConstants.Manual_Kyc_Review, customerProfile, customerId,
+				dataMap);
 		log.info("transition event pushed successfully for Manual_Kyc_Review");
+		log.info("starting to push transition event for Account_Status_Update");
+		notificationService.pushTransitionEvent(ApplicationConstants.Account_Status_Update, customerProfile,
+				customerId, dataMap);
+		log.info("transition event pushed successfully for Account_Status_Update");
 		return responseDTO;
 	}
-	
+
 	private void sendSuccessCommunication(CustomerProfile customerProfile, AgentActionDto agentActionDto, CustomerKyc customerKyc) {
 		try {
 			log.info("Sending success kyc approval notification to org id : {}", customerProfile.getCustomerId());

@@ -87,7 +87,7 @@ public class ApplicationConstants {
     public static final String DEVICE_ID = "deviceId";
 	public static final long Tickets_Creation_Assocaited_Actions = 19;
 	public static final String MOENGAGE_USER_TIMEZONE_OFFSET = "19800000";
-
+	public static final long Account_Status_Update = 14;
     public static final long MANUAL_TRANSACTION_REVIEW = 29;
     public static final String EVENT_APPROVED_STATUS = "APPROVED";
 
