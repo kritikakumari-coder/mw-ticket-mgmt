@@ -48,8 +48,8 @@ spec:
         resources:
           requests:
             cpu: "100m"
-            memory: "800Mi"
+            memory: "2Gi"
           limits:
             cpu: "1000m"
-            memory: "2Gi"
+            memory: "4Gi"
        
