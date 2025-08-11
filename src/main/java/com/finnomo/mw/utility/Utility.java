@@ -1,5 +1,19 @@
 package com.finnomo.mw.utility;
 
+import java.io.IOException;
+import java.net.InetAddress;
+import java.util.Base64;
+import java.util.Optional;
+import java.util.UUID;
+
+import javax.servlet.http.HttpServletRequest;
+
+import org.apache.commons.lang3.StringUtils;
+import org.slf4j.MDC;
+import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -7,18 +21,8 @@ import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.core.model.CustomerProfile.UserType;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.enums.Channel;
-import com.google.gson.Gson;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
-import org.slf4j.MDC;
-import org.springframework.stereotype.Component;
 
-import javax.servlet.http.HttpServletRequest;
-import java.io.IOException;
-import java.net.InetAddress;
-import java.util.Base64;
-import java.util.Optional;
-import java.util.UUID;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Component
@@ -203,5 +207,11 @@ public class Utility {
 			log.error("error while converting json string to object, reason: {}", e.getMessage());
 			return null;
         }
+	}
+	public static HttpServletRequest getRequest() {
+		return ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
+	}
+	public static String getDeviceId(HttpServletRequest request) {
+		return request.getHeader(ApplicationConstants.DEVICE_ID);
 	}
 }

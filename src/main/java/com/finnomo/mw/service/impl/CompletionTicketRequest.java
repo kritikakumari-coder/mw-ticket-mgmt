@@ -1,15 +1,13 @@
 package com.finnomo.mw.service.impl;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Enumeration;
-import java.util.Map;
+import java.util.*;
 
 import javax.servlet.http.HttpServletRequest;
 
 import com.finnomo.mw.dto.*;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.VendorCodeEnum;
+import com.finnomo.mw.service.NotificationService;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,6 +60,9 @@ public class CompletionTicketRequest implements TicketRequest {
 	@Autowired
 	private ReversalTransactionHistoryRepository reversalTransactionHistoryRepository;
 
+    @Autowired
+    private NotificationService notificationService;
+
 	@Autowired
 	private PaymentService paymentService;
 
@@ -87,6 +88,7 @@ public class CompletionTicketRequest implements TicketRequest {
 		Utility.setRequestId(request, transactionHistory.getRequestId());
 		Utility.setCustomrId(request, transactionHistory.getCustomerId());
 		transactionHistory.setTransactionStatusRemarks(agentActionDto.getApproveComment());
+        Map<String,String> dataMap = new HashMap<>();
 
 		if (ApplicationConstants.APPROVED_STATUS.equals(agentActionDto.getApproveStatus().toString())
 				&& ApplicationConstants.APPROVED_STATUS
@@ -108,6 +110,10 @@ public class CompletionTicketRequest implements TicketRequest {
 				txnCompletionDto.setTxnStatus(TransactionStatus.SUCCESS);
 				txnCompletionDto.setRemarks(agentActionDto.getApproveComment());
 				txnCompletionDto.setTransactionId(transactionIdDto.getTransactionId());
+                dataMap.put("type",transactionHistory.getTransactionType().name());
+                dataMap.put("transactionId",transactionHistory.getTransactionId());
+                dataMap.put("review_outcome",ApplicationConstants.EVENT_APPROVED_STATUS);
+                notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,transactionHistory.getCustomerId(), dataMap);
 
 				RestTemplate restTemplate = new RestTemplate();
 				HttpHeaders headers = new HttpHeaders();
@@ -186,7 +192,13 @@ public class CompletionTicketRequest implements TicketRequest {
 					txnCompletionDto.setRemarks(agentActionDto.getApproveComment());
 					txnCompletionDto.setTransactionId(transactionHistory.getTransactionId());
 
-					RestTemplate restTemplate = new RestTemplate();
+                    dataMap.put("type",transactionHistory.getTransactionType().name());
+                    dataMap.put("review_outcome",ApplicationConstants.EVENT_APPROVED_STATUS);
+                    dataMap.put("transactionId",transactionHistory.getTransactionId());
+                    notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,transactionHistory.getCustomerId(), dataMap);
+
+
+                    RestTemplate restTemplate = new RestTemplate();
 					HttpHeaders headers = new HttpHeaders();
 					headers.setContentType(MediaType.APPLICATION_JSON);
 					headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
@@ -221,8 +233,12 @@ public class CompletionTicketRequest implements TicketRequest {
 				txnCompletionDto.setTxnStatus(TransactionStatus.FAILURE);
 				txnCompletionDto.setRemarks(agentActionDto.getApproveComment());
 				txnCompletionDto.setTransactionId(transactionIdDto.getTransactionId());
+                dataMap.put("type",transactionHistory.getTransactionType().name());
+                dataMap.put("review_outcome",ApplicationConstants.REJECTED_STATUS);
+                dataMap.put("transactionId",transactionHistory.getTransactionId());
+                notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,transactionHistory.getCustomerId(), dataMap);
 
-				RestTemplate restTemplate = new RestTemplate();
+                RestTemplate restTemplate = new RestTemplate();
 				HttpHeaders headers = new HttpHeaders();
 				headers.setContentType(MediaType.APPLICATION_JSON);
 				headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
@@ -277,7 +293,12 @@ public class CompletionTicketRequest implements TicketRequest {
 					headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
 
 					log.info("Transaction Status {} ", transactionHistory.getTransactionStatus());
-					if(transactionHistory.getTransactionStatus().name().equals(TransactionStatus.PENDING.name())
+                    dataMap.put("type",transactionHistory.getTransactionType().name());
+                    dataMap.put("review_outcome",ApplicationConstants.REJECTED_STATUS);
+                    dataMap.put("transactionId",transactionHistory.getTransactionId());
+                    notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,transactionHistory.getCustomerId(), dataMap);
+
+                    if(transactionHistory.getTransactionStatus().name().equals(TransactionStatus.PENDING.name())
 							&& ValidatorUtility.isNotNullAndEmpty(transactionHistory.getNar4ReferenceNum())
 							&& transactionHistory.getNar4ReferenceNum().equalsIgnoreCase(VendorCodeEnum.TP.name())){
 
@@ -289,7 +310,7 @@ public class CompletionTicketRequest implements TicketRequest {
 								.vendorCode(transactionHistory.getNar4ReferenceNum())
 								.reason(agentActionDto.getApproveComment()).build();
 
-						HttpEntity<Object> entity = new HttpEntity<>(imtCancelTransDTO, headers);
+                        HttpEntity<Object> entity = new HttpEntity<>(imtCancelTransDTO, headers);
 						log.info("Transaction cancellation started for Vendor : {} and RestCall : {}", transactionHistory.getNar4ReferenceNum(), entity);
 						ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
 						responseDTO = response.getBody();
@@ -329,6 +350,12 @@ public class CompletionTicketRequest implements TicketRequest {
 			transactionHistory.setTransactionStatusRemarks(agentActionDto.getApproveComment());
 			transactionHistory.setTicketNum("");
 			transactionHistory = transactionHistoryRepository.save(transactionHistory);
+            if(TransactionType.REMITTANCE.equals(transactionHistory.getTransactionType())){
+                dataMap.put("type",transactionHistory.getTransactionType().name());
+                dataMap.put("review_outcome",ApplicationConstants.PENDING_STATUS);
+                dataMap.put("transactionId",transactionHistory.getTransactionId());
+                notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,transactionHistory.getCustomerId(), dataMap);
+            }
 			responseCode = ResponseCodeConstants.SUCCESS_CODE;
 			responseDTO.setData(transactionHistory); // same txn update with transactionStatusRemark = L1 & l2 approve
 														// comment.
