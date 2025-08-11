@@ -5,6 +5,7 @@ import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -78,6 +79,8 @@ public class ResubmitKycTicketRequest implements TicketRequest {
 
 			eventLockService.unlockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.KYC_APPROVED, customerKyc.getKycStatus(), KycStatus.SUCCESS);
 			eventLockService.unlockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.QID_EXTENDED, customerKyc.getKycStatus(), KycStatus.SUCCESS);
+			//pdd59
+			webClientUtility.allocateIban(customerProfile,MDC.get(ApplicationConstants.CORRELATION_ID_FOR_LOGGING));
 			
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
 

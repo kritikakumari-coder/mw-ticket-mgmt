@@ -6,6 +6,7 @@ import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -79,6 +80,9 @@ public class OrgKycTicketRequest implements TicketRequest {
 	private OrganizationDetailsRepository orgDetailsRepository;
 	
 	@Autowired
+	private WebClientUtility webClientUtility;
+	
+	@Autowired
 	private WpsUtility wpsUtility;
 
 	@Value("${brand.name}")
@@ -140,6 +144,8 @@ public class OrgKycTicketRequest implements TicketRequest {
 					map);
 			notificationService.sendEmailAndSmsToAgent(agentDetail.getAgentDetailId(),
 					EngagementConstants.UPDATE_ORG_KYC_SUCCESS_CODE, map);
+			//pdd59
+			webClientUtility.allocateIban(customerProfile,MDC.get(ApplicationConstants.CORRELATION_ID_FOR_LOGGING));
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 			dataMap.put("review_outcome", ApprovalStatus.REJECTED.name());
