@@ -19,6 +19,7 @@ import com.finnomo.mw.service.impl.CashoutAtm;
 import com.finnomo.mw.service.impl.ClaimAccountServiceRequest;
 import com.finnomo.mw.service.impl.CommissionSettlementImpl;
 import com.finnomo.mw.service.impl.CompletionTicketRequest;
+import com.finnomo.mw.service.impl.CustIbanTicketRequest;
 import com.finnomo.mw.service.impl.DelinkAccountServiceRequest;
 import com.finnomo.mw.service.impl.DeregisterTicketRequest;
 import com.finnomo.mw.service.impl.ExtendCashback;
@@ -29,6 +30,7 @@ import com.finnomo.mw.service.impl.MerchantCRExpiryUpdateTicketRequest;
 import com.finnomo.mw.service.impl.MerchantUpgradeTicketRequest;
 import com.finnomo.mw.service.impl.OffusSettlementATN;
 import com.finnomo.mw.service.impl.OffusSettlementCBQ;
+import com.finnomo.mw.service.impl.OrgIbanTicketRequest;
 import com.finnomo.mw.service.impl.OrgKycTicketRequest;
 import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.P2PInwardTransferReversalService;
@@ -49,6 +51,7 @@ import com.finnomo.mw.service.impl.UpdateKycTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgBankTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgDetailTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgFunctionalityTicketRequest;
+import com.finnomo.mw.service.impl.UpdateWpsConsentTicketRequest;
 import com.finnomo.mw.service.impl.UpgradeAccountServiceRequest;
 
 @Service
@@ -151,11 +154,17 @@ public class TicketRequestFactory {
 	@Autowired
 	private ReKycTicketRequest reKycTicketRequest;
 	@Autowired
+	private UpdateWpsConsentTicketRequest updateWpsConsentTicketRequest;
+	@Autowired
 	private ManualKycTicketRequest manualKycTicketRequest;
 	@Autowired
 	private AtnResolutionTicketRequest atnResolutionTicketRequest;
 	@Autowired
 	private PartnerSettlementRate partnerSettlementRate;
+	@Autowired
+	private CustIbanTicketRequest custIbanTicketRequest;
+	@Autowired
+	private OrgIbanTicketRequest orgIbanTicketRequest;
 
 	public TicketRequest getInstance(BORequestType requestType) {
 		TicketRequest ticketRequest = null;
@@ -326,6 +335,15 @@ public class TicketRequestFactory {
 			break;
 		case PARTNER_SETTLEMENT_RATE:
 			ticketRequest = partnerSettlementRate;
+			break;
+		case CUST_IBAN_ALLOCATION:
+			ticketRequest = custIbanTicketRequest;
+			break;
+		case ORG_IBAN_ALLOCATION:
+			ticketRequest = orgIbanTicketRequest;
+			break;
+		case UPDATE_WPS_CONSENT:
+			ticketRequest = updateWpsConsentTicketRequest;
 			break;
 		default:
 			break;

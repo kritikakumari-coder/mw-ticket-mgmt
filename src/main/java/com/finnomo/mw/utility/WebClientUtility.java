@@ -3,22 +3,32 @@ package com.finnomo.mw.utility;
 import java.lang.reflect.InvocationTargetException;
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Enumeration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import javax.servlet.http.HttpServletRequest;
+
 import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.InputStreamResource;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.reactive.function.client.WebClient.Builder;
 import org.springframework.web.util.DefaultUriBuilderFactory;
 import org.springframework.web.util.UriBuilder;
@@ -29,11 +39,17 @@ import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
+import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.Ticket;
+import com.finnomo.mw.dto.AllocateIbanRequestDTO;
+import com.finnomo.mw.dto.ManualWpsSubmitReqDTO;
 import com.finnomo.mw.dto.OcrJourney;
+import com.finnomo.mw.dto.OrgCC;
 import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.SearchTicketCategoryDto;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
+import com.finnomo.mw.dto.UpdateAndSaveCCDTO;
 import com.finnomo.mw.dto.ViewTicketCategoryDto;
 import com.finnomo.mw.exception.WebClientException;
 import com.netflix.hystrix.contrib.javanica.annotation.HystrixCommand;
@@ -48,6 +64,8 @@ public class WebClientUtility {
 	private ObjectMapper objectMapper;
 	@Autowired
 	private Builder webClientBuilder;
+	@Autowired
+	private ResponseDTOBuilder responseDTOBuilder;
 
 	@Value("${core.ticket.url}")
 	private String ticketingSystemUrl;
@@ -57,12 +75,21 @@ public class WebClientUtility {
 
 	@Value("${core.onboard.url}")
 	private String coreOnboardBaseUrl;
+	
+	@Value("${registration.url}")
+	String mwRegBaseUrl;
 
 	@Value("${qcb.deregister.url}")
 	protected String qcbDeregisterURL;
 
 	@Value("${registration.url}")
 	private String regBaseUrl;
+
+	@Value("${iban.auto.allocation}")
+	private Boolean ibanAutoAllocation;
+
+	@Value("${mw.payment.url}")
+	private String mwPaymentUrl;
 
 	public static final String PAGE = "page";
 	public static final String SIZE = "size";
@@ -455,6 +482,80 @@ public class WebClientUtility {
 		return null;
 
 	}
+	
+	public ResponseDTO updateAndSaveCC(List<OrgCC> orgCCListToUpdate, List<OrgCC> existingOrgCCList) {
+		try {
+			UpdateAndSaveCCDTO updateAndSaveCCDTO=UpdateAndSaveCCDTO.builder()
+					.existingOrgCCList(existingOrgCCList)
+					.orgCCListToUpdate(orgCCListToUpdate)
+					.build();
+			String uri=mwRegBaseUrl+"/v1/updateAndSaveCC";
+			log.info("Inside updateAndSaveCC, calling reg with url : {}",uri);
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(updateAndSaveCCDTO).retrieve().bodyToMono(ResponseDTO.class).block();
+			log.info("responseDTO : {}",responseDTO);
+			if(ResponseCodeConstants.SUCCESS_CODE!=responseDTO.getStatusCode())
+			{
+				log.info("unable to updateAndSaveCC.");
+				return responseDTO;
+			}
+			log.info("update successfull.");
+			return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
+
+		} catch (Exception e) {
+			log.error("Exception caught in updateAndSaveCC(), exception: {}", ExceptionUtils.getStackTrace(e));
+			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
+		}
+	}
+	
+	@Async
+	public void manualWpsSubmit(HttpServletRequest request, OrgCC orgCC) {
+		Long requestId=Utility.getRequestId(request);
+		try
+		{
+			ManualWpsSubmitReqDTO manualWpsSubmitReqDTO = ManualWpsSubmitReqDTO.builder().ccNo(orgCC.getCcNo()).build();
+			log.info("Inside WpsUtility's manualWpsSubmit with requestId : {} and ManualWpsSubmitReqDTO : {]",requestId,manualWpsSubmitReqDTO);
+			RestTemplate restTemplate = new RestTemplate();
+			HttpHeaders headers = new HttpHeaders();
+			headers.setContentType(MediaType.APPLICATION_JSON);
+			headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+			headers.add("Channel", "WEB");
+			HttpEntity<Object> entity = new HttpEntity<>(manualWpsSubmitReqDTO, headers);
+			String url = mwRegBaseUrl + APIConstants.API_VERSIONING + APIConstants.MANUAL_WPS_SUBMIT ;
+			log.info("Hitting registration's manualWpsSubmit with url : {} and request : {}", url,entity);
+			ResponseEntity<ResponseDTO> responseEntity = restTemplate.postForEntity(url, entity, ResponseDTO.class);
+			log.info("response from registration's manualWpsSubmit : {}", responseEntity);
+		}
+		catch(Exception e)
+		{
+			log.error("Inside WpsUtility's manualWpsSubmit with requestId : {} . Exception occurred : {}",requestId,ExceptionUtils.getStackTrace(e));
+
+		}
+
+	}
+
+	@Async
+	public void checkAndUpdateM2PEntities(HttpServletRequest request, Long customerId) {
+		try
+		{
+			ManualWpsSubmitReqDTO manualWpsSubmitReqDTO = ManualWpsSubmitReqDTO.builder().orgId(customerId).build();
+			log.info("Inside WpsUtility's checkAndUpdateM2PEntities with ManualWpsSubmitReqDTO : {}",manualWpsSubmitReqDTO);
+			RestTemplate restTemplate = new RestTemplate();
+			HttpHeaders headers = new HttpHeaders();
+			headers.setContentType(MediaType.APPLICATION_JSON);
+			headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+			headers.add("Channel", "WEB");
+			HttpEntity<Object> entity = new HttpEntity<>(manualWpsSubmitReqDTO, headers);
+			String url = mwRegBaseUrl + APIConstants.API_VERSIONING + APIConstants.API_WEB_VERSIONING +APIConstants.UPDATE_M2P_ENTITIES;
+			log.info("Hitting registration's checkAndUpdateM2PEntities with url : {} and request : {}", url,entity);
+			ResponseEntity<ResponseDTO> responseEntity = restTemplate.postForEntity(url, entity, ResponseDTO.class);
+			log.info("response from registration's checkAndUpdateM2PEntities : {}", responseEntity);
+		}
+		catch(Exception e)
+		{
+			log.error("Inside WpsUtility's checkAndUpdateM2PEntities, Exception occurred : {}",ExceptionUtils.getStackTrace(e));
+		}
+
+	}
 
 	public ResponseDTO callMwPayment(String fullUrl, Object bodyData, Map<String, String> passingheaders) {
 		return webClientBuilder.build().post().uri(fullUrl).bodyValue(bodyData).headers(httpHeaders -> {
@@ -479,5 +580,103 @@ public class WebClientUtility {
 			log.info("Exception occurred in createOcrJourneyForKyc : {}",ExceptionUtils.getStackTrace(e));
 		}
 	}
+
+	//pdd59
+	@Async
+	public void allocateIban(CustomerProfile customerProfile, String corrId) {
+		MDC.put(ApplicationConstants.CORRELATION_ID_FOR_LOGGING, corrId);
+		log.info("inside allocateIban with corrId : {}", corrId);
+		log.info("ibanAutoAllocation : {}", ibanAutoAllocation);
+		if (Boolean.TRUE.equals(ibanAutoAllocation)) {
+			try {
+				String uri = regBaseUrl + APIConstants.ALLOCATE_IBAN;
+				AllocateIbanRequestDTO allocateIbanRequestDTO = AllocateIbanRequestDTO.builder()
+						.customerProfile(customerProfile)
+						.isAutoAllocation(ibanAutoAllocation)
+						.build();
+				log.info("calling : {} with allocateIbanRequestDTO : {}", uri, allocateIbanRequestDTO);
+				ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(allocateIbanRequestDTO).retrieve()
+						.bodyToMono(ResponseDTO.class).block();
+				log.info("response from reg's allocateIban : {}", responseDTO);
+			} catch (Exception e) {
+				log.error("Exception occurred in allocateIban : {}", ExceptionUtils.getStackTrace(e));
+			}
+		}
+	}
+
+	public ResponseDTO allocateIban(AllocateIbanRequestDTO allocateIbanRequestDTO) {
+		log.info("inside allocateIban with allocateIbanRequestDTO : {}", allocateIbanRequestDTO);
+		try {
+			String uri = regBaseUrl + APIConstants.ALLOCATE_IBAN;
+			log.info("calling : {} ", uri);
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(allocateIbanRequestDTO)
+					.retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			log.info("response from reg's allocateIban : {}", responseDTO);
+			return responseDTO;	
+		} catch (Exception e) {
+			log.error("Exception occurred in allocateIban : {}", ExceptionUtils.getStackTrace(e));
+			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
+		}
+	}
+
+	public ResponseDTO completeTransaction(HttpServletRequest request, AllocateIbanRequestDTO allocateIbanRequestDTO) {
+		try {
+			String uri = mwPaymentUrl + APIConstants.COMPLETE_IBAN_REQUEST_TXN;
+			log.info("calling : {} with allocateIbanRequestDTO : {}", uri, allocateIbanRequestDTO);
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri)
+					.headers(httpHeaders -> {
+						// Copy headers from the original request
+						Enumeration<String> headerNames = request.getHeaderNames();
+						while (headerNames.hasMoreElements()) {
+							String headerName = headerNames.nextElement();
+							String headerValue = request.getHeader(headerName);
+							httpHeaders.add(headerName, headerValue);
+						}
+					})
+					.bodyValue(allocateIbanRequestDTO)
+					.retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			log.info("response from payment's completeTransaction : {}", responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.error("Exception occurred in completeTransaction : {}", ExceptionUtils.getStackTrace(e));
+			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
+		}
+	}
+
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	public ResponseDTO getTransactionHistoryDataFromCoreWithCriteria(String baseUrl, String url,
+			List<SearchCriteria> criteria,
+			Map<String, Object> params) {
+
+		URI uri = buildCoreUrl(baseUrl, url, params);
+		log.info("getDataFromCoreWithCriteria(), uri: {}", uri);
+		ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(criteria).retrieve()
+				.bodyToMono(ResponseDTO.class).block();
+		checkCoreException(responseDTO);
+		return responseDTO;
+
+	}
+
+	public ResponseDTO updateVibanAllocationStatus(Long customerId, String status) {
+		try {
+
+			String uri = regBaseUrl + APIConstants.UPDATE_IBAN_ALLOCATION_STATUS +
+					"?customerId=" + customerId + "&status=" + status;
+			log.info("calling : {} with customerId : {} and status : {}", uri, customerId, status);
+			ResponseDTO responseDTO = webClientBuilder.build()
+					.put()
+					.uri(uri)
+					.retrieve()
+					.bodyToMono(ResponseDTO.class)
+					.block();
+			log.info("response from reg's updateVibanAllocationStatus : {}", responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.error("Exception occurred in updateVibanAllocationStatus : {}", ExceptionUtils.getStackTrace(e));
+            return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
+        }
+    }
 
 }

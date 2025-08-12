@@ -49,8 +49,13 @@ public class APIConstants {
     //rekyc
     public static final String PROCESS_REKYC = "/processReKyc";
 	public static final String REVERSAL_TICKET = "/reversal-ticket";
+	//wps pdd
+	public static final String UPDATE_M2P_ENTITIES = "/checkAndUpdateM2PEntities";
 	public static final String OCR_JOURNEY_FOR_KYC = "/v1/createOcrJourneyForKyc";//cr438
 	public static final String ATN_RESOLUTION = "/atnResolution";
 	public static final String PARTNER_SETTLEMENT_RATE = "/partnerSettlementRate";
+    public static final String ALLOCATE_IBAN = "/v1/iban/allocate";
+    public static final String COMPLETE_IBAN_REQUEST_TXN = "/iban/completeTxn";
+    public static final String UPDATE_IBAN_ALLOCATION_STATUS = "/v1/iban/updateAllocationStatus";
 
 }
