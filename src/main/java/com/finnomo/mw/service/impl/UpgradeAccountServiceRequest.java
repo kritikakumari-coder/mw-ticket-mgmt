@@ -63,6 +63,8 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 				log.error("No existing L1 agent request found for ticketId : {}", agentActionDto.getTicketId());
 				return responseDTOBuilder.build(ResponseCodeConstants.NO_DATA_FOUND_CODE);
 			}
+            log.info("updateAccountDTO : {}",updateAccountDTO);
+			log.info("DEBUG: Sending tempUnlockDays value: '{}'", updateAccountDTO.getTempUnlockDays());
 			String correlationId = utility.getCorrelationIdForNextCall(registrationUrl);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(registrationUrl, Integer.valueOf(grpcPort))
 					.usePlaintext().intercept(new CorrelationClientInterceptor(correlationId)).build();
@@ -85,13 +87,10 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 							.setUserSubType(updateAccountDTO.getUserSubType().name())
 							.setLockType(updateAccountDTO.getLockType().name())
 							.setTicketId(String.valueOf(agentActionDto.getTicketId()))
-							.set.build());
+							.setTempUnlockDays(updateAccountDTO.getTempUnlockDays()).build());
 			channel.shutdown();
 			log.info("Response from registration grpc service : {}", grpcResponse.getMessage());
 
-			if(!StringUtils.isEmpty(updateAccountDTO.getTempUnlockDays())){
-				//call core-velocity and avoid CICO enabled customer check
-			}
 			MessageResponse response = MessageResponse.newBuilder().setMessageCode(grpcResponse.getMessageCode())
 					.setMessage(grpcResponse.getMessage()).setStatus(grpcResponse.getStatus()).build();
 			return responseDTOBuilder.build(response.getMessageCode(), response.getMessage());
