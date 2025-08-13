@@ -1,15 +1,17 @@
 package com.finnomo.mw.core.repo;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.annotation.PostConstruct;
 
-import com.finnomo.mw.core.enums.TransactionAction;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.core.enums.TransactionAction;
 import com.finnomo.mw.core.model.TransactionHistory;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.utility.SearchCriteria;
@@ -35,6 +37,7 @@ public class TransactionHistoryRepository {
 	private static final String TRANSACTION_ID = "transactionId";
 	public static final String TRANSACTION_ACTION = "transactionAction";
 	public static final String TICKET_NUM = "ticketNum";
+	public static final String TRANSACTION_DATE_TIME = "transactionDateTime";
 
 	private String transactionHistoryBaseUrl;
 
@@ -46,8 +49,11 @@ public class TransactionHistoryRepository {
 	public TransactionHistory findFirstByTransactionId(String transactionId) {
 		List<SearchCriteria> criterias = Arrays
 				.asList(new SearchCriteria(TRANSACTION_ID, transactionId, SearchOperation.EQUAL));
-
-		ResponseDTO responseDTO = webClient.callCorePost(transactionHistoryBaseUrl, criterias, null);
+		Map<String, Object> queryParams = new HashMap<>();
+		queryParams.put(WebClientUtility.SORT, TRANSACTION_DATE_TIME + "," + WebClientUtility.ASC);
+		ResponseDTO responseDTO = webClient.getTransactionHistoryDataFromCoreWithCriteria(coreInternalPaymentUrl,
+				TRANSACTION_HISTORY.concat("/"), criterias,
+				queryParams);
 		return webClient.getFirstInstance(responseDTO, TransactionHistory.class);
 	}
 

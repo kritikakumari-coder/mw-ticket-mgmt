@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Enumeration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +17,7 @@ import javax.servlet.http.HttpServletRequest;
 import com.finnomo.mw.dto.*;
 import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.InputStreamResource;
@@ -38,7 +40,9 @@ import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
+import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.Ticket;
+import com.finnomo.mw.dto.AllocateIbanRequestDTO;
 import com.finnomo.mw.dto.ManualWpsSubmitReqDTO;
 import com.finnomo.mw.dto.OcrJourney;
 import com.finnomo.mw.dto.OrgCC;
@@ -72,7 +76,7 @@ public class WebClientUtility {
 
 	@Value("${core.onboard.url}")
 	private String coreOnboardBaseUrl;
-
+	
 	@Value("${registration.url}")
 	String mwRegBaseUrl;
 
@@ -81,6 +85,12 @@ public class WebClientUtility {
 
 	@Value("${registration.url}")
 	private String regBaseUrl;
+
+	@Value("${iban.auto.allocation}")
+	private Boolean ibanAutoAllocation;
+
+	@Value("${mw.payment.url}")
+	private String mwPaymentUrl;
 
 
 	@Value("${mw.account.profile.url}")
@@ -478,7 +488,7 @@ public class WebClientUtility {
 		return null;
 
 	}
-
+	
 	public ResponseDTO updateAndSaveCC(List<OrgCC> orgCCListToUpdate, List<OrgCC> existingOrgCCList) {
 		try {
 			UpdateAndSaveCCDTO updateAndSaveCCDTO=UpdateAndSaveCCDTO.builder()
@@ -502,7 +512,7 @@ public class WebClientUtility {
 			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
 		}
 	}
-
+	
 	@Async
 	public void manualWpsSubmit(HttpServletRequest request, OrgCC orgCC) {
 		Long requestId=Utility.getRequestId(request);
@@ -576,6 +586,104 @@ public class WebClientUtility {
 			log.info("Exception occurred in createOcrJourneyForKyc : {}",ExceptionUtils.getStackTrace(e));
 		}
 	}
+
+	//pdd59
+	@Async
+	public void allocateIban(CustomerProfile customerProfile, String corrId) {
+		MDC.put(ApplicationConstants.CORRELATION_ID_FOR_LOGGING, corrId);
+		log.info("inside allocateIban with corrId : {}", corrId);
+		log.info("ibanAutoAllocation : {}", ibanAutoAllocation);
+		if (Boolean.TRUE.equals(ibanAutoAllocation)) {
+			try {
+				String uri = regBaseUrl + APIConstants.ALLOCATE_IBAN;
+				AllocateIbanRequestDTO allocateIbanRequestDTO = AllocateIbanRequestDTO.builder()
+						.customerProfile(customerProfile)
+						.isAutoAllocation(ibanAutoAllocation)
+						.build();
+				log.info("calling : {} with allocateIbanRequestDTO : {}", uri, allocateIbanRequestDTO);
+				ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(allocateIbanRequestDTO).retrieve()
+						.bodyToMono(ResponseDTO.class).block();
+				log.info("response from reg's allocateIban : {}", responseDTO);
+			} catch (Exception e) {
+				log.error("Exception occurred in allocateIban : {}", ExceptionUtils.getStackTrace(e));
+			}
+		}
+	}
+
+	public ResponseDTO allocateIban(AllocateIbanRequestDTO allocateIbanRequestDTO) {
+		log.info("inside allocateIban with allocateIbanRequestDTO : {}", allocateIbanRequestDTO);
+		try {
+			String uri = regBaseUrl + APIConstants.ALLOCATE_IBAN;
+			log.info("calling : {} ", uri);
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(allocateIbanRequestDTO)
+					.retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			log.info("response from reg's allocateIban : {}", responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.error("Exception occurred in allocateIban : {}", ExceptionUtils.getStackTrace(e));
+			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
+		}
+	}
+
+	public ResponseDTO completeTransaction(HttpServletRequest request, AllocateIbanRequestDTO allocateIbanRequestDTO) {
+		try {
+			String uri = mwPaymentUrl + APIConstants.COMPLETE_IBAN_REQUEST_TXN;
+			log.info("calling : {} with allocateIbanRequestDTO : {}", uri, allocateIbanRequestDTO);
+			ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri)
+					.headers(httpHeaders -> {
+						// Copy headers from the original request
+						Enumeration<String> headerNames = request.getHeaderNames();
+						while (headerNames.hasMoreElements()) {
+							String headerName = headerNames.nextElement();
+							String headerValue = request.getHeader(headerName);
+							httpHeaders.add(headerName, headerValue);
+						}
+					})
+					.bodyValue(allocateIbanRequestDTO)
+					.retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			log.info("response from payment's completeTransaction : {}", responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.error("Exception occurred in completeTransaction : {}", ExceptionUtils.getStackTrace(e));
+			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
+		}
+	}
+
+	@HystrixCommand(fallbackMethod = "coreServiceFallback")
+	public ResponseDTO getTransactionHistoryDataFromCoreWithCriteria(String baseUrl, String url,
+			List<SearchCriteria> criteria,
+			Map<String, Object> params) {
+
+		URI uri = buildCoreUrl(baseUrl, url, params);
+		log.info("getDataFromCoreWithCriteria(), uri: {}", uri);
+		ResponseDTO responseDTO = webClientBuilder.build().post().uri(uri).bodyValue(criteria).retrieve()
+				.bodyToMono(ResponseDTO.class).block();
+		checkCoreException(responseDTO);
+		return responseDTO;
+
+	}
+
+	public ResponseDTO updateVibanAllocationStatus(Long customerId, String status) {
+		try {
+
+			String uri = regBaseUrl + APIConstants.UPDATE_IBAN_ALLOCATION_STATUS +
+					"?customerId=" + customerId + "&status=" + status;
+			log.info("calling : {} with customerId : {} and status : {}", uri, customerId, status);
+			ResponseDTO responseDTO = webClientBuilder.build()
+					.put()
+					.uri(uri)
+					.retrieve()
+					.bodyToMono(ResponseDTO.class)
+					.block();
+			log.info("response from reg's updateVibanAllocationStatus : {}", responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.error("Exception occurred in updateVibanAllocationStatus : {}", ExceptionUtils.getStackTrace(e));
+            return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
+        }
+    }
 
 
 	public ResponseDTO updateTransactionStatusForPendingLinkStatus(String apiPath, R2PRequestDto dto) {
