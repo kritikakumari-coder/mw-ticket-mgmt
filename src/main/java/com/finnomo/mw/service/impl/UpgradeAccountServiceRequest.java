@@ -64,8 +64,12 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 				return responseDTOBuilder.build(ResponseCodeConstants.NO_DATA_FOUND_CODE);
 			}
             log.info("updateAccountDTO : {}",updateAccountDTO);
-			log.info("DEBUG: Sending tempUnlockDays value: '{}'", updateAccountDTO.getTempUnlockDays());
-			String correlationId = utility.getCorrelationIdForNextCall(registrationUrl);
+            if(StringUtils.isEmpty(updateAccountDTO.getTempUnlockDays())){
+                updateAccountDTO.setTempUnlockDays("0");
+
+            }
+            log.info("DEBUG: Sending tempUnlockDays value: '{}'", updateAccountDTO.getTempUnlockDays());
+            String correlationId = utility.getCorrelationIdForNextCall(registrationUrl);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(registrationUrl, Integer.valueOf(grpcPort))
 					.usePlaintext().intercept(new CorrelationClientInterceptor(correlationId)).build();
 			
