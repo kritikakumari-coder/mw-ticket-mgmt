@@ -33,6 +33,7 @@ import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.exception.ValidationException;
+import com.finnomo.mw.service.NotificationService;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.DateUtility;
 import com.finnomo.mw.utility.ValidatorUtility;
@@ -75,6 +76,9 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 	@Autowired
 	private WebClientUtility webClientUtility;
 
+	@Autowired
+	private NotificationService notificationService;
+
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		Long customerId = getCustomerId(agentActionDto);
@@ -85,6 +89,9 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 
 		CustomerProfile customerProfile = customerProfileRepository.findByCustomerId(customerId);
 		ValidatorUtility.isNotNull(customerProfile, ResponseCodeConstants.NO_DATA_FOUND_CODE);
+		//mo engage
+		Map<String, String> dataMap = new HashMap<>();
+		dataMap.put("type", "RESUBMIT");
 
 		if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())
 				&& CollectionUtils.isEmpty(agentActionDto.getFailedOrgSubTypes())) {
@@ -105,6 +112,7 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 		QueueDTO queueDTO = QueueDTO.builder().lang(customerProfile.getAppLanguage()).build();
 
 		if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
+			dataMap.put("review_outcome", ApprovalStatus.APPROVED.name());
 			customerKyc.setKycStatus(KycStatus.SUCCESS);
 			orgSubKYCs.forEach(s -> s.setSubKycStatus(KycStatus.SUCCESS));
 			
@@ -121,6 +129,13 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
 			queueDTO.setCodeConstant(EngagementConstants.ORG_KYC_APPROVED);
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
+			dataMap.put("review_outcome", ApprovalStatus.REJECTED.name());
+			dataMap.put("failure_reason", agentActionDto.getApproveReason());
+			dataMap.put("reject_stage","Manual_review" );
+			dataMap.put("rejection_reason", agentActionDto.getApproveReason());
+			log.info("starting to push transition event for Registration_Rejected");
+			notificationService.pushTransitionEvent(ApplicationConstants.Registration_Rejected, customerProfile,customerId, dataMap);
+			log.info("transition event pushed successfully for Registration_Rejected");
 			customerKyc.setKycStatus(KycStatus.FAILURE);
 			orgSubKYCs.forEach(sub -> {
 				if (agentActionDto.getFailedOrgSubTypes().contains(sub.getSubKycType())) {
@@ -156,6 +171,10 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 
 		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
 		producer.sendEmailAndSmsToTopic(queueDTO);
+		//mo engage
+		log.info("starting to push transition event for Manual_Kyc_Review");
+		notificationService.pushTransitionEvent(ApplicationConstants.Manual_Kyc_Review, customerProfile,customerId, dataMap);
+		log.info("transition event pushed successfully for Manual_Kyc_Review");
 		return responseDTO;
 	}
 

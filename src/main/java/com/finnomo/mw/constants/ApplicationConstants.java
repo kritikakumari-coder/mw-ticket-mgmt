@@ -80,5 +80,15 @@ public class ApplicationConstants {
 	public static final String SIGNATORY_SHAREHOLDER_ADDITION = "SIGNATORY_SHAREHOLDER_ADDITION";
 	public static final String DOCUMENT_REJECTED = "DOCUMENT";
 	public static final String SELFIE_EYEGAZE_REJECTED = "SELFIE_EYEGAZE";
+	public static final long Manual_Kyc_Review = 10;
+    public static final long Registration_Rejected = 13;
+	public static final String DEVICE_TYPE = "deviceType";
+	public static final String APP_VERSION = "appVersion";
+    public static final String DEVICE_ID = "deviceId";
+	public static final long Tickets_Creation_Assocaited_Actions = 19;
+	public static final String MOENGAGE_USER_TIMEZONE_OFFSET = "19800000";
+	public static final long Account_Status_Update = 14;
+    public static final long MANUAL_TRANSACTION_REVIEW = 29;
+    public static final String EVENT_APPROVED_STATUS = "APPROVED";
 
 }

@@ -29,6 +29,7 @@ import com.finnomo.mw.enums.ClickAction;
 import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.enums.OcrAction;
 import com.finnomo.mw.exception.ValidationException;
+import com.finnomo.mw.model.LockingGrid;
 import com.finnomo.mw.mw.repo.KycLimitMasterRepository;
 import com.finnomo.mw.service.NotificationService;
 import com.finnomo.mw.service.TicketRequest;
@@ -63,6 +64,9 @@ public class RegistrationTicketRequest implements TicketRequest {
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		Long customerId = getCustomerId(agentActionDto);
+		//mo engage
+		Map<String, String> dataMap = new HashMap<>();
+		dataMap.put("type", "REGISTRATION");
 		CustomerKyc customerKyc = customerKycRepository
 				.findFirstByCustomerIdAndIsEnabledOrderByCreationDateTimeDesc(customerId, Boolean.TRUE);
 		ValidatorUtility.isNotNull(customerKyc, ResponseCodeConstants.NO_DATA_FOUND_CODE);
@@ -79,6 +83,8 @@ public class RegistrationTicketRequest implements TicketRequest {
 
 		if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 			log.info("approvedStatus is Success");
+			dataMap.put("status", LockingGrid.ProfileLock.ACTIVE.name());
+			dataMap.put("review_outcome", ApprovalStatus.APPROVED.name());
 			kycUpdates.put(CustomerKycRepository.KYC_STATUS, KycStatus.SUCCESS);
 			kycUpdates.put(CustomerKycRepository.IS_ENABLED, Boolean.TRUE);
 			eventLockService.unlockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.KYC_APPROVED, customerKyc.getKycStatus(), KycStatus.SUCCESS);
@@ -97,6 +103,14 @@ public class RegistrationTicketRequest implements TicketRequest {
 			notificationService.sendEmailAndSmsToCustomer(customerId, EngagementConstants.CUSTOMER_KYC_APPROVED, map);
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 			log.info("approvedStatus is Failure");
+			dataMap.put("status", LockingGrid.ProfileLock.INACTIVE_KYCREJECT.name());
+			dataMap.put("review_outcome", ApprovalStatus.REJECTED.name());
+			dataMap.put("failure_reason", agentActionDto.getApproveReason());
+			dataMap.put("reject_stage","Manual_review" );
+			dataMap.put("rejection_reason", agentActionDto.getApproveReason());
+			log.info("starting to push transition event for Registration_Rejected");
+			notificationService.pushTransitionEvent(ApplicationConstants.Registration_Rejected, customerProfile,customerId, dataMap);
+			log.info("transition event pushed successfully for Registration_Rejected");
 			//CR438
 			log.info("checking for approvereason");
 			if(agentActionDto.getApproveReason()!=null &&  (ApplicationConstants.DOCUMENT_REJECTED.equalsIgnoreCase(agentActionDto.getApproveReason()) || ApplicationConstants.SELFIE_EYEGAZE_REJECTED.equalsIgnoreCase(agentActionDto.getApproveReason())))
@@ -125,7 +139,15 @@ public class RegistrationTicketRequest implements TicketRequest {
 		}
 
 		customerKycRepository.updateCustomerKyc(customerKyc, kycUpdates);
-
+		// mo engage
+		log.info("starting to push transition event for Manual_Kyc_Review");
+		notificationService.pushTransitionEvent(ApplicationConstants.Manual_Kyc_Review, customerProfile, customerId,
+				dataMap);
+		log.info("transition event pushed successfully for Manual_Kyc_Review");
+		log.info("starting to push transition event for Account_Status_Update");
+		notificationService.pushTransitionEvent(ApplicationConstants.Account_Status_Update, customerProfile,
+				customerId, dataMap);
+		log.info("transition event pushed successfully for Account_Status_Update");
 		return responseDTO;
 	}
 
