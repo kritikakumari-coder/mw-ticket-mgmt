@@ -24,13 +24,17 @@ public class IncorrectIbanTicketRequest implements TicketRequest {
 
     @Override
     public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
-        if (!(ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())
-                || ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus()))) {
+        log.info("inside incorrect iban ticket request with agent action dto :: {}", agentActionDto);
+        if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
+            log.info("ticket is approved. returning success code.");
+            return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
+        } else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
+            log.info("ticket is rejected. returning request rejected successfully code.");
+            return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
+        } else {
             log.info("approvedStatus is neither Success not Failure");
             throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
         }
-        return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
-
     }
 
     @Override
