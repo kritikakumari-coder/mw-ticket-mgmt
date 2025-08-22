@@ -63,7 +63,13 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 				log.error("No existing L1 agent request found for ticketId : {}", agentActionDto.getTicketId());
 				return responseDTOBuilder.build(ResponseCodeConstants.NO_DATA_FOUND_CODE);
 			}
-			String correlationId = utility.getCorrelationIdForNextCall(registrationUrl);
+            log.info("updateAccountDTO : {}",updateAccountDTO);
+            if(StringUtils.isEmpty(updateAccountDTO.getTempUnlockDays())){
+                updateAccountDTO.setTempUnlockDays("0");
+
+            }
+            log.info("DEBUG: Sending tempUnlockDays value: '{}'", updateAccountDTO.getTempUnlockDays());
+            String correlationId = utility.getCorrelationIdForNextCall(registrationUrl);
 			ManagedChannel channel = ManagedChannelBuilder.forAddress(registrationUrl, Integer.valueOf(grpcPort))
 					.usePlaintext().intercept(new CorrelationClientInterceptor(correlationId)).build();
 			
@@ -84,9 +90,11 @@ public class UpgradeAccountServiceRequest implements TicketRequest {
 							.setUserTypeCheck(updateAccountDTO.getUserTypeCheck().name())
 							.setUserSubType(updateAccountDTO.getUserSubType().name())
 							.setLockType(updateAccountDTO.getLockType().name())
-							.setTicketId(String.valueOf(agentActionDto.getTicketId())).build());
+							.setTicketId(String.valueOf(agentActionDto.getTicketId()))
+							.setTempUnlockDays(updateAccountDTO.getTempUnlockDays()).build());
 			channel.shutdown();
 			log.info("Response from registration grpc service : {}", grpcResponse.getMessage());
+
 			MessageResponse response = MessageResponse.newBuilder().setMessageCode(grpcResponse.getMessageCode())
 					.setMessage(grpcResponse.getMessage()).setStatus(grpcResponse.getStatus()).build();
 			return responseDTOBuilder.build(response.getMessageCode(), response.getMessage());
