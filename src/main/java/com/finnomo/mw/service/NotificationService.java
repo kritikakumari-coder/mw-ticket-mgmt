@@ -49,7 +49,7 @@ public class NotificationService {
 	private KafkaTemplate<String, String> kafkaTemplate;
 	@Value("${transition.event.consumer}")
     private String transitionEventConsumer;
-	@Value("${mw.notification.url}")
+	@Value("${mw.notification.url1}")
     private String notificationServiceUrl;
 	@Autowired
 	private Utility utility;
