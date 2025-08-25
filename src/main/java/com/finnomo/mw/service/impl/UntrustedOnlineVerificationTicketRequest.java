@@ -51,22 +51,22 @@ public class UntrustedOnlineVerificationTicketRequest implements TicketRequest {
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		// mo engage
 		Map<String, String> dataMap = new HashMap<>();
-		CustomerProfile profile = null;
-
+		Ticket ticket = agentActionDto.getTicket();
+		OnlineVerificationTicketDTO onlineVerificationTicketDTO = Utility
+				.getObjectFromTicketData(ticket.getTicketData(), OnlineVerificationTicketDTO.class);
+		ValidatorUtility.isNotNull(onlineVerificationTicketDTO, ResponseCodeConstants.NO_DATA_FOUND_CODE);
+		log.info("onlineVerificationTicketDTO : {}", onlineVerificationTicketDTO);
+		CustomerProfile profile = customerProfileRepository
+				.findFirstByCustomerIdAndUserType(onlineVerificationTicketDTO.getCustomerId(), UserType.CUSTOMER);
+		ValidatorUtility.isNotNull(profile, ResponseCodeConstants.PROFILE_DOES_NOT_EXISTS);
 		try {
 			dataMap.put("ticket_created", "True");
 			if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 				dataMap.put("review_outcome", ApprovalStatus.APPROVED.name());
-				Ticket ticket = agentActionDto.getTicket();
-				OnlineVerificationTicketDTO onlineVerificationTicketDTO = Utility
-						.getObjectFromTicketData(ticket.getTicketData(), OnlineVerificationTicketDTO.class);
-				ValidatorUtility.isNotNull(onlineVerificationTicketDTO, ResponseCodeConstants.NO_DATA_FOUND_CODE);
-				log.info("onlineVerificationTicketDTO : {}",onlineVerificationTicketDTO);
-				profile=customerProfileRepository.findFirstByCustomerIdAndUserType(onlineVerificationTicketDTO.getCustomerId(), UserType.CUSTOMER);
-				ValidatorUtility.isNotNull(profile, ResponseCodeConstants.PROFILE_DOES_NOT_EXISTS);
-				UserDetail userDetail=userDetailRepository.findFirstByCustomerId(onlineVerificationTicketDTO.getCustomerId());
+				UserDetail userDetail = userDetailRepository
+						.findFirstByCustomerId(onlineVerificationTicketDTO.getCustomerId());
 				ValidatorUtility.isNotNull(userDetail, ResponseCodeConstants.NO_DATA_FOUND_CODE);
-				CustomerAuth auth=customerAuthRepository.findByUserDetailId(userDetail.getUserDetailId());
+				CustomerAuth auth = customerAuthRepository.findByUserDetailId(userDetail.getUserDetailId());
 				ValidatorUtility.isNotNull(auth, ResponseCodeConstants.NO_DATA_FOUND_CODE);
 				log.info("updating auth: {}", auth);
 				Map<String, Object> customerAuthUpdate = new HashMap<>();
@@ -84,7 +84,7 @@ public class UntrustedOnlineVerificationTicketRequest implements TicketRequest {
 			} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 				log.info("ticket is rejected");
 				dataMap.put("review_outcome", ApprovalStatus.REJECTED.name());
-				dataMap.put("failure_reason", agentActionDto.getApproveReason());
+				dataMap.put("rejection_reason", agentActionDto.getApproveReason());
 				return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
 			} else {
 				log.info("approvedStatus is neither Success nor Failure");

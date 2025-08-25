@@ -6,6 +6,7 @@ import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -38,16 +39,22 @@ public class ManualKycTicketRequest implements TicketRequest{
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 
+		// mo engage
+		Map<String, String> dataMap = new HashMap<>();
+		dataMap.put("type", "MANUAL_KYC");
 		Long customerId = getCustomerId(agentActionDto);
-		if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus()))
-		{
-			log.info("approvedStatus is Success");
-			return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
-		}
-		else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
-			log.info("approvedStatus is Failure");
-			Map<String, Object> map = new HashMap<>();
-			map.put(EngagementConstants.WAIT_TIME, waitTime);
+		log.info("customerId :: {}", customerId);
+		try {
+			if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
+				log.info("approvedStatus is Success");
+				dataMap.put("review_outcome", ApprovalStatus.APPROVED.name());
+				return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
+			} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
+				log.info("approvedStatus is Failure");
+				dataMap.put("review_outcome", ApprovalStatus.REJECTED.name());
+				dataMap.put("rejection_reason", agentActionDto.getApproveReason());
+				Map<String, Object> map = new HashMap<>();
+				map.put(EngagementConstants.WAIT_TIME, waitTime);
 			map.put(ApplicationConstants.REJECTION_REASON, agentActionDto.getApproveReason());
 			map.put(EngagementConstants.BRAND_NAME, brandName);
 //			notificationService.sendInAppNotification(customerId, ClickAction.KYC_REJECTED.name(), map,
@@ -58,10 +65,20 @@ public class ManualKycTicketRequest implements TicketRequest{
 			log.info("approvedStatus is neither Success not Failure");
 			return responseDTOBuilder.build(ResponseCodeConstants.INVALID_REQUEST_CODE);
 		}
-
+	} catch (Exception e) {
+		log.error("error in manual kyc ticket request: {}", ExceptionUtils.getStackTrace(e));
+		return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
+	} finally {
+		// mo engage
+		log.info("starting to push transition event for Manual_Kyc_Review");
+		notificationService.pushTransitionEvent(ApplicationConstants.Manual_Kyc_Review, null, customerId,
+				dataMap);
+		log.info("transition event pushed successfully for Manual_Kyc_Review");
 	}
 
-	@Override
+}
+
+@Override
 	public String getAgentModule() {
 		// TODO Auto-generated method stub
 		return "manual_kyc";
