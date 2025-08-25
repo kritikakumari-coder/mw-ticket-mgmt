@@ -123,7 +123,7 @@ public class ResubmitKycTicketRequest implements TicketRequest {
 		}
 		// mo engage
 		log.info("starting to push transition event for Manual_Kyc_Review");
-		notificationService.pushTransitionEvent(ApplicationConstants.Manual_Kyc_Review, customerProfile, customerId,
+		notificationService.pushTransitionEvent(ApplicationConstants.Slab_Kyc_Review, customerProfile, customerId,
 				dataMap);
 		log.info("transition event pushed successfully for Manual_Kyc_Review");
 		log.info("starting to push transition event for Account_Status_Update");
