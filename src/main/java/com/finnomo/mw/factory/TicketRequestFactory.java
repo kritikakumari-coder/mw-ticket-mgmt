@@ -326,6 +326,7 @@ public class TicketRequestFactory {
 			break;
 		case RE_KYC:
 			ticketRequest = reKycTicketRequest;
+			break;
 		case MANUAL_KYC:
 			ticketRequest = manualKycTicketRequest;
 			break;
