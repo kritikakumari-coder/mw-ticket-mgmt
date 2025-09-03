@@ -132,6 +132,7 @@ public class RefundTicketRequest implements TicketRequest {
 
 		case UTILITY:
         case FEE:
+		case SALARY_DISBURSEMENT:
 			log.info("doing {} reversal with reversalDTO : {}", reversalDto.getTransactionType(), reversalDto);
 			try {
 				responseDTO = paymentService.reversalTxn(request, reversalDto);
@@ -144,7 +145,6 @@ public class RefundTicketRequest implements TicketRequest {
 				log.error("exception in : {} reversalTxn : {}", reversalDto.getTransactionType(), ex.getMessage());
 			}
 			break;
-
 		case MERCHANT_TO_BANK:
 		case PEERTOBANK_TRANSFER:
 			log.info("doing p2b/M2B reversal");

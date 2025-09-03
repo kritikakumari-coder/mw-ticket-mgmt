@@ -421,7 +421,10 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		log.info("revTxnHistory created for refund is: {}", revTxnHistory);
 
 		if (TransactionType.FEE.equals(transactionHistory.getTransactionType())
-				&& TransactionSubType.IBAN_REQUEST_FEE.equals(transactionHistory.getTransactionSubType())) {
+				&& TransactionSubType.IBAN_REQUEST_FEE.equals(transactionHistory.getTransactionSubType())
+				|| TransactionType.SALARY_DISBURSEMENT.equals(transactionHistory.getTransactionType())) {
+			reversalTransactionHistoryRepository.saveReversalTransactionHistory(revTxnHistory);
+		} else if (TransactionType.SALARY_DISBURSAL.equals(transactionHistory.getTransactionType())) {
 			reversalTransactionHistoryRepository.saveReversalTransactionHistory(revTxnHistory);
 		} else {
 			reversalTransactionHistoryRepository.saveReversalTransactionHistory(InitiateTransactionReversalDTO.builder()
@@ -617,7 +620,15 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 					&& txnHistory.getVodaSettlementStatus().equals(SettlementStatus.SUCCESS)) {
 				throw new ValidationException(ResponseCodeConstants.SETTLEMENT_ALREADY_DONE);
 			}
-		} else {
+		} else if (TransactionType.SALARY_DISBURSAL.equals(txnHistory.getTransactionType())) {
+			if (txnHistory.getVodaSettlementStatus() != null
+					&& txnHistory.getVodaSettlementStatus().equals(SettlementStatus.SUCCESS)) {
+				throw new ValidationException(ResponseCodeConstants.SETTLEMENT_ALREADY_DONE);
+			}
+		} else if(TransactionType.SALARY_DISBURSEMENT.equals(txnHistory.getTransactionType())){
+			
+		}
+		else {
 			if (!isTxnTypeValid(txnHistory.getTransactionType(), txnHistory.getNar4ReferenceNum()))
 				throw new ValidationException(ResponseCodeConstants.TXN_TYPE_NOT_ALLOWED_FOR_REVERSAL);
 			if (validateTxnHistory(txnHistory))
