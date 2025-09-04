@@ -93,4 +93,5 @@ public class ApplicationConstants {
     public static final long Manual_Kyc_Review = 10;
 	public static final String MANUAL = "Manual";
 	public static final String SOURCE = "source";
+	public static final long TRANSACTION_STATUS = 24;
 }
