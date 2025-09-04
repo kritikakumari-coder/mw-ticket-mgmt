@@ -2,6 +2,7 @@ package com.finnomo.mw.service.impl;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -82,6 +83,9 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 
 	@Value("${p2p.inward.reversal.time.threshold}")
 	private Long p2pInwardreversalTimeThreshold;
+
+	@Value("${salary.disbursement.reversal.time.threshold}")
+	private Integer salaryDisbursementreversalTimeThreshold;
 
 	@Value("${reversal.ge.applicable.time.threshold}")
 	private Long geTxnreversalTimeThreshold;
@@ -626,7 +630,12 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 				throw new ValidationException(ResponseCodeConstants.SETTLEMENT_ALREADY_DONE);
 			}
 		} else if(TransactionType.SALARY_DISBURSEMENT.equals(txnHistory.getTransactionType())){
-			
+		
+			if (!DateUtility.getDaysDifference(txnHistory.getTransactionDateTime(), salaryDisbursementreversalTimeThreshold)) {
+				log.info(
+						"validateTxnHistory SALARY_DISBURSEMENT_VALIDATION, salaryDisbursementreversalTimeThreshold reached ");
+				throw new ValidationException(ResponseCodeConstants.REVERSAL_TIME_THRESHOLD_EXCEEDED);
+			}
 		}
 		else {
 			if (!isTxnTypeValid(txnHistory.getTransactionType(), txnHistory.getNar4ReferenceNum()))
