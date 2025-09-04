@@ -425,7 +425,8 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		log.info("revTxnHistory created for refund is: {}", revTxnHistory);
 
 		if (TransactionType.FEE.equals(transactionHistory.getTransactionType())
-				&& TransactionSubType.IBAN_REQUEST_FEE.equals(transactionHistory.getTransactionSubType())) {
+				&& TransactionSubType.IBAN_REQUEST_FEE.equals(transactionHistory.getTransactionSubType())
+				|| TransactionType.SALARY_DISBURSEMENT.equals(transactionHistory.getTransactionType())) {
 			reversalTransactionHistoryRepository.saveReversalTransactionHistory(revTxnHistory);
 		} else if (TransactionType.SALARY_DISBURSAL.equals(transactionHistory.getTransactionType())) {
 			reversalTransactionHistoryRepository.saveReversalTransactionHistory(revTxnHistory);
