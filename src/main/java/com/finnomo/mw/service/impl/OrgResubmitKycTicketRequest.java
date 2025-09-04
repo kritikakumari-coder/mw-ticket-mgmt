@@ -134,7 +134,7 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 			dataMap.put("reject_stage","Manual_review" );
 			dataMap.put("rejection_reason", agentActionDto.getApproveReason());
 			log.info("starting to push transition event for Registration_Rejected");
-			notificationService.pushTransitionEvent(ApplicationConstants.Registration_Rejected, customerProfile,customerId, dataMap);
+			notificationService.pushTransitionEvent(ApplicationConstants.Registration_Rejected, customerProfile, null, customerId, dataMap);
 			log.info("transition event pushed successfully for Registration_Rejected");
 			customerKyc.setKycStatus(KycStatus.FAILURE);
 			orgSubKYCs.forEach(sub -> {
@@ -173,7 +173,7 @@ public class OrgResubmitKycTicketRequest implements TicketRequest {
 		producer.sendEmailAndSmsToTopic(queueDTO);
 		//mo engage
 		log.info("starting to push transition event for Manual_Kyc_Review");
-		notificationService.pushTransitionEvent(ApplicationConstants.Slab_Kyc_Review, customerProfile,customerId, dataMap);
+		notificationService.pushTransitionEvent(ApplicationConstants.Slab_Kyc_Review, customerProfile, null, customerId, dataMap);
 		log.info("transition event pushed successfully for Manual_Kyc_Review");
 		return responseDTO;
 	}
