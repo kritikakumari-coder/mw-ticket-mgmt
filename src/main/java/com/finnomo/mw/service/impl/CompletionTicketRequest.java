@@ -115,6 +115,7 @@ public class CompletionTicketRequest implements TicketRequest {
                 dataMap.put("review_outcome",ApplicationConstants.EVENT_APPROVED_STATUS);
                 notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,transactionHistory.getCustomerId(), dataMap);
 				dataMap.put(ApplicationConstants.SOURCE, ApplicationConstants.MANUAL);
+				dataMap.put("failure_reason", TransactionStatus.SUCCESS.equals(transactionHistory.getTransactionStatus())?"NA":transactionHistory.getTransactionStatusRemarks());
                 notificationService.pushTransitionEvent(ApplicationConstants.TRANSACTION_STATUS, transactionHistory, dataMap);
 
 				RestTemplate restTemplate = new RestTemplate();
@@ -199,6 +200,8 @@ public class CompletionTicketRequest implements TicketRequest {
                     dataMap.put("transactionId",transactionHistory.getTransactionId());
                     notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,transactionHistory.getCustomerId(), dataMap);
 					dataMap.put(ApplicationConstants.SOURCE, ApplicationConstants.MANUAL);
+					dataMap.put("failure_reason", TransactionStatus.SUCCESS.equals(transactionHistory.getTransactionStatus())?"NA":transactionHistory.getTransactionStatusRemarks());
+               
 					notificationService.pushTransitionEvent(ApplicationConstants.TRANSACTION_STATUS, transactionHistory, dataMap);
 	
 
@@ -242,6 +245,8 @@ public class CompletionTicketRequest implements TicketRequest {
                 dataMap.put("transactionId",transactionHistory.getTransactionId());
                 notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,transactionHistory.getCustomerId(), dataMap);
 				dataMap.put(ApplicationConstants.SOURCE, ApplicationConstants.MANUAL);
+				dataMap.put("failure_reason", TransactionStatus.SUCCESS.equals(transactionHistory.getTransactionStatus())?"NA":transactionHistory.getTransactionStatusRemarks());
+               
                 notificationService.pushTransitionEvent(ApplicationConstants.TRANSACTION_STATUS, transactionHistory, dataMap);
 
                 RestTemplate restTemplate = new RestTemplate();
@@ -304,6 +309,8 @@ public class CompletionTicketRequest implements TicketRequest {
                     dataMap.put("transactionId",transactionHistory.getTransactionId());
                     notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,transactionHistory.getCustomerId(), dataMap);
 					dataMap.put(ApplicationConstants.SOURCE, ApplicationConstants.MANUAL);
+					dataMap.put("failure_reason", TransactionStatus.SUCCESS.equals(transactionHistory.getTransactionStatus())?"NA":transactionHistory.getTransactionStatusRemarks());
+               
 					notificationService.pushTransitionEvent(ApplicationConstants.TRANSACTION_STATUS, transactionHistory, dataMap);
 	
                     if(transactionHistory.getTransactionStatus().name().equals(TransactionStatus.PENDING.name())
@@ -364,6 +371,8 @@ public class CompletionTicketRequest implements TicketRequest {
                 dataMap.put("transactionId",transactionHistory.getTransactionId());
                 notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,transactionHistory.getCustomerId(), dataMap);
 				dataMap.put(ApplicationConstants.SOURCE, ApplicationConstants.MANUAL);
+				dataMap.put("failure_reason", TransactionStatus.SUCCESS.equals(transactionHistory.getTransactionStatus())?"NA":transactionHistory.getTransactionStatusRemarks());
+               
                 notificationService.pushTransitionEvent(ApplicationConstants.TRANSACTION_STATUS, transactionHistory, dataMap);
 
 			}
