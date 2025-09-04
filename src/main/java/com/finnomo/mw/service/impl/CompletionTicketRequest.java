@@ -114,6 +114,8 @@ public class CompletionTicketRequest implements TicketRequest {
                 dataMap.put("transactionId",transactionHistory.getTransactionId());
                 dataMap.put("review_outcome",ApplicationConstants.EVENT_APPROVED_STATUS);
                 notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,transactionHistory.getCustomerId(), dataMap);
+				dataMap.put(ApplicationConstants.SOURCE, ApplicationConstants.MANUAL);
+                notificationService.pushTransitionEvent(24L, null, transactionHistory, dataMap);
 
 				RestTemplate restTemplate = new RestTemplate();
 				HttpHeaders headers = new HttpHeaders();
@@ -196,7 +198,8 @@ public class CompletionTicketRequest implements TicketRequest {
                     dataMap.put("review_outcome",ApplicationConstants.EVENT_APPROVED_STATUS);
                     dataMap.put("transactionId",transactionHistory.getTransactionId());
                     notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,transactionHistory.getCustomerId(), dataMap);
-
+					dataMap.put(ApplicationConstants.SOURCE, ApplicationConstants.MANUAL);
+					notificationService.pushTransitionEvent(24L, null, transactionHistory, dataMap);
 
                     RestTemplate restTemplate = new RestTemplate();
 					HttpHeaders headers = new HttpHeaders();
@@ -237,7 +240,8 @@ public class CompletionTicketRequest implements TicketRequest {
                 dataMap.put("review_outcome",ApplicationConstants.REJECTED_STATUS);
                 dataMap.put("transactionId",transactionHistory.getTransactionId());
                 notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,transactionHistory.getCustomerId(), dataMap);
-
+				dataMap.put(ApplicationConstants.SOURCE, ApplicationConstants.MANUAL);
+                notificationService.pushTransitionEvent(24L, null, transactionHistory, dataMap);
                 RestTemplate restTemplate = new RestTemplate();
 				HttpHeaders headers = new HttpHeaders();
 				headers.setContentType(MediaType.APPLICATION_JSON);
@@ -297,7 +301,8 @@ public class CompletionTicketRequest implements TicketRequest {
                     dataMap.put("review_outcome",ApplicationConstants.REJECTED_STATUS);
                     dataMap.put("transactionId",transactionHistory.getTransactionId());
                     notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,transactionHistory.getCustomerId(), dataMap);
-
+					dataMap.put(ApplicationConstants.SOURCE, ApplicationConstants.MANUAL);
+					notificationService.pushTransitionEvent(24L, null, transactionHistory, dataMap);
                     if(transactionHistory.getTransactionStatus().name().equals(TransactionStatus.PENDING.name())
 							&& ValidatorUtility.isNotNullAndEmpty(transactionHistory.getNar4ReferenceNum())
 							&& transactionHistory.getNar4ReferenceNum().equalsIgnoreCase(VendorCodeEnum.TP.name())){
@@ -355,7 +360,9 @@ public class CompletionTicketRequest implements TicketRequest {
                 dataMap.put("review_outcome",ApplicationConstants.PENDING_STATUS);
                 dataMap.put("transactionId",transactionHistory.getTransactionId());
                 notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,transactionHistory.getCustomerId(), dataMap);
-            }
+				dataMap.put(ApplicationConstants.SOURCE, ApplicationConstants.MANUAL);
+                notificationService.pushTransitionEvent(24L, null, transactionHistory, dataMap);
+			}
 			responseCode = ResponseCodeConstants.SUCCESS_CODE;
 			responseDTO.setData(transactionHistory); // same txn update with transactionStatusRemark = L1 & l2 approve
 														// comment.
