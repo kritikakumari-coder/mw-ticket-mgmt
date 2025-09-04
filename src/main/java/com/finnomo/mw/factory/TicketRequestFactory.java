@@ -23,6 +23,7 @@ import com.finnomo.mw.service.impl.CustIbanTicketRequest;
 import com.finnomo.mw.service.impl.DelinkAccountServiceRequest;
 import com.finnomo.mw.service.impl.DeregisterTicketRequest;
 import com.finnomo.mw.service.impl.ExtendCashback;
+import com.finnomo.mw.service.impl.IncorrectIbanTicketRequest;
 import com.finnomo.mw.service.impl.ManualAdjustment;
 import com.finnomo.mw.service.impl.ManualKycTicketRequest;
 import com.finnomo.mw.service.impl.ManualRegistration;
@@ -165,7 +166,9 @@ public class TicketRequestFactory {
 	private CustIbanTicketRequest custIbanTicketRequest;
 	@Autowired
 	private OrgIbanTicketRequest orgIbanTicketRequest;
-
+	@Autowired
+	private IncorrectIbanTicketRequest incorrectIbanTicketRequest;
+	
 	public TicketRequest getInstance(BORequestType requestType) {
 		TicketRequest ticketRequest = null;
 		switch (requestType) {
@@ -222,6 +225,7 @@ public class TicketRequestFactory {
 		case ORG_DORMAT_UNLOCK:
 		case ORG_PERMANENT_LOCK:
 		case ORG_PERMANENT_UNLOCK:
+		case TEMP_UNLOCK:
 			ticketRequest = upgradeAccountServiceRequest;
 			break;
 		case CLAIM_ACCOUNT:
@@ -326,6 +330,7 @@ public class TicketRequestFactory {
 			break;
 		case RE_KYC:
 			ticketRequest = reKycTicketRequest;
+			break;
 		case MANUAL_KYC:
 			ticketRequest = manualKycTicketRequest;
 			break;
@@ -343,6 +348,9 @@ public class TicketRequestFactory {
 			break;
 		case UPDATE_WPS_CONSENT:
 			ticketRequest = updateWpsConsentTicketRequest;
+			break;
+		case INCORRECT_IBAN:
+			ticketRequest = incorrectIbanTicketRequest;
 			break;
 		default:
 			break;
