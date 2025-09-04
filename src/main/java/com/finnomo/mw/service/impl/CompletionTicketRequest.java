@@ -113,7 +113,7 @@ public class CompletionTicketRequest implements TicketRequest {
                 dataMap.put("type",transactionHistory.getTransactionType().name());
                 dataMap.put("transactionId",transactionHistory.getTransactionId());
                 dataMap.put("review_outcome",ApplicationConstants.EVENT_APPROVED_STATUS);
-                notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,transactionHistory.getCustomerId(), dataMap);
+                notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,null, dataMap);
 				dataMap.put(ApplicationConstants.SOURCE, ApplicationConstants.MANUAL);
                 notificationService.pushTransitionEvent(ApplicationConstants.TRANSACTION_STATUS, null, transactionHistory, dataMap);
 
@@ -197,7 +197,7 @@ public class CompletionTicketRequest implements TicketRequest {
                     dataMap.put("type",transactionHistory.getTransactionType().name());
                     dataMap.put("review_outcome",ApplicationConstants.EVENT_APPROVED_STATUS);
                     dataMap.put("transactionId",transactionHistory.getTransactionId());
-                    notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,transactionHistory.getCustomerId(), dataMap);
+                    notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,null, dataMap);
 					dataMap.put(ApplicationConstants.SOURCE, ApplicationConstants.MANUAL);
 					notificationService.pushTransitionEvent(ApplicationConstants.TRANSACTION_STATUS, null, transactionHistory, dataMap);
 
@@ -239,7 +239,7 @@ public class CompletionTicketRequest implements TicketRequest {
                 dataMap.put("type",transactionHistory.getTransactionType().name());
                 dataMap.put("review_outcome",ApplicationConstants.REJECTED_STATUS);
                 dataMap.put("transactionId",transactionHistory.getTransactionId());
-                notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,transactionHistory.getCustomerId(), dataMap);
+                notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,null, dataMap);
 				dataMap.put(ApplicationConstants.SOURCE, ApplicationConstants.MANUAL);
                 notificationService.pushTransitionEvent(ApplicationConstants.TRANSACTION_STATUS, null, transactionHistory, dataMap);
                 RestTemplate restTemplate = new RestTemplate();
@@ -300,7 +300,7 @@ public class CompletionTicketRequest implements TicketRequest {
                     dataMap.put("type",transactionHistory.getTransactionType().name());
                     dataMap.put("review_outcome",ApplicationConstants.REJECTED_STATUS);
                     dataMap.put("transactionId",transactionHistory.getTransactionId());
-                    notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,transactionHistory.getCustomerId(), dataMap);
+                    notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,null, dataMap);
 					dataMap.put(ApplicationConstants.SOURCE, ApplicationConstants.MANUAL);
 					notificationService.pushTransitionEvent(ApplicationConstants.TRANSACTION_STATUS, null, transactionHistory, dataMap);
                     if(transactionHistory.getTransactionStatus().name().equals(TransactionStatus.PENDING.name())
@@ -359,7 +359,7 @@ public class CompletionTicketRequest implements TicketRequest {
                 dataMap.put("type",transactionHistory.getTransactionType().name());
                 dataMap.put("review_outcome",ApplicationConstants.PENDING_STATUS);
                 dataMap.put("transactionId",transactionHistory.getTransactionId());
-                notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,transactionHistory.getCustomerId(), dataMap);
+                notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,null, dataMap);
 				dataMap.put(ApplicationConstants.SOURCE, ApplicationConstants.MANUAL);
                 notificationService.pushTransitionEvent(ApplicationConstants.TRANSACTION_STATUS, null, transactionHistory, dataMap);
 			}

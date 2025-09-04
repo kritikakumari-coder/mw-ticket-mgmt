@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.core.model.CustomerProfile;
+import com.finnomo.mw.core.model.TransactionHistory;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.QueueDTO.NotificationChannels;
@@ -95,9 +96,17 @@ public class NotificationService {
 		producer.sendMsgToTopic(notificationDTO);
 	}
 
-	public void pushTransitionEvent(Long eventId, CustomerProfile customerProfile,Long customerId, Map<String, String> dataMap) {
+	public void pushTransitionEvent(Long eventId, CustomerProfile customerProfile, TransactionHistory transactionHistory, Map<String, String> dataMap) {
 		try {
 			// Get transaction event attributes using WebClient
+			Long customerId=null; 
+			if (null != customerProfile) {
+                customerId = customerProfile.getCustomerId(); 
+            } else if (null != transactionHistory) {
+                customerId = transactionHistory.getCustomerId(); 
+            } else {
+                customerId = Utility.getCustomerId(Utility.getRequest()); 
+            }
 			log.info("pushing transition event for eventId: {} with dataMap: {} and customerId: {}", eventId, dataMap, customerId);
 			Map<String, String> eventAttributes = getTransactionEventAttributes(eventId);
 			if (eventAttributes == null) {
@@ -111,6 +120,9 @@ public class NotificationService {
 			}
 
 			Map<String, Object> dataModel = new HashMap<>();
+			if(transactionHistory != null) {
+                dataModel.put("t", transactionHistory);
+            }
 			if (customerProfile != null) {
 				dataModel.put("c", customerProfile);
 			}
