@@ -114,8 +114,8 @@ public class RefundTicketRequest implements TicketRequest {
                 dataMap.put("review_outcome", agentActionDto.getApproveStatus().name());
                 dataMap.put("transactionId",reversalDto.getTransactionId());
                 notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null,Utility.getCustomerId(request), dataMap);
-				dataMap.put(ApplicationConstants.SOURCE, ApplicationConstants.MANUAL);
-                notificationService.pushTransitionEvent(24L, null, transactionHistory, dataMap);
+				//dataMap.put(ApplicationConstants.SOURCE, ApplicationConstants.MANUAL);
+                //notificationService.pushTransitionEvent(24L, null, transactionHistory, dataMap);
 
             } catch (Exception e) {
 				log.error("exception in : IMT reversalTxn : {}", e.getMessage());
