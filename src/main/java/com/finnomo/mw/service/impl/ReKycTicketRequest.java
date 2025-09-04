@@ -110,7 +110,7 @@ public class ReKycTicketRequest implements TicketRequest {
 		customerKycRepository.updateCustomerKyc(customerKyc, kycUpdates);
 		//mo engage
 		log.info("starting to push transition event for Slab_Kyc_Review");
-		notificationService.pushTransitionEvent(ApplicationConstants.Slab_Kyc_Review, customerProfile,customerId, dataMap);
+		notificationService.pushTransitionEvent(ApplicationConstants.Slab_Kyc_Review, customerProfile, null, customerId, dataMap);
 		log.info("transition event pushed successfully for Slab_Kyc_Review");
 		return responseDTO;
 	}

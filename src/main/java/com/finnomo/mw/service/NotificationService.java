@@ -95,34 +95,26 @@ public class NotificationService {
 				.notificationChannel(NotificationChannels.MESSAGE).build();
 		producer.sendMsgToTopic(notificationDTO);
 	}
-public void pushTransitionEvent(Long eventId, TransactionHistory transactionHistory, Map<String, String> dataMap) {
-    Map<String, Object> dataModel = new HashMap<>();
-    if (transactionHistory != null) {
-        dataModel.put("t", transactionHistory);
-    }
-    if (dataMap != null) {
-        dataModel.put("o", dataMap);
-    }
-	CustomerProfile customerProfile = customerProfileRepository.findByCustomerId(transactionHistory.getCustomerId());
-    pushTransitionEventInternal(eventId, customerProfile, dataModel);
-}
 
-public void pushTransitionEvent(Long eventId, CustomerProfile customerProfile, Long customerId, Map<String, String> dataMap) {
-    if (customerProfile == null && customerId != null) {
-        customerProfile = customerProfileRepository.findByCustomerId(customerId);
-    }
+	public void pushTransitionEvent(Long eventId, CustomerProfile customerProfile, TransactionHistory transactionHistory, Long customerId, Map<String, String> dataMap) {
+		if (customerProfile == null && customerId != null) {
+			customerProfile = customerProfileRepository.findByCustomerId(customerId);
+		}
 
-    Map<String, Object> dataModel = new HashMap<>();
-    if (customerProfile != null) {
-        dataModel.put("c", customerProfile);
-    }
-    if (dataMap != null) {
-        dataModel.put("o", dataMap);
-    }
-    pushTransitionEventInternal(eventId, customerProfile, dataModel);
-}
+		Map<String, Object> dataModel = new HashMap<>();
+		if (customerProfile != null) {
+			dataModel.put("c", customerProfile);
+		}
+		if (transactionHistory != null) {
+			dataModel.put("t", transactionHistory);
+		}
+		if (dataMap != null) {
+			dataModel.put("o", dataMap);
+		}
+		pushTransitionEventInternal(eventId, customerProfile, dataModel);
+	}
 
-private void pushTransitionEventInternal(Long eventId, CustomerProfile customerProfile, Map<String, Object> dataModel) {
+	private void pushTransitionEventInternal(Long eventId, CustomerProfile customerProfile, Map<String, Object> dataModel) {
 	
 		try {
 			// Get transaction event attributes using WebClient
