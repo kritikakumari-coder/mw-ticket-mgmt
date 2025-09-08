@@ -306,10 +306,7 @@ public class CompletionTicketRequest implements TicketRequest {
                     dataMap.put("review_outcome",ApplicationConstants.REJECTED_STATUS);
                     dataMap.put("transactionId",transactionHistory.getTransactionId());
                     notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null, null,transactionHistory.getCustomerId(), dataMap);
-					dataMap.put(ApplicationConstants.SOURCE, ApplicationConstants.MANUAL);
-					dataMap.put("failure_reason", TransactionStatus.SUCCESS.equals(transactionHistory.getTransactionStatus())?"NA":transactionHistory.getTransactionStatusRemarks());
-               		notificationService.pushTransitionEvent(ApplicationConstants.TRANSACTION_STATUS, null, transactionHistory,transactionHistory.getCustomerId(), dataMap);
-	
+
                     if(transactionHistory.getTransactionStatus().name().equals(TransactionStatus.PENDING.name())
 							&& ValidatorUtility.isNotNullAndEmpty(transactionHistory.getNar4ReferenceNum())
 							&& transactionHistory.getNar4ReferenceNum().equalsIgnoreCase(VendorCodeEnum.TP.name())){
@@ -350,7 +347,11 @@ public class CompletionTicketRequest implements TicketRequest {
 					if(Channel.QPAY.equals(transactionHistory.getChannel())){
 						responseCode = ObjectUtils.isEmpty(responseDTO)?responseCode:responseDTO.getStatusCode();
 					}
-					log.info("Response for txn completion : {}", responseDTO);
+                    transactionHistory = (TransactionHistory)responseDTO.getData();
+                    dataMap.put(ApplicationConstants.SOURCE, ApplicationConstants.MANUAL);
+                    dataMap.put("failure_reason", TransactionStatus.SUCCESS.equals(transactionHistory.getTransactionStatus())?"NA":transactionHistory.getTransactionStatusRemarks());
+                    notificationService.pushTransitionEvent(ApplicationConstants.TRANSACTION_STATUS, null, transactionHistory,transactionHistory.getCustomerId(), dataMap);
+                    log.info("Response for txn completion : {}", responseDTO);
 				}
 			}
 		} else if ((ApplicationConstants.REJECTED_STATUS.equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())
