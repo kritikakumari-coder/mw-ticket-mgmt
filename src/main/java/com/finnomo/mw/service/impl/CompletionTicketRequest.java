@@ -19,6 +19,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
@@ -352,9 +353,11 @@ public class CompletionTicketRequest implements TicketRequest {
 					log.info("Response responseCode : {}", responseCode);
 					log.info("Response for txn completion : {}", responseDTO);
 					log.info("Response for txn completion : {}", responseDTO.getData());
-					transactionHistory.setTransactionStatus(TransactionStatus.FAILURE);
 					
-					
+					 
+					TransactionHistoryDataObject txnObj=(TransactionHistoryDataObject) responseDTO.getData();
+					transactionHistory= new ObjectMapper().convertValue(txnObj, TransactionHistory.class);
+					log.info("Response for txn transactionHistory : {}", transactionHistory);
 					dataMap.put(ApplicationConstants.SOURCE, ApplicationConstants.MANUAL);
 					dataMap.put("failure_reason", SUCCESS.equals(transactionHistory.getTransactionStatus()) ? "NA"
 							: transactionHistory.getTransactionStatusRemarks());
