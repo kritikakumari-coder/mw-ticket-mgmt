@@ -38,6 +38,8 @@ import com.finnomo.mw.utility.ValidatorUtility;
 import lombok.extern.slf4j.Slf4j;
 
 import static com.finnomo.mw.constants.ApplicationConstants.CANCEL_TRANSACTON;
+import static com.finnomo.mw.constants.ApplicationConstants.TRANSACTION_STATUS;
+import static com.finnomo.mw.core.enums.TransactionStatus.SUCCESS;
 
 @Service
 @Slf4j
@@ -347,11 +349,19 @@ public class CompletionTicketRequest implements TicketRequest {
 					if(Channel.QPAY.equals(transactionHistory.getChannel())){
 						responseCode = ObjectUtils.isEmpty(responseDTO)?responseCode:responseDTO.getStatusCode();
 					}
-                    transactionHistory = (TransactionHistory)responseDTO.getData();
-                    dataMap.put(ApplicationConstants.SOURCE, ApplicationConstants.MANUAL);
-                    dataMap.put("failure_reason", TransactionStatus.SUCCESS.equals(transactionHistory.getTransactionStatus())?"NA":transactionHistory.getTransactionStatusRemarks());
-                    notificationService.pushTransitionEvent(ApplicationConstants.TRANSACTION_STATUS, null, transactionHistory,transactionHistory.getCustomerId(), dataMap);
-                    log.info("Response for txn completion : {}", responseDTO);
+					log.info("Response responseCode : {}", responseCode);
+					log.info("Response for txn completion : {}", responseDTO);
+					log.info("Response for txn completion : {}", responseDTO.getData());
+					transactionHistory.setTransactionStatus(TransactionStatus.FAILURE);
+					
+					
+					dataMap.put(ApplicationConstants.SOURCE, ApplicationConstants.MANUAL);
+					dataMap.put("failure_reason", SUCCESS.equals(transactionHistory.getTransactionStatus()) ? "NA"
+							: transactionHistory.getTransactionStatusRemarks());
+					
+					notificationService.pushTransitionEvent(TRANSACTION_STATUS, null, transactionHistory,
+							transactionHistory.getCustomerId(), dataMap);
+					log.info("Response for txn completion : {}", responseDTO);
 				}
 			}
 		} else if ((ApplicationConstants.REJECTED_STATUS.equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())
