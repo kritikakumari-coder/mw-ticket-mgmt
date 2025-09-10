@@ -132,6 +132,7 @@ public class RefundTicketRequest implements TicketRequest {
 
 		case UTILITY:
         case FEE:
+		case CASHBACK:
 			log.info("doing {} reversal with reversalDTO : {}", reversalDto.getTransactionType(), reversalDto);
 			try {
 				responseDTO = paymentService.reversalTxn(request, reversalDto);

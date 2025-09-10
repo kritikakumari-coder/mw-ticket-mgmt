@@ -83,6 +83,9 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 	@Value("${p2p.inward.reversal.time.threshold}")
 	private Long p2pInwardreversalTimeThreshold;
 
+	@Value("${cashback.reversal.time.threshold}")
+	private Integer cashbackReversalTimeThreshold;
+
 	@Value("${reversal.ge.applicable.time.threshold}")
 	private Long geTxnreversalTimeThreshold;
 
@@ -617,7 +620,15 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 					&& txnHistory.getVodaSettlementStatus().equals(SettlementStatus.SUCCESS)) {
 				throw new ValidationException(ResponseCodeConstants.SETTLEMENT_ALREADY_DONE);
 			}
-		} else {
+		} else if(TransactionType.CASHBACK.equals(txnHistory.getTransactionType())){
+        
+            if (!DateUtility.getDaysDifference(txnHistory.getTransactionDateTime(), cashbackReversalTimeThreshold)) {
+                log.info(
+                        "validateTxnHistory CASHBACK_VALIDATION, cashbackReversalTimeThreshold reached ");
+                throw new ValidationException(ResponseCodeConstants.REVERSAL_TIME_THRESHOLD_EXCEEDED);
+            }
+        }
+		else {
 			if (!isTxnTypeValid(txnHistory.getTransactionType(), txnHistory.getNar4ReferenceNum()))
 				throw new ValidationException(ResponseCodeConstants.TXN_TYPE_NOT_ALLOWED_FOR_REVERSAL);
 			if (validateTxnHistory(txnHistory))
