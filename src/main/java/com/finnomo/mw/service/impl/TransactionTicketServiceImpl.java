@@ -83,7 +83,7 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 	@Value("${p2p.inward.reversal.time.threshold}")
 	private Long p2pInwardreversalTimeThreshold;
 
-	@Value("${cashback.reversal.time.threshold}")
+	@Value("${salary.disbursement.reversal.time.threshold}")
 	private Integer cashbackReversalTimeThreshold;
 
 	@Value("${reversal.ge.applicable.time.threshold}")
