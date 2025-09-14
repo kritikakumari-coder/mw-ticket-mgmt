@@ -126,6 +126,11 @@ public class RefundTicketRequest implements TicketRequest {
 			log.info("doing p2m reversal with reversalDTO : {}",reversalDto);
 			try {
 				responseDTO = paymentService.reversalTxn(request, reversalDto);
+				if (responseDTO != null
+						&& responseDTO.getStatusCode() == ResponseCodeConstants.USER_VALIDATION_VELOCITY_FAILURE) {
+					log.info("Validation/Velocity failure case : {}", responseDTO);
+					responseDTO.setStatusCode(ResponseCodeConstants.USER_VALIDATION_VELOCITY_FAILURE_ERRORCODE);
+				}
 			}catch (Exception ex){
 				log.error("exception in : PEER_TO_MERCHANT_REVERSAL reversalTxn : {}", ex.getMessage());
 			}

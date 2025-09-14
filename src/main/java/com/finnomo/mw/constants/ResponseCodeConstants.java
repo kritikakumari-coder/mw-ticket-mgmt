@@ -55,4 +55,5 @@ public class ResponseCodeConstants {
 	public static final int IBAN_ALLOCATED_SUCCESS = 20004;
     public static final int SETTLEMENT_ALREADY_DONE = 9089;
     public static final Integer USER_VALIDATION_VELOCITY_FAILURE = 20010;
+	public static final Integer USER_VALIDATION_VELOCITY_FAILURE_ERRORCODE = 19000;
 }
