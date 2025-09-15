@@ -138,7 +138,7 @@ public class RefundTicketRequest implements TicketRequest {
 				responseDTO = paymentService.reversalTxn(request, reversalDto);
 				log.info("response from payment's reversalTxn : {}", responseDTO);
 				if (responseDTO != null
-						&& responseDTO.getStatusCode() == ResponseCodeConstants.USER_VALIDATION_VELOCITY_FAILURE) {
+						&& responseDTO.getStatusCode().equals(ResponseCodeConstants.USER_VALIDATION_VELOCITY_FAILURE)) {
 					log.info("Validation/Velocity failure case : {}", responseDTO);
 					responseDTO = responseDTOBuilder.build(ResponseCodeConstants.USER_VALIDATION_VELOCITY_FAILURE);
 					if (TransactionType.SALARY_DISBURSEMENT.equals(reversalDto.getTransactionType())) {
