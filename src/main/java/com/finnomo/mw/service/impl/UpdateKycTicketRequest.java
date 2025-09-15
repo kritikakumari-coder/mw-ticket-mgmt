@@ -38,6 +38,7 @@ import com.finnomo.mw.enums.ClickAction;
 import com.finnomo.mw.enums.NotificationType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.mw.repo.EcrCustomerRepository;
+import com.finnomo.mw.service.NotificationService;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.ValidatorUtility;
@@ -68,6 +69,8 @@ public class UpdateKycTicketRequest implements TicketRequest {
 	private String accountBaseUrl;
 	@Autowired
 	WebClient.Builder webClientBuilder;
+	@Autowired
+	private NotificationService notificationService;
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		Long customerId = getCustomerId(agentActionDto);
@@ -81,7 +84,9 @@ public class UpdateKycTicketRequest implements TicketRequest {
 		CustomerProfile customerProfile = customerProfileRepository.findByCustomerId(customerId);
 		ValidatorUtility.isNotNull(customerProfile, ResponseCodeConstants.INVALID_REQUEST_CODE);
 		log.info("profile and Kyc validated");
-
+		//mo engage
+		Map<String, String> dataMap = new HashMap<>();
+		dataMap.put("type", "UpdateID");
 		Map<String, Object> kycUpdates = new HashMap<>();
 		Map<String, Object> profileUpdates = new HashMap<>();
 
@@ -90,6 +95,7 @@ public class UpdateKycTicketRequest implements TicketRequest {
 		ResponseDTO responseDTO = null;
 		if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 			log.info("approvedStatus is Success");
+			dataMap.put("review_outcome", ApprovalStatus.APPROVED.name());
 			kycUpdates.put(CustomerKycRepository.IS_ENABLED, true);
 			kycUpdates.put(CustomerKycRepository.KYC_STATUS,KycStatus.SUCCESS);
 
@@ -124,6 +130,8 @@ public class UpdateKycTicketRequest implements TicketRequest {
 			log.info("approvedStatus is Failure");
 			kycUpdates.put(CustomerKycRepository.IS_ENABLED, false);
 			kycUpdates.put(CustomerKycRepository.KYC_STATUS, KycStatus.FAILURE);
+			dataMap.put("review_outcome", ApprovalStatus.REJECTED.name());
+			dataMap.put("failure_reason", agentActionDto.getApproveReason());
 			Map<String, Object> map = new HashMap<>();
 			map.put(ApplicationConstants.REJECTION_REASON, agentActionDto.getApproveReason());
 			map.put(EngagementConstants.BRAND_NAME, brandName);
@@ -186,7 +194,10 @@ public class UpdateKycTicketRequest implements TicketRequest {
 				}
 			}
 		}
-
+		//mo engage
+		log.info("starting to push transition event for Manual_Kyc_Review");
+		notificationService.pushTransitionEvent(ApplicationConstants.Slab_Kyc_Review, customerProfile,customerId, dataMap);
+		log.info("transition event pushed successfully for Manual_Kyc_Review");
 		return responseDTO;
 	}
 
