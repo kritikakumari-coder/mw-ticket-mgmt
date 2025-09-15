@@ -14,6 +14,7 @@ import java.util.Map.Entry;
 
 import javax.servlet.http.HttpServletRequest;
 
+import com.finnomo.mw.dto.*;
 import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.MDC;
@@ -90,6 +91,10 @@ public class WebClientUtility {
 
 	@Value("${mw.payment.url}")
 	private String mwPaymentUrl;
+
+
+	@Value("${mw.account.profile.url}")
+	private String mwProfileBaseUrl;
 
 	public static final String PAGE = "page";
 	public static final String SIZE = "size";
@@ -445,6 +450,7 @@ public class WebClientUtility {
 	}
 
 	public ResponseDTO callCorePost(String fullUrl, Object bodyData, Map<String, String> passingheaders) {
+		log.info("callCorePost(), fullUrl: {}, bodyData: {}, passingheaders: {}", fullUrl, bodyData, passingheaders);
 		return webClientBuilder.build().post().uri(fullUrl).bodyValue(bodyData).headers(httpHeaders -> {
 			if (MapUtils.isNotEmpty(passingheaders)) {
 				for (Entry<String, String> entry : passingheaders.entrySet()) {
@@ -620,7 +626,7 @@ public class WebClientUtility {
 					.retrieve()
 					.bodyToMono(ResponseDTO.class).block();
 			log.info("response from reg's allocateIban : {}", responseDTO);
-			return responseDTO;	
+			return responseDTO;
 		} catch (Exception e) {
 			log.error("Exception occurred in allocateIban : {}", ExceptionUtils.getStackTrace(e));
 			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
@@ -685,5 +691,23 @@ public class WebClientUtility {
             return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
         }
     }
+
+
+	public ResponseDTO updateTransactionStatusForPendingLinkStatus(String apiPath, R2PRequestDto dto) {
+		try {
+			String uri = mwProfileBaseUrl.concat(apiPath);
+			log.info("uri: {}", uri);
+			ResponseDTO responseDto =  webClientBuilder.build().post().uri(uri).bodyValue(
+							dto).retrieve()
+					.bodyToMono(ResponseDTO.class).block();
+			log.info("received response from account profile service {}", responseDto);
+			return responseDto;
+		} catch (Exception e) {
+			log.error("Exception caught in updateTransactionStatusForPendingLinkStatus(), exception: {}", e.getMessage());
+			throw new WebClientException(e.getMessage());
+		}
+	}
+
+
 
 }
