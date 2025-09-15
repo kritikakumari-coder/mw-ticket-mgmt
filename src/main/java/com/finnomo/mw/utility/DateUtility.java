@@ -2,10 +2,6 @@ package com.finnomo.mw.utility;
 
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.YearMonth;
-import java.time.temporal.ChronoUnit;
 import java.util.Calendar;
 import java.util.Date;
 
@@ -26,6 +22,7 @@ public class DateUtility {
 	public static final String DD_MM_YYYY = "dd-MM-yyyy";
 	public static final String YYYY_MM_DD = "yyyy-MM-dd";
 	public static final String DD_MM_YYYY_HH_MM_SS_AA = "dd-MM-yyyy hh:mm:ss aa";
+	public static final String YYYY_MM_DD_T_HHMMSS = "yyyy-MM-dd'T'HH:mm:ss";
 
 	public static String getDateFromLong(Long longDate, String pattern) {
 		String dateString = null;
