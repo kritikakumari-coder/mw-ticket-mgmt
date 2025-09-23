@@ -129,8 +129,7 @@ public class CompletionTicketRequest implements TicketRequest {
 				headers.setContentType(MediaType.APPLICATION_JSON);
 				headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
 				HttpEntity<Object> entity = new HttpEntity<>(txnCompletionDto, headers);
-				log.info(
-						"Reversal transaction completion started for SUCCESS from L1 & L2 on txnType : {} and RestCall : {}",
+				log.info("Reversal transaction completion started for SUCCESS from L1 & L2 on txnType : {} and RestCall : {}",
 						transactionHistory.getTransactionType(), entity);
 				ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
 				responseDTO = response.getBody();
