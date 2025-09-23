@@ -325,8 +325,21 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		validateTransactionHistory(transactionHistory);
 		log.info("Reversal Request validated successfully for txnId: {}", reversalDto.getTransactionId());
 
-		BORequestType requestType = reversalDto.getTicketCategory() == null ? BORequestType.REFUND
-				: reversalDto.getTicketCategory();
+		BORequestType requestType;
+		if (reversalDto.getTicketCategory() == null) {
+			// Auto-determine ticket category based on transaction type
+			if (TransactionType.SALARY_DISBURSAL.equals(transactionHistory.getTransactionType())) {
+				requestType = BORequestType.SALARY_REVERSAL;
+			} else if (TransactionType.CASHBACK.equals(transactionHistory.getTransactionType())) {
+				requestType = BORequestType.CASHBACK_REVERSAL;
+			} else {
+				requestType = BORequestType.REFUND;
+			}
+			log.info("Auto-determined ticket category: {} for transaction type: {}", requestType, transactionHistory.getTransactionType());
+		} else {
+			requestType = reversalDto.getTicketCategory();
+			log.info("Using provided ticket category: {}", requestType);
+		}
 
 		TicketRequest ticketRequest = ticketRequestFactory.getInstance(requestType);
 		ValidatorUtility.isNotNull(ticketRequest, ResponseCodeConstants.INVALID_TICKET_CATEGORY);
