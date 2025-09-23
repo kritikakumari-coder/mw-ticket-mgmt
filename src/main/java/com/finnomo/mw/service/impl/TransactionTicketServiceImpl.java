@@ -295,8 +295,7 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 	public ResponseDTO createRefundTicket(HttpServletRequest request, ReversalDto reversalDto) {
 
 		TransactionHistory transactionHistory = null;
-		if (BORequestType.SALARY_REVERSAL.equals(reversalDto.getTicketCategory()) || 
-			BORequestType.CASHBACK_REVERSAL.equals(reversalDto.getTicketCategory())) {
+		if (BORequestType.SALARY_REVERSAL.equals(reversalDto.getTicketCategory())){
 			transactionHistory = transactionHistoryRepository
 					.findFirstByTransactionIdAndTransactionAction(reversalDto.getTransactionId(),
 							TransactionAction.DEBIT);
@@ -325,21 +324,8 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		validateTransactionHistory(transactionHistory);
 		log.info("Reversal Request validated successfully for txnId: {}", reversalDto.getTransactionId());
 
-		BORequestType requestType;
-		if (reversalDto.getTicketCategory() == null) {
-			// Auto-determine ticket category based on transaction type
-			if (TransactionType.SALARY_DISBURSAL.equals(transactionHistory.getTransactionType())) {
-				requestType = BORequestType.SALARY_REVERSAL;
-			} else if (TransactionType.CASHBACK.equals(transactionHistory.getTransactionType())) {
-				requestType = BORequestType.CASHBACK_REVERSAL;
-			} else {
-				requestType = BORequestType.REFUND;
-			}
-			log.info("Auto-determined ticket category: {} for transaction type: {}", requestType, transactionHistory.getTransactionType());
-		} else {
-			requestType = reversalDto.getTicketCategory();
-			log.info("Using provided ticket category: {}", requestType);
-		}
+		BORequestType requestType = reversalDto.getTicketCategory() == null ? BORequestType.REFUND
+				: reversalDto.getTicketCategory();
 
 		TicketRequest ticketRequest = ticketRequestFactory.getInstance(requestType);
 		ValidatorUtility.isNotNull(ticketRequest, ResponseCodeConstants.INVALID_TICKET_CATEGORY);
@@ -448,7 +434,6 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 
 		if (agentAccessRights.getMakerChecker().equals(ApplicationConstants.NO_MC)
 				&& (requestType.equals(BORequestType.SALARY_REVERSAL)
-						|| requestType.equals(BORequestType.CASHBACK_REVERSAL)
 						|| requestType.equals(BORequestType.P2P_INWARD_REVERSAL))) {
 			AgentActionDto agentActionDto = AgentActionDto.builder().approveReason("no_mc agent")
 					.agentId(String.valueOf(agentDetail.getAgentDetailId()))

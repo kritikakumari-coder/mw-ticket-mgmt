@@ -45,7 +45,6 @@ public enum TicketCategoryMapping {
     CASHIN_ATM("complete_atm_dispute"),
     NO_COMMISSION_POSTING("no_commission_posting"),
     SALARY_REVERSAL("reversal_disbursement_initiation"),
-    CASHBACK_REVERSAL("reversal_cashback_initiation"),
     SSM_CUSTOMER_CASHIN_REVERSAL("reversal_initiation_for_ssm_cashin"),
     REFUND("reverse_transaction"),
     EXTEND_CASHBACK("add_new_cashback_campaigns"),
