@@ -23,7 +23,7 @@ import lombok.ToString;
 public class CustomerKyc implements Serializable {
 
 	public enum KycType {
-		MINI, FULL
+		MINI, FULL, WPS
 	}
 
 	public enum KycStatus {
