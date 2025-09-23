@@ -58,4 +58,7 @@ public class APIConstants {
     public static final String COMPLETE_IBAN_REQUEST_TXN = "/iban/completeTxn";
     public static final String UPDATE_IBAN_ALLOCATION_STATUS = "/v1/iban/updateAllocationStatus";
 
+	//for r2p account-mgmt
+	public static final String  UPDATE_TRANSACTION_STATUS_IN_R2P = "/r2p-update-transaction-status";
+
 }

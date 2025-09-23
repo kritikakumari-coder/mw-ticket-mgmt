@@ -188,8 +188,9 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 				}
 			}
 			agentType.setUpdateTicketFields(request, agentActionDto, updateTicketRequest);
-
+			log.info("saving agentLevelData : {}", agentLevelData);
 			agentLevelData = agentLevelDataRepository.save(agentLevelData);
+			log.info("agentLevelData saved : {}", agentLevelData);
 			updateTicketRequest.setAgentLevelDataId(String.valueOf(agentLevelData.getAgentLevelId()));
 
 			log.info("fields updated");

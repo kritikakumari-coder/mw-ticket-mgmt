@@ -7,6 +7,7 @@ import javax.servlet.http.HttpServletRequest;
 import com.finnomo.mw.dto.*;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.VendorCodeEnum;
+import com.finnomo.mw.mw.repo.R2PPaymentLinkRepository;
 import com.finnomo.mw.service.NotificationService;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -68,6 +69,9 @@ public class CompletionTicketRequest implements TicketRequest {
 	@Autowired
 	private PaymentService paymentService;
 
+	@Autowired
+	private R2PPaymentLinkRepository r2PPaymentLinkRepository;
+
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		Ticket ticket = agentActionDto.getTicket();
@@ -125,8 +129,7 @@ public class CompletionTicketRequest implements TicketRequest {
 				headers.setContentType(MediaType.APPLICATION_JSON);
 				headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
 				HttpEntity<Object> entity = new HttpEntity<>(txnCompletionDto, headers);
-				log.info(
-						"Reversal transaction completion started for SUCCESS from L1 & L2 on txnType : {} and RestCall : {}",
+				log.info("Reversal transaction completion started for SUCCESS from L1 & L2 on txnType : {} and RestCall : {}",
 						transactionHistory.getTransactionType(), entity);
 				ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
 				responseDTO = response.getBody();
@@ -217,6 +220,17 @@ public class CompletionTicketRequest implements TicketRequest {
 					ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
 					responseDTO = response.getBody();
 					log.info("Response for txn completion : {}", responseDTO);
+					if (responseDTO.getStatusCode() >= ResponseCodeConstants.SUCCESS_CODE) {
+						log.info("Transaction completion successful for transactionId: {} with status: {}",
+								transactionHistory.getTransactionId(), responseDTO.getStatusCode());
+						if (TransactionType.REQUEST_MONEY.equals(transactionHistory.getTransactionType())) {
+							//update final status of r2p link table based on transaction status --> SUCCESS
+							updateTransactionStatusInR2PPaymentLinkTable(transactionHistory, TransactionStatus.SUCCESS, R2PRequestDto.Status.PAID);
+						}
+					}else{
+						log.error("update to update r2p link table failed for transactionId: {} with status: {}",
+								transactionHistory.getTransactionId(), responseDTO.getStatusCode());
+					}
 				}
 			}
 		} else if (ApplicationConstants.REJECTED_STATUS.equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())
@@ -229,6 +243,7 @@ public class CompletionTicketRequest implements TicketRequest {
 				paymentService.chargeBackInUnSettle(request, transactionHistory, null, null);
 				return responseDTOBuilder.build(responseCode);
 			}
+			log.info("transactionHistory object : {} ", transactionHistory);
 			if (revTransactionHistory != null && TransactionType.REMITTANCE.equals(transactionHistory.getTransactionType())) {
 				log.info("pending txn completion started for txnId: {} and txnType: {}, txnSubType : {}",
 						transactionHistory.getTransactionId(), transactionHistory.getTransactionType(),
@@ -304,17 +319,18 @@ public class CompletionTicketRequest implements TicketRequest {
 					headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
 
 					log.info("Transaction Status {} ", transactionHistory.getTransactionStatus());
-                    dataMap.put("type",transactionHistory.getTransactionType().name());
+					
+					dataMap.put("type",transactionHistory.getTransactionType().name());
                     dataMap.put("review_outcome",ApplicationConstants.REJECTED_STATUS);
-                    dataMap.put("transactionId",transactionHistory.getTransactionId());
-                    notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null, null,transactionHistory.getCustomerId(), dataMap);
+					dataMap.put("transactionId", transactionHistory.getTransactionId());
 
-                    if(transactionHistory.getTransactionStatus().name().equals(TransactionStatus.PENDING.name())
+					notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null, null,
+							transactionHistory.getCustomerId(), dataMap);
+					
+					if (transactionHistory.getTransactionStatus().name().equals(TransactionStatus.PENDING.name())
 							&& ValidatorUtility.isNotNullAndEmpty(transactionHistory.getNar4ReferenceNum())
-							&& transactionHistory.getNar4ReferenceNum().equalsIgnoreCase(VendorCodeEnum.TP.name())){
-
+							&& transactionHistory.getNar4ReferenceNum().equalsIgnoreCase(VendorCodeEnum.TP.name())) {
 						url = mwImtPaymentUrl + CANCEL_TRANSACTON;
-
 						IMTCancelTransDTO imtCancelTransDTO = IMTCancelTransDTO.builder()
 								.txnId(transactionHistory.getTransactionId())
 								.otherSystemTxnId(transactionHistory.getReferenceNum())
@@ -362,6 +378,19 @@ public class CompletionTicketRequest implements TicketRequest {
 					notificationService.pushTransitionEvent(TRANSACTION_STATUS, null, transactionHistory,
 							transactionHistory.getCustomerId(), dataMap);
 					log.info("Response for txn completion : {}", responseDTO);
+
+
+					if (responseDTO.getStatusCode() >= ResponseCodeConstants.SUCCESS_CODE) {
+						if(TransactionType.REQUEST_MONEY.equals(transactionHistory.getTransactionType())){
+							log.info("Transaction completion successful for transactionId: {} with status: {}",
+									transactionHistory.getTransactionId(), responseDTO.getStatusCode());
+							updateTransactionStatusInR2PPaymentLinkTable(transactionHistory, TransactionStatus.FAILURE, R2PRequestDto.Status.PENDING);
+						}
+					}else{
+						log.error("update to update r2p link table failed for transactionId: {} with status: {}",
+								transactionHistory.getTransactionId(), responseDTO.getStatusCode());
+					}
+
 				}
 			}
 		} else if ((ApplicationConstants.REJECTED_STATUS.equals(agentActionDto.getAgentLevelData().getL1ApproveStatus())
@@ -414,6 +443,7 @@ public class CompletionTicketRequest implements TicketRequest {
 								? TransactionType.UTILITY_KAHRAMAA
 								: TransactionType.valueOf(transactionHistory.getTransactionSubType().name()));
 			ResponseDTO responseDTO = userValidationService.userValidation(request, userValidationDto);
+			log.info("Response from user validation for deregistered check: {}", responseDTO);
 			if (responseDTO.getStatusCode().equals(ResponseCodeConstants.NO_CUSTOMER_PROFILE_FOUND_CODE))
 				return true;
 		} catch (Exception e) {
@@ -443,4 +473,14 @@ public class CompletionTicketRequest implements TicketRequest {
 		return "change_status_for_pending_transaction";
 	}
 
+	private void updateTransactionStatusInR2PPaymentLinkTable(TransactionHistory transactionHistory,
+															  TransactionStatus failure,
+															  R2PRequestDto.Status status) {
+		R2PRequestDto r2PRequestDto = new R2PRequestDto();
+		r2PRequestDto.setTxnId(transactionHistory.getTransactionId());
+		r2PRequestDto.setTransactionType(transactionHistory.getTransactionType().name());
+		r2PRequestDto.setTransactionStatus(failure.name());
+		r2PRequestDto.setStatus(status);
+		r2PPaymentLinkRepository.updatePaymentStatus(r2PRequestDto);
+	}
 }
