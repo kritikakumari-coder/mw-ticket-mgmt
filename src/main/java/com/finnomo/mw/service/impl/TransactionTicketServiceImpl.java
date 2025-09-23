@@ -295,7 +295,8 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 	public ResponseDTO createRefundTicket(HttpServletRequest request, ReversalDto reversalDto) {
 
 		TransactionHistory transactionHistory = null;
-		if (BORequestType.SALARY_REVERSAL.equals(reversalDto.getTicketCategory())) {
+		if (BORequestType.SALARY_REVERSAL.equals(reversalDto.getTicketCategory()) || 
+			BORequestType.CASHBACK_REVERSAL.equals(reversalDto.getTicketCategory())) {
 			transactionHistory = transactionHistoryRepository
 					.findFirstByTransactionIdAndTransactionAction(reversalDto.getTransactionId(),
 							TransactionAction.DEBIT);
@@ -434,6 +435,7 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 
 		if (agentAccessRights.getMakerChecker().equals(ApplicationConstants.NO_MC)
 				&& (requestType.equals(BORequestType.SALARY_REVERSAL)
+						|| requestType.equals(BORequestType.CASHBACK_REVERSAL)
 						|| requestType.equals(BORequestType.P2P_INWARD_REVERSAL))) {
 			AgentActionDto agentActionDto = AgentActionDto.builder().approveReason("no_mc agent")
 					.agentId(String.valueOf(agentDetail.getAgentDetailId()))

@@ -14,6 +14,7 @@ import com.finnomo.mw.service.impl.B2BMoneyMovementServiceImpl;
 import com.finnomo.mw.service.impl.BulkReKycTicketRequest;
 import com.finnomo.mw.service.impl.CardCollectionImpl;
 import com.finnomo.mw.service.impl.Cashback;
+import com.finnomo.mw.service.impl.CashbackReversal;
 import com.finnomo.mw.service.impl.CashinATM;
 import com.finnomo.mw.service.impl.CashoutAtm;
 import com.finnomo.mw.service.impl.ClaimAccountServiceRequest;
@@ -106,6 +107,8 @@ public class TicketRequestFactory {
 	private CashoutAtm cashOutATM;
 	@Autowired
 	private SalaryReversal salaryReversal;
+	@Autowired
+	private CashbackReversal cashbackReversal;
 	@Autowired
 	private SsmCustomerCashinReversal ssmCustomerCashinReversal;
 	@Autowired
@@ -254,6 +257,9 @@ public class TicketRequestFactory {
 		case QPAY_TXN_REVERSAL:
 		case SALARY_REVERSAL:
 			ticketRequest = salaryReversal;
+			break;
+		case CASHBACK_REVERSAL:
+			ticketRequest = cashbackReversal;
 			break;
 		case SSM_CUSTOMER_CASHIN_REVERSAL:
 			ticketRequest = ssmCustomerCashinReversal;
