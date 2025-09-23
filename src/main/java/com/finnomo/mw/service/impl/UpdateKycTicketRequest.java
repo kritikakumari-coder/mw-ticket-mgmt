@@ -196,7 +196,7 @@ public class UpdateKycTicketRequest implements TicketRequest {
 		}
 		//mo engage
 		log.info("starting to push transition event for Manual_Kyc_Review");
-		notificationService.pushTransitionEvent(ApplicationConstants.Slab_Kyc_Review, customerProfile,customerId, dataMap);
+		notificationService.pushTransitionEvent(ApplicationConstants.Slab_Kyc_Review, customerProfile, null, customerId, dataMap);
 		log.info("transition event pushed successfully for Manual_Kyc_Review");
 		return responseDTO;
 	}

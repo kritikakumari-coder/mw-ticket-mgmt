@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.core.model.CustomerProfile;
+import com.finnomo.mw.core.model.TransactionHistory;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.QueueDTO.NotificationChannels;
@@ -95,28 +96,35 @@ public class NotificationService {
 		producer.sendMsgToTopic(notificationDTO);
 	}
 
-	public void pushTransitionEvent(Long eventId, CustomerProfile customerProfile,Long customerId, Map<String, String> dataMap) {
+	public void pushTransitionEvent(Long eventId, CustomerProfile customerProfile, TransactionHistory transactionHistory, Long customerId, Map<String, String> dataMap) {
+		if (customerProfile == null && customerId != null) {
+			customerProfile = customerProfileRepository.findByCustomerId(customerId);
+		}
+
+		Map<String, Object> dataModel = new HashMap<>();
+		if (customerProfile != null) {
+			dataModel.put("c", customerProfile);
+		}
+		if (transactionHistory != null) {
+			dataModel.put("t", transactionHistory);
+		}
+		if (dataMap != null) {
+			dataModel.put("o", dataMap);
+		}
+		pushTransitionEventInternal(eventId, customerProfile, dataModel);
+	}
+
+	private void pushTransitionEventInternal(Long eventId, CustomerProfile customerProfile, Map<String, Object> dataModel) {
+	
 		try {
 			// Get transaction event attributes using WebClient
-			log.info("pushing transition event for eventId: {} with dataMap: {} and customerId: {}", eventId, dataMap, customerId);
+			log.info("pushing transition event for eventId: {} with dataModel: {} and customer profile: {}", eventId, dataModel, customerProfile);
 			Map<String, String> eventAttributes = getTransactionEventAttributes(eventId);
 			if (eventAttributes == null) {
 				log.info("No event attributes found for eventId: {}", eventId);
 				return;
 			}
-			if (customerProfile == null) {
-				if (customerId != null) {
-					customerProfile = customerProfileRepository.findByCustomerId(customerId);
-				}
-			}
-
-			Map<String, Object> dataModel = new HashMap<>();
-			if (customerProfile != null) {
-				dataModel.put("c", customerProfile);
-			}
-			if (dataMap != null) {
-				dataModel.put("o", dataMap);
-			}
+			
 			String eventAttributesString = getEventAttributes(eventAttributes.get("eventAttributes"), dataModel);
 			if (StringUtils.isBlank(eventAttributesString)) {
 				log.info("No event attributes string found for eventId: {}", eventId);
