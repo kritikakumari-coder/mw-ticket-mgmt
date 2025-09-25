@@ -3,22 +3,23 @@ package com.finnomo.mw.service.impl;
 import javax.servlet.http.HttpServletRequest;
 
 import com.finnomo.mw.constants.ApplicationConstants;
-import com.finnomo.mw.core.model.ReversalTransactionHistory;
-import com.finnomo.mw.core.repo.ReversalTransactionHistoryRepository;
-import com.finnomo.mw.core.repo.ReversalTransactionHistoryRepository;
 import com.finnomo.mw.service.NotificationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.ObjectUtils;
 
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.enums.TransactionStatus;
 import com.finnomo.mw.core.model.AgentDetail;
+import com.finnomo.mw.core.model.ReversalTransactionHistory;
 import com.finnomo.mw.core.model.Ticket;
+import com.finnomo.mw.core.repo.ReversalTransactionHistoryRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.ReversalDto;
+import com.finnomo.mw.enums.TransactionType;
 import com.finnomo.mw.service.BankPaymentReversalService;
 import com.finnomo.mw.service.IMTPaymentReversalService;
 import com.finnomo.mw.service.TicketRequest;
@@ -27,7 +28,6 @@ import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.ValidatorUtility;
 
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.util.ObjectUtils;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -122,30 +122,37 @@ public class RefundTicketRequest implements TicketRequest {
 			break;
 		case PEER_TO_MERCHANT_REVERSAL:
 		case PEER_TO_MERCHANT:
-		case CASHBACK:	
-			log.info("doing p2m reversal with reversalDTO : {}",reversalDto);
+	case CASHBACK:	
+			log.info("doing p2m reversal with reversalDTO : {}", reversalDto);
 			try {
 				responseDTO = paymentService.reversalTxn(request, reversalDto);
-			}catch (Exception ex){
+			} catch (Exception ex) {
 				log.error("exception in : PEER_TO_MERCHANT_REVERSAL reversalTxn : {}", ex.getMessage());
 			}
 			break;
 
 		case UTILITY:
-        case FEE:
+		case FEE:
+		case SALARY_DISBURSEMENT:
 			log.info("doing {} reversal with reversalDTO : {}", reversalDto.getTransactionType(), reversalDto);
 			try {
 				responseDTO = paymentService.reversalTxn(request, reversalDto);
+				log.info("response from payment's reversalTxn : {}", responseDTO);
 				if (responseDTO != null
-						&& responseDTO.getStatusCode() == ResponseCodeConstants.USER_VALIDATION_VELOCITY_FAILURE) {
+						&& responseDTO.getStatusCode().equals(ResponseCodeConstants.USER_VALIDATION_VELOCITY_FAILURE)) {
 					log.info("Validation/Velocity failure case : {}", responseDTO);
 					responseDTO = responseDTOBuilder.build(ResponseCodeConstants.USER_VALIDATION_VELOCITY_FAILURE);
+					if (TransactionType.SALARY_DISBURSEMENT.equals(reversalDto.getTransactionType())) {
+						log.info("velocity failure case for salary disbursement");
+						responseDTO.setStatusCode(ResponseCodeConstants.USER_VALIDATION_VELOCITY_FAILURE_ERRORCODE);
+						log.info("responseDTO after status code modification for salary disbursement : {}",
+								responseDTO);
+					}
 				}
 			} catch (Exception ex) {
 				log.error("exception in : {} reversalTxn : {}", reversalDto.getTransactionType(), ex.getMessage());
 			}
 			break;
-
 		case MERCHANT_TO_BANK:
 		case PEERTOBANK_TRANSFER:
 			log.info("doing p2b/M2B reversal");

@@ -83,8 +83,8 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 	@Value("${p2p.inward.reversal.time.threshold}")
 	private Long p2pInwardreversalTimeThreshold;
 
-	@Value("${salary.disbursement.reversal.time.threshold}")
-	private Integer cashbackReversalTimeThreshold;
+    @Value("${salary.disbursement.reversal.time.threshold}")
+    private Integer salaryDisbursementreversalTimeThreshold;
 
 	@Value("${reversal.ge.applicable.time.threshold}")
 	private Long geTxnreversalTimeThreshold;
@@ -327,8 +327,11 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		BORequestType requestType = reversalDto.getTicketCategory() == null ? BORequestType.REFUND
 				: reversalDto.getTicketCategory();
 
-		TicketRequest ticketRequest = ticketRequestFactory.getInstance(requestType);
-		ValidatorUtility.isNotNull(ticketRequest, ResponseCodeConstants.INVALID_TICKET_CATEGORY);
+        if (requestType == null) {
+            requestType = BORequestType.REFUND;
+        }
+        TicketRequest ticketRequest = ticketRequestFactory.getInstance(requestType);
+        ValidatorUtility.isNotNull(ticketRequest, ResponseCodeConstants.INVALID_TICKET_CATEGORY);
 
 		AgentAccessDetailMasterData agentAccessMasterData = getAgentAccessDetail(request, ticketRequest);
 
@@ -423,8 +426,12 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		
 		log.info("revTxnHistory created for refund is: {}", revTxnHistory);
 
-		if (TransactionType.CASHBACK.equals(transactionHistory.getTransactionType()) || (TransactionType.FEE.equals(transactionHistory.getTransactionType())
-				&& TransactionSubType.IBAN_REQUEST_FEE.equals(transactionHistory.getTransactionSubType()))) {
+        if (TransactionType.FEE.equals(transactionHistory.getTransactionType())
+                && TransactionSubType.IBAN_REQUEST_FEE.equals(transactionHistory.getTransactionSubType())
+                || TransactionType.SALARY_DISBURSEMENT.equals(transactionHistory.getTransactionType())
+                || TransactionType.CASHBACK.equals(transactionHistory.getTransactionType())) {
+            reversalTransactionHistoryRepository.saveReversalTransactionHistory(revTxnHistory);
+        } else if (TransactionType.SALARY_DISBURSAL.equals(transactionHistory.getTransactionType())) {
 			reversalTransactionHistoryRepository.saveReversalTransactionHistory(revTxnHistory);
 		} else {
 			reversalTransactionHistoryRepository.saveReversalTransactionHistory(InitiateTransactionReversalDTO.builder()
@@ -620,15 +627,17 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 					&& txnHistory.getVodaSettlementStatus().equals(SettlementStatus.SUCCESS)) {
 				throw new ValidationException(ResponseCodeConstants.SETTLEMENT_ALREADY_DONE);
 			}
-		} else if(TransactionType.CASHBACK.equals(txnHistory.getTransactionType())){
-        
-            if (!DateUtility.getDaysDifference(txnHistory.getTransactionDateTime(), cashbackReversalTimeThreshold)) {
-                log.info(
-                        "validateTxnHistory CASHBACK_VALIDATION, cashbackReversalTimeThreshold reached ");
-                throw new ValidationException(ResponseCodeConstants.REVERSAL_TIME_THRESHOLD_EXCEEDED);
-            }
-        }
-		else {
+		} else if (TransactionType.SALARY_DISBURSAL.equals(txnHistory.getTransactionType())) {
+			if (txnHistory.getVodaSettlementStatus() != null
+					&& txnHistory.getVodaSettlementStatus().equals(SettlementStatus.SUCCESS)) {
+				throw new ValidationException(ResponseCodeConstants.SETTLEMENT_ALREADY_DONE);
+			}
+		} else if (TransactionType.SALARY_DISBURSEMENT.equals(txnHistory.getTransactionType())) {
+			if (!DateUtility.getDaysDifference(txnHistory.getTransactionDateTime(), salaryDisbursementreversalTimeThreshold)) {
+				log.info("validateTxnHistory SALARY_DISBURSEMENT_VALIDATION, salaryDisbursementreversalTimeThreshold reached ");
+				throw new ValidationException(ResponseCodeConstants.REVERSAL_TIME_THRESHOLD_EXCEEDED);
+			}
+		} else {
 			if (!isTxnTypeValid(txnHistory.getTransactionType(), txnHistory.getNar4ReferenceNum()))
 				throw new ValidationException(ResponseCodeConstants.TXN_TYPE_NOT_ALLOWED_FOR_REVERSAL);
 			if (validateTxnHistory(txnHistory))
