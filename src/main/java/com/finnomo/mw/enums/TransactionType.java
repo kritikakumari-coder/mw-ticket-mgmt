@@ -89,6 +89,9 @@ public enum TransactionType {
 		case FEE:
 			reversalTxnType = TransactionType.FEE_REVERSAL;
 			break;
+		case CASHBACK:
+			reversalTxnType = TransactionType.CASHBACK_REVERSAL;
+			break;
 		case SALARY_DISBURSEMENT:
 			reversalTxnType = TransactionType.SALARY_REVERSAL;
 			break;
