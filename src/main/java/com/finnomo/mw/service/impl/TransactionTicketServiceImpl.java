@@ -86,6 +86,9 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
     @Value("${salary.disbursement.reversal.time.threshold}")
     private Integer salaryDisbursementreversalTimeThreshold;
 
+	@Value("${salary.disbursement.reversal.time.threshold}")
+	private Integer cashbackReversalTimeThreshold;
+
 	@Value("${reversal.ge.applicable.time.threshold}")
 	private Long geTxnreversalTimeThreshold;
 
@@ -637,7 +640,13 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 				log.info("validateTxnHistory SALARY_DISBURSEMENT_VALIDATION, salaryDisbursementreversalTimeThreshold reached ");
 				throw new ValidationException(ResponseCodeConstants.REVERSAL_TIME_THRESHOLD_EXCEEDED);
 			}
-		} else {
+		} else if (TransactionType.CASHBACK.equals(txnHistory.getTransactionType())) {
+			if (!DateUtility.getDaysDifference(txnHistory.getTransactionDateTime(), cashbackReversalTimeThreshold)) {
+				log.info("validateTxnHistory CASHBACK_VALIDATION, cashbackReversalTimeThreshold reached ");
+				throw new ValidationException(ResponseCodeConstants.REVERSAL_TIME_THRESHOLD_EXCEEDED);
+			}
+		}	
+		else {
 			if (!isTxnTypeValid(txnHistory.getTransactionType(), txnHistory.getNar4ReferenceNum()))
 				throw new ValidationException(ResponseCodeConstants.TXN_TYPE_NOT_ALLOWED_FOR_REVERSAL);
 			if (validateTxnHistory(txnHistory))
