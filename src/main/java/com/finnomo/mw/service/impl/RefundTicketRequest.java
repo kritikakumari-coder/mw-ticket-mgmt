@@ -122,7 +122,7 @@ public class RefundTicketRequest implements TicketRequest {
 			break;
 		case PEER_TO_MERCHANT_REVERSAL:
 		case PEER_TO_MERCHANT:
-	case CASHBACK:	
+	    case CASHBACK:	
 			log.info("doing p2m reversal with reversalDTO : {}", reversalDto);
 			try {
 				responseDTO = paymentService.reversalTxn(request, reversalDto);
