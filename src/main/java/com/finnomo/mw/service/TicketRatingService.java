@@ -9,7 +9,7 @@ public interface TicketRatingService {
     
     ResponseDTO saveTicketRating(HttpServletRequest request, TicketRatingRequestDto ticketRatingRequestDto);
 
-    ResponseDTO getTicketRating(HttpServletRequest request, Long ticketId);
+    ResponseDTO getTicketRating(HttpServletRequest request, String ticketId);
 
     
 }

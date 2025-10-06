@@ -13,11 +13,9 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class TicketRatingRequestDto {
 
-    private String ticketID;
+    private String ticketId;
 
-    private String customerID;
-
-    private String rating;
+    private Integer rating;
 
     private String comment;
 
