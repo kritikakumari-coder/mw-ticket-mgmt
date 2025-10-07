@@ -2,12 +2,7 @@ package com.finnomo.mw.entity;
 
 import java.time.LocalDateTime;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -21,7 +16,9 @@ import lombok.Setter;
 public class TicketRating {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "rating_seq")
+    @SequenceGenerator(name = "rating_seq", sequenceName = "mw_ticket_rating_seq", allocationSize = 1)
+    @Column(name = "id")
     private Long id; 
     
     @Column(name = "ticket_id", nullable = false)
