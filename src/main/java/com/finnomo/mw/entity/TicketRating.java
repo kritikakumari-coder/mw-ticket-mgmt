@@ -30,7 +30,7 @@ public class TicketRating {
     @Column(name = "rating")
     private Integer rating;
 
-    @Column(name = "comment")
+    @Column(name = "user_comment")
     private String comment;
 
     @CreationTimestamp
