@@ -721,7 +721,7 @@ public class WebClientUtility {
         }
     }
 
-    public ResponseDTO coreServiceFallback(String url, ResolveTicketDTO userTicketDTO) {
+    public ResponseEntity<Object> coreServiceFallback(String url, ResolveTicketDTO userTicketDTO) {
         log.info(ApplicationConstants.FALLBACK_LOG, url, userTicketDTO);
         return null;
     }
