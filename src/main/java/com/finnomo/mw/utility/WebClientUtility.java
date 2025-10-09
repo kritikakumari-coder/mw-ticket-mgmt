@@ -708,6 +708,19 @@ public class WebClientUtility {
 		}
 	}
 
+    @HystrixCommand(fallbackMethod = "coreServiceFallback")
+    public ResponseEntity<Object> resolveTicket(String url, ResolveTicketDTO userTicketDTO) {
+        try {
+            URI uri = buildCoreUrl(ticketingSystemUrl, url, null);
+
+            return webClientBuilder.build().post().uri(uri).bodyValue(userTicketDTO).retrieve().toEntity(Object.class).block();
+
+        } catch (Exception e) {
+            log.info("Exception caught in resolveTicket(), exception: {}", e.getMessage());
+            throw new WebClientException(e.getMessage());
+        }
+    }
+
 
 
 }

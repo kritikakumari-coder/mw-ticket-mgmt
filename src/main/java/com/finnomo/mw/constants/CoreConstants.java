@@ -48,4 +48,5 @@ public class CoreConstants {
 	public static final String NOTIFY = "/external/notify";
 	public static final String CUSTOMER_WALLET = "/customer/wallet/";
 	public static final String CUSTOMER_AUTH = "/customer/auth/";
+    public static final String RESOLVE_TICKET = "/resolveTicket";
 }

@@ -62,5 +62,6 @@ public class APIConstants {
 	public static final String  UPDATE_TRANSACTION_STATUS_IN_R2P = "/r2p-update-transaction-status";
 
     public static final String TICKET_RATING = "/rating";
+    public static final String RESOLVE_TICKET = "/resolve";
 
 }

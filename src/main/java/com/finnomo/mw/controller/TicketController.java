@@ -1,12 +1,6 @@
 package com.finnomo.mw.controller;
 
-import static com.finnomo.mw.constants.APIConstants.CATEGORIES;
-import static com.finnomo.mw.constants.APIConstants.GET;
-import static com.finnomo.mw.constants.APIConstants.SEARCH_TICKET;
-import static com.finnomo.mw.constants.APIConstants.SERVICE;
-import static com.finnomo.mw.constants.APIConstants.TICKET;
-import static com.finnomo.mw.constants.APIConstants.TICKET_RATING;
-import static com.finnomo.mw.constants.APIConstants.VIEW;
+import static com.finnomo.mw.constants.APIConstants.*;
 import static com.finnomo.mw.constants.ApplicationConstants.CHANNEL;
 import static com.finnomo.mw.constants.ResponseCodeConstants.INVALID_REQUEST_CODE;
 
@@ -15,6 +9,7 @@ import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
+import com.finnomo.mw.dto.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpStatus;
@@ -37,12 +32,6 @@ import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.core.repo.AgentLevelDataRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
-import com.finnomo.mw.dto.ResponseDTO;
-import com.finnomo.mw.dto.SearchTicketCategoryDto;
-import com.finnomo.mw.dto.SearchTicketDto;
-import com.finnomo.mw.dto.SearchUserTicketDTO;
-import com.finnomo.mw.dto.TicketRatingRequestDto;
-import com.finnomo.mw.dto.ViewTicketCategoryDto;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.service.SearchTicketService;
@@ -186,13 +175,22 @@ public class TicketController {
 	}
 
 	@GetMapping(value = TICKET_RATING + GET)
-	@Operation(summary = "This API is used to get ticket rating based upon tikcet Id and customer Id")
+	@Operation(summary = "This API is used to get ticket rating based upon ticket Id and customer Id")
 	public ResponseEntity<Object> getTicketRating(HttpServletRequest request,
 	        @RequestParam("ticketId") String ticketId) {
 		log.info("Inside getTicketRating:{}", ticketId);
 		ResponseDTO responseDTO = ticketRatingService.getTicketRating(request, ticketId);
 		return new ResponseEntity<>(responseDTO, HttpStatus.OK);
 	}
+
+    @PostMapping(value = RESOLVE_TICKET)
+    @Operation(summary = "This API is used to resolve the ticket")
+    public ResponseEntity<Object> resolveTicket(HttpServletRequest request,
+                                                   @RequestBody ResolveTicketDTO userTicketDTO) {
+
+        log.info("Inside resolveTicket :{}", userTicketDTO);
+        return webClientUtility.resolveTicket(CoreConstants.RESOLVE_TICKET, userTicketDTO);
+    }
 
 	
 }
