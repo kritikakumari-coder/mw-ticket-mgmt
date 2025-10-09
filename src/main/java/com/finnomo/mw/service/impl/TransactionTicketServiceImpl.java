@@ -344,6 +344,13 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 
 		ReversalTransactionHistory revTxnHistory = reversalTxnHistoryService.buildReversalTxnHistory(request,
 				transactionHistory);
+		log.info("revTxnHistory created for refund is: {}", revTxnHistory);
+		
+		
+		if (TransactionType.CASHBACK.equals(transactionHistory.getTransactionType())) {
+			log.info("Setting transaction action to DEBIT for cashback reversal");
+			revTxnHistory.setTransactionAction(TransactionAction.DEBIT);
+		}
 
 		AgentLevelData agentLevelData = AgentLevelData.builder().module(requestType)
 				.customerId(transactionHistory.getCustomerId()).recordId(transactionHistory.getTransactionId()).build();
