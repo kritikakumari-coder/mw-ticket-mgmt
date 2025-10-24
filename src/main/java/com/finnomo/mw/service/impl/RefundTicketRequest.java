@@ -121,7 +121,7 @@ public class RefundTicketRequest implements TicketRequest {
 			}
 			break;
 		case PEER_TO_MERCHANT_REVERSAL:
-		case PEER_TO_MERCHANT:
+		case PEER_TO_MERCHANT:	
 			log.info("doing p2m reversal with reversalDTO : {}", reversalDto);
 			try {
 				responseDTO = paymentService.reversalTxn(request, reversalDto);
@@ -133,6 +133,7 @@ public class RefundTicketRequest implements TicketRequest {
 		case UTILITY:
 		case FEE:
 		case SALARY_DISBURSEMENT:
+		case CASHBACK:
 			log.info("doing {} reversal with reversalDTO : {}", reversalDto.getTransactionType(), reversalDto);
 			try {
 				responseDTO = paymentService.reversalTxn(request, reversalDto);
@@ -141,10 +142,10 @@ public class RefundTicketRequest implements TicketRequest {
 						&& responseDTO.getStatusCode().equals(ResponseCodeConstants.USER_VALIDATION_VELOCITY_FAILURE)) {
 					log.info("Validation/Velocity failure case : {}", responseDTO);
 					responseDTO = responseDTOBuilder.build(ResponseCodeConstants.USER_VALIDATION_VELOCITY_FAILURE);
-					if (TransactionType.SALARY_DISBURSEMENT.equals(reversalDto.getTransactionType())) {
-						log.info("velocity failure case for salary disbursement");
+					if (TransactionType.SALARY_DISBURSEMENT.equals(reversalDto.getTransactionType()) || TransactionType.CASHBACK.equals(reversalDto.getTransactionType())) {
+						log.info("velocity failure case for {}", reversalDto.getTransactionType());
 						responseDTO.setStatusCode(ResponseCodeConstants.USER_VALIDATION_VELOCITY_FAILURE_ERRORCODE);
-						log.info("responseDTO after status code modification for salary disbursement : {}",
+						log.info("responseDTO after status code modification for {}: {}", reversalDto.getTransactionType(),
 								responseDTO);
 					}
 				}
