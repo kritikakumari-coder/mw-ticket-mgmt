@@ -42,10 +42,10 @@ public class ManualAdjustment implements TicketRequest {
 		String correlationId = utility.getCorrelationIdForNextCall(wpsUrl);
 		headers.add(ApplicationConstants.X_CORRELATION_ID,correlationId);
 		headers.add("Channel", "WEB");
-		ManualAdjustmentTicketDto ticketData = Utility
-				.getObjectFromTicketData(agentActionDto.getTicket().getTicketData(), ManualAdjustmentTicketDto.class);
-		CompleteManualAdjReqDTO requestDto = ticketData.getData();
+		CompleteManualAdjReqDTO requestDto = new CompleteManualAdjReqDTO();
+        requestDto.setTicketId(String.valueOf(agentActionDto.getTicket()));
 		requestDto.setTicketStatus(agentActionDto.getApproveStatus().name());
+        requestDto.setComment(agentActionDto.getApproveComment());
 		HttpEntity<Object> entity = new HttpEntity<>(requestDto, headers);
 		ResponseEntity<ResponseDTO> releaseTicketResponse;
 		String url = wpsUrl + APIConstants.API_WEB_VERSIONING + APIConstants.MANUAL_ADJUSTMENT + APIConstants.COMPLETE;
