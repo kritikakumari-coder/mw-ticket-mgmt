@@ -5,6 +5,8 @@ import java.util.Arrays;
 import javax.servlet.http.HttpServletRequest;
 
 import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.constants.ResponseCodeConstants;
+import com.finnomo.mw.dto.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -15,10 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import com.finnomo.mw.constants.APIConstants;
-import com.finnomo.mw.dto.AgentActionDto;
-import com.finnomo.mw.dto.CompleteManualAdjReqDTO;
-import com.finnomo.mw.dto.ManualAdjustmentTicketDto;
-import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.Utility;
 
@@ -32,6 +30,8 @@ public class ManualAdjustment implements TicketRequest {
 	private String wpsUrl;
 	@Autowired
 	private Utility utility;
+    @Autowired
+    private ResponseDTOBuilder responseDTOBuilder;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -50,9 +50,16 @@ public class ManualAdjustment implements TicketRequest {
 		ResponseEntity<ResponseDTO> releaseTicketResponse;
 		String url = wpsUrl + APIConstants.API_WEB_VERSIONING + APIConstants.MANUAL_ADJUSTMENT + APIConstants.COMPLETE;
 		releaseTicketResponse = restTemplate.postForEntity(url, entity, ResponseDTO.class);
-		log.info("response from registration : {}", releaseTicketResponse.getBody());
-		ResponseDTO resp = releaseTicketResponse.getBody();
-		return resp;
+
+        if (releaseTicketResponse.getStatusCode().is2xxSuccessful() && releaseTicketResponse.getBody() != null) {
+            log.info("response from wps manual Adjustment: {}", releaseTicketResponse.getBody());
+            return releaseTicketResponse.getBody();
+        } else {
+            log.info("Manual Adjustment Complete API call failed. Status: {}, Body: {}",
+                    releaseTicketResponse.getStatusCode(),
+                    releaseTicketResponse.getBody());
+            return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
+        }
 	}
 
 	@Override
