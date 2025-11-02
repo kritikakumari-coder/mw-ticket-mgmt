@@ -43,7 +43,7 @@ public class ManualAdjustment implements TicketRequest {
 		headers.add(ApplicationConstants.X_CORRELATION_ID,correlationId);
 		headers.add("Channel", "WEB");
 		CompleteManualAdjReqDTO requestDto = new CompleteManualAdjReqDTO();
-        requestDto.setTicketId(String.valueOf(agentActionDto.getTicket()));
+        requestDto.setTicketId(String.valueOf(agentActionDto.getTicketId()));
 		requestDto.setTicketStatus(agentActionDto.getApproveStatus().name());
         requestDto.setComment(agentActionDto.getApproveComment());
 		HttpEntity<Object> entity = new HttpEntity<>(requestDto, headers);
