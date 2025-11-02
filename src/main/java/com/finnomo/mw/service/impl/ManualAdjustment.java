@@ -7,6 +7,7 @@ import javax.servlet.http.HttpServletRequest;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.dto.*;
+import com.finnomo.mw.enums.TicketStatus;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -44,7 +45,7 @@ public class ManualAdjustment implements TicketRequest {
 		headers.add("Channel", "WEB");
 		CompleteManualAdjReqDTO requestDto = new CompleteManualAdjReqDTO();
         requestDto.setTicketId(String.valueOf(agentActionDto.getTicketId()));
-		requestDto.setTicketStatus(agentActionDto.getApproveStatus().name());
+		requestDto.setTicketStatus(TicketStatus.APPROVED.name());
         requestDto.setComment(agentActionDto.getApproveComment());
 		HttpEntity<Object> entity = new HttpEntity<>(requestDto, headers);
 		ResponseEntity<ResponseDTO> releaseTicketResponse;
