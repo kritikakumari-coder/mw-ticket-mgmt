@@ -36,6 +36,7 @@ public class ManualAdjustment implements TicketRequest {
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
+        log.info("Inside Manual Adjustment Ticket take action with agentActionDto :{}", agentActionDto);
 		RestTemplate restTemplate = new RestTemplate();
 		HttpHeaders headers = new HttpHeaders();
 		headers.setContentType(MediaType.APPLICATION_JSON);
@@ -45,7 +46,7 @@ public class ManualAdjustment implements TicketRequest {
 		headers.add("Channel", "WEB");
 		CompleteManualAdjReqDTO requestDto = new CompleteManualAdjReqDTO();
         requestDto.setTicketId(String.valueOf(agentActionDto.getTicketId()));
-		requestDto.setTicketStatus(TicketStatus.APPROVED.name());
+		requestDto.setTicketStatus(agentActionDto.getApproveStatus().name());
         requestDto.setComment(agentActionDto.getApproveComment());
 		HttpEntity<Object> entity = new HttpEntity<>(requestDto, headers);
 		ResponseEntity<ResponseDTO> releaseTicketResponse;
