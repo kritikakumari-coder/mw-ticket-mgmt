@@ -51,7 +51,10 @@ public class MakerAgentType extends AgentType {
                 }
             } catch (Exception ex) {
                 log.error("exception in completion ticket creation", ex);
-			}
+            }
+        } else {
+            updateTicketRequest.setL1Status(ApprovalStatus.APPROVED.name());
+            updateTicketRequest.setRequesterUserType(ApplicationConstants.MAKER);
         }
     }
 
