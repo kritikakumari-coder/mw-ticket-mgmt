@@ -24,6 +24,7 @@ public class AgentAccessRightsRepository {
 	private static final String URL = CoreConstants.AGENT_ACCESS;
 	private static final String USER_ID = "userId";
 	private static final String MODULE = "module";
+    private static final String MAKER_CHECKER = "makerChecker";
 	
 	public AgentAccessRights findFirstByModuleIgnoreCaseAndUserId(String module, String userId) {
 		List<SearchCriteria> criterias = Arrays.asList(
@@ -45,5 +46,15 @@ public class AgentAccessRightsRepository {
 
 		return webClient.getInstances(responseDto, AgentAccessRights.class);
 	}
+
+    public AgentAccessRights findFirstByModuleIgnoreCaseAndMakerChecker(String module, List<String> makerChecker) {
+        List<SearchCriteria> criteria = Arrays.asList(
+                new SearchCriteria(MODULE, module, SearchOperation.EQUAL),
+                new SearchCriteria(MAKER_CHECKER, makerChecker, SearchOperation.IN));
+
+        ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(URL, criteria, null);
+
+        return webClient.getFirstInstance(responseDto, AgentAccessRights.class);
+    }
 	
 }

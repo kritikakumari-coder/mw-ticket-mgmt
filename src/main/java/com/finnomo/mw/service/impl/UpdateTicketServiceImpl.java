@@ -1,9 +1,6 @@
 package com.finnomo.mw.service.impl;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -177,6 +174,15 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 				updateForBeneOnboard(agentActionDto, requestType);
 				responseDTO = ticketRequest.takeAction(request, agentActionDto);
 			} else {
+                log.info("Request is not completed");
+                if (module.equalsIgnoreCase("manual_adjustment")) {
+                    log.info("Finding Check agent to assign the ticket for L2 Approval");
+                    AgentAccessRights l2AutoAssignAccessRights = agentAccessRightsRepository
+                            .findFirstByModuleIgnoreCaseAndMakerChecker(module, Arrays.asList(ApplicationConstants.MAKER_CHECKER,
+                                    ApplicationConstants.CHECKER, ApplicationConstants.NO_MC));
+                    log.info("AgentAccessRights for L2 approval assignment: {}", l2AutoAssignAccessRights);
+                    updateTicketRequest.setAssignTo(Long.valueOf(l2AutoAssignAccessRights.getUserId()));
+                }
 				responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, agentLevelData);
 			}
 			if (responseDTO == null || responseDTO.getStatusCode() < ResponseCodeConstants.SUCCESS_CODE) {
