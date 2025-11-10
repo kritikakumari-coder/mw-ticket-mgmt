@@ -1,5 +1,6 @@
 package com.finnomo.mw.dto;
 
+import com.finnomo.mw.enums.TicketStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -14,8 +15,7 @@ import lombok.ToString;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CompleteManualAdjReqDTO {
-	private String txnType;
-	private String txnRequestId;
-	private String ticketStatus;
-
+    private String ticketId;
+    private String ticketStatus;
+    private String comment;
 }

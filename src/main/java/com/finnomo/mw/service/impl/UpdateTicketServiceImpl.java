@@ -1,12 +1,10 @@
 package com.finnomo.mw.service.impl;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
 
 import javax.servlet.http.HttpServletRequest;
 
+import com.finnomo.mw.dto.*;
 import org.apache.commons.lang3.EnumUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,16 +18,7 @@ import com.finnomo.mw.core.model.AgentLevelData;
 import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.core.repo.AgentDetailRepository;
 import com.finnomo.mw.core.repo.AgentLevelDataRepository;
-import com.finnomo.mw.dto.AgentActionDto;
-import com.finnomo.mw.dto.BulkAgentActionDto;
-import com.finnomo.mw.dto.ResponseDTO;
-import com.finnomo.mw.dto.ResponseDTOBuilder;
-import com.finnomo.mw.dto.RevertTicketDTO;
 import com.finnomo.mw.dto.RevertTicketDTO.ApprovalStatus;
-import com.finnomo.mw.dto.SaveTicketResponse;
-import com.finnomo.mw.dto.TicketResponseDto;
-import com.finnomo.mw.dto.RfiForTicketDTO;
-import com.finnomo.mw.dto.UpdateTicketDetailsDto;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.TicketStatus;
@@ -47,6 +36,8 @@ import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.ValidatorUtility;
 
 import lombok.extern.slf4j.Slf4j;
+
+import static com.finnomo.mw.constants.EngagementConstants.MANUAL_ADJUSTMENT_ASSIGNMENT;
 
 @Service
 @Slf4j
@@ -78,6 +69,9 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 
 	@Autowired
 	AmlUpdateTicketRequest amlUpdateTicketRequest;
+
+    @Autowired
+    Producer producer;
 
 	@Override
 	public ResponseDTO updateTicket(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -177,6 +171,15 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 				updateForBeneOnboard(agentActionDto, requestType);
 				responseDTO = ticketRequest.takeAction(request, agentActionDto);
 			} else {
+                log.info("Request is not completed");
+                if (module.equalsIgnoreCase("manual_adjustment")) {
+                    log.info("Finding Check agent to assign the ticket for L2 Approval");
+                    AgentAccessRights l2AutoAssignAccessRights = agentAccessRightsRepository
+                            .findFirstByModuleIgnoreCaseAndMakerChecker(module, Arrays.asList(ApplicationConstants.MAKER_CHECKER,
+                                    ApplicationConstants.CHECKER, ApplicationConstants.NO_MC));
+                    log.info("AgentAccessRights for L2 approval assignment: {}", l2AutoAssignAccessRights);
+                    updateTicketRequest.setAssignTo(Long.valueOf(l2AutoAssignAccessRights.getUserId()));
+                }
 				responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, agentLevelData);
 			}
 			if (responseDTO == null || responseDTO.getStatusCode() < ResponseCodeConstants.SUCCESS_CODE) {
@@ -194,7 +197,10 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			updateTicketRequest.setAgentLevelDataId(String.valueOf(agentLevelData.getAgentLevelId()));
 
 			log.info("fields updated");
-			coreTicketService.updateTicket(updateTicketRequest);
+			SaveTicketResponse saveTicketResponse = coreTicketService.updateTicket(updateTicketRequest);
+            if (module.equalsIgnoreCase("manual_adjustment")) {
+                sendL2AssignmentEmail(saveTicketResponse);
+            }
 			if (responseDTO.getStatusCode() == ResponseCodeConstants.PARKED_TXN_CODE) {
 				responseDTO.setStatusCode(ResponseCodeConstants.REVERSAL_TXN_PENDING_PARKED);
 				return responseDTO;
@@ -207,6 +213,27 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
 		}
 	}
+
+    private void sendL2AssignmentEmail(SaveTicketResponse saveTicketResponse) {
+        AgentDetail agent = agentDetailRepository.findByAgentId(Long.valueOf(saveTicketResponse.getTechUserId()));
+
+        if (agent == null || StringUtils.isEmpty(agent.getEmail())) {
+            log.info("Agent email is null or blank");
+            return;
+        }
+
+        Map<String, Object> dynamicFieldsMap = new HashMap<>();
+        dynamicFieldsMap.put("ticketId", saveTicketResponse.getTicketId());
+        dynamicFieldsMap.put("agentName", agent.getAgentName());
+
+        QueueDTO notificationDTO = QueueDTO.builder().additionalFields(dynamicFieldsMap).txnId(null).
+                codeConstant(MANUAL_ADJUSTMENT_ASSIGNMENT).customerId(null).email(agent.getEmail())
+                .agentId(agent.getAgentDetailId())
+                .notificationChannel(QueueDTO.NotificationChannels.EMAIL)
+                .build();
+        log.info("Sending sendL2AssignmentEmail with request : {}", notificationDTO);
+        producer.sendMsgToTopic(notificationDTO);
+    }
 
 	private void updateForBeneOnboard(AgentActionDto agentActionDto, BORequestType requestType) {
 		if(requestType.equals(BORequestType.AML_PENDING_FOR_BENEFICIARY_ON_BOARD)){
