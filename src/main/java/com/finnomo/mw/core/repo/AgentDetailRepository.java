@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.core.model.AgentDetail;
+import com.finnomo.mw.dto.AgentAccessRightsFilterRequest;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.utility.SearchCriteria;
 import com.finnomo.mw.utility.SearchCriteria.SearchOperation;
@@ -61,5 +62,16 @@ public class AgentDetailRepository {
 	}
 	public AgentDetail save(AgentDetail agentDetail) {
 		return webClient.saveCore(URL, agentDetail, CLASS);
+	}
+
+	public AgentDetail findByAccessRights(String module, List<String> makerCheckerList) {
+		AgentAccessRightsFilterRequest filterRequest = AgentAccessRightsFilterRequest.builder()
+				.module(module)
+				.makerCheckerList(makerCheckerList)
+				.isDeleted(false)
+				.build();
+		
+		ResponseDTO responseDto = webClient.getAgentDetailByAccessRights(filterRequest);
+		return webClient.getFirstInstance(responseDto, CLASS);
 	}
 }

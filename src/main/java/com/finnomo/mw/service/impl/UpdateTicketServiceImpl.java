@@ -174,11 +174,11 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
                 log.info("Request is not completed");
                 if (module.equalsIgnoreCase("manual_adjustment")) {
                     log.info("Finding Check agent to assign the ticket for L2 Approval");
-                    AgentAccessRights l2AutoAssignAccessRights = agentAccessRightsRepository
-                            .findFirstByModuleIgnoreCaseAndMakerChecker(module, Arrays.asList(ApplicationConstants.MAKER_CHECKER,
+                    AgentDetail l2AssignedAgentDetail = agentDetailRepository
+                            .findByAccessRights(module, Arrays.asList(ApplicationConstants.MAKER_CHECKER,
                                     ApplicationConstants.CHECKER, ApplicationConstants.NO_MC));
-                    log.info("AgentAccessRights for L2 approval assignment: {}", l2AutoAssignAccessRights);
-                    updateTicketRequest.setAssignTo(Long.valueOf(l2AutoAssignAccessRights.getUserId()));
+                    log.info("AgentDetail for L2 approval assignment: {}", l2AssignedAgentDetail);
+                    updateTicketRequest.setAssignTo(l2AssignedAgentDetail.getAgentDetailId());
                 }
 				responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, agentLevelData);
 			}
