@@ -726,4 +726,36 @@ public class WebClientUtility {
         return null;
     }
 
+	@HystrixCommand(fallbackMethod = "agentAccessFilterFallback")
+	public ResponseDTO getAgentDetailByAccessRights(AgentAccessRightsFilterRequest filterRequest) {
+		try {
+			URI uri = new DefaultUriBuilderFactory(coreProfileBaseUrl)
+					.builder()
+					.path(CoreConstants.AGENT_ACCESS + CoreConstants.AGENT_ACCESS_FILTER)
+					.build();
+			log.info("getAgentDetailByAccessRights() - Calling filter API, uri: {}, module: {}, makerCheckerList size: {}",
+					uri, filterRequest.getModule(), 
+					filterRequest.getMakerCheckerList() != null ? filterRequest.getMakerCheckerList().size() : 0);
+			ResponseDTO responseDTO = webClientBuilder.build()
+					.post()
+					.uri(uri)
+					.bodyValue(filterRequest)
+					.retrieve()
+					.bodyToMono(ResponseDTO.class)
+					.block();
+			checkCoreException(responseDTO);
+			log.info("getAgentDetailByAccessRights() - Response received, statusCode: {}", 
+					responseDTO != null ? responseDTO.getStatusCode() : null);
+			return responseDTO;
+		} catch (Exception e) {
+			log.error("Exception in getAgentDetailByAccessRights(): {}", e.getMessage(), e);
+			throw new WebClientException("Failed to fetch agent detail by access rights: " + e.getMessage());
+		}
+	}
+
+	public ResponseDTO agentAccessFilterFallback(AgentAccessRightsFilterRequest filterRequest) {
+		log.warn("Fallback triggered for getAgentDetailByAccessRights, module: {}", filterRequest.getModule());
+		return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
+	}
+
 }
