@@ -131,7 +131,7 @@ public class RefundTicketRequest implements TicketRequest {
 				// Trigger Refund_Status event for PEER_TO_MERCHANT (both success and failure cases)
 				if (TransactionType.PEER_TO_MERCHANT.equals(reversalDto.getTransactionType()) 
 						|| TransactionType.PEER_TO_MERCHANT_REVERSAL.equals(reversalDto.getTransactionType())) {
-					triggerRefundStatusEvent(reversalDto, responseDTO, "P2M");
+					triggerRefundStatusEvent(request, reversalDto, responseDTO, "P2M");
 				}
 			}
 			break;
@@ -158,12 +158,6 @@ public class RefundTicketRequest implements TicketRequest {
 			} catch (Exception ex) {
 				log.error("exception in : {} reversalTxn : {}", reversalDto.getTransactionType(), ex.getMessage());
 			}
-			finally {
-				// Trigger Refund_Status event for UTILITY (both success and failure cases)
-				if (TransactionType.UTILITY.equals(reversalDto.getTransactionType()) || TransactionType.UTILITY_KAHRAMAA.equals(reversalDto.getTransactionType()) || TransactionType.UTILITY_KARAWA.equals(reversalDto.getTransactionType())) {
-					triggerRefundStatusEvent(reversalDto, responseDTO, "UTILITY");
-				}
-			}
 			break;
 		case MERCHANT_TO_BANK:
 		case PEERTOBANK_TRANSFER:
@@ -172,12 +166,7 @@ public class RefundTicketRequest implements TicketRequest {
 				responseDTO = bankPaymentReversalService.reversalTxn(request, reversalDto);
 			} catch (Exception e) {
 				log.error("exception in : PEERTOBANK reversalTxn : {}", e.getMessage());
-			} finally {
-				// Trigger Refund_Status event for PEERTOBANK_TRANSFER (both success and failure cases)
-				if (TransactionType.PEERTOBANK_TRANSFER.equals(reversalDto.getTransactionType())) {
-					triggerRefundStatusEvent(reversalDto, responseDTO, "P2B");
-				}
-			}
+			} 
 			break;
 
 			default:
@@ -192,11 +181,12 @@ public class RefundTicketRequest implements TicketRequest {
 	 * Triggers Refund_Status event for P2M and P2B transactions
 	 * This method is called in finally block to ensure event is triggered for both success and failure cases
 	 * 
+	 * @param request The HTTP servlet request containing headers
 	 * @param reversalDto The reversal DTO containing transaction information
 	 * @param responseDTO The response from the reversal transaction service
 	 * @param transactionTypeLabel The transaction type label ("P2M" or "P2B")
 	 */
-	private void triggerRefundStatusEvent(ReversalDto reversalDto, ResponseDTO responseDTO, String transactionTypeLabel) {
+	private void triggerRefundStatusEvent(HttpServletRequest request, ReversalDto reversalDto, ResponseDTO responseDTO, String transactionTypeLabel) {
 		try {
 			ReversalTransactionHistory reversalTransactionHistory = reversalTransactionHistoryRepository
 					.findFirstByReversalTransactionId(reversalDto.getTransactionId());
@@ -232,6 +222,19 @@ public class RefundTicketRequest implements TicketRequest {
 					
 					// Build dataMap with required attributes
 					Map<String, String> refundStatusDataMap = new HashMap<>();
+					if (request != null) {
+						refundStatusDataMap.put(ApplicationConstants.CHANNEL, 
+								request.getHeader(ApplicationConstants.CHANNEL) != null ? request.getHeader(ApplicationConstants.CHANNEL) : "");
+						refundStatusDataMap.put(ApplicationConstants.APP_VERSION, 
+								request.getHeader("appversion") != null ? request.getHeader("appversion") : "");
+						refundStatusDataMap.put(ApplicationConstants.DEVICE_TYPE, 
+								request.getHeader(ApplicationConstants.DEVICE_TYPE) != null ? request.getHeader(ApplicationConstants.DEVICE_TYPE) : "");
+						refundStatusDataMap.put(ApplicationConstants.CUSTOMER_ID, 
+								request.getHeader(ApplicationConstants.CUSTOMER_ID) != null ? request.getHeader(ApplicationConstants.CUSTOMER_ID) : String.valueOf(customerId));
+						refundStatusDataMap.put(ApplicationConstants.DEVICE_ID, 
+								request.getHeader(ApplicationConstants.DEVICE_ID) != null ? request.getHeader(ApplicationConstants.DEVICE_ID) : "");
+					}
+
 					refundStatusDataMap.put("Status", status);
 					refundStatusDataMap.put("amount", 
 							reversalTransactionHistory.getTransactionAmount() != null 

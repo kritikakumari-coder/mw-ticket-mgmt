@@ -223,42 +223,6 @@ public class CompletionTicketRequest implements TicketRequest {
 					ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
 					responseDTO = response.getBody();
 					log.info("Response for txn completion : {}", responseDTO);
-				} else if (TransactionType.UTILITY.equals(transactionHistory.getTransactionType())
-						|| TransactionType.UTILITY_KAHRAMAA.equals(transactionHistory.getTransactionType())
-						|| TransactionType.UTILITY_KARAWA.equals(transactionHistory.getTransactionType())) {
-					log.info("pending txn completion started for txnId: {} and txnType: {}",
-							transactionHistory.getTransactionId(), transactionHistory.getTransactionType());
-					String url = mwPaymentUrl + ApplicationConstants.TXN_COMPLETION;
-					log.info("Url : {} to call another service.", url);
-
-					TxnCompletionDTO txnCompletionDto = new TxnCompletionDTO();
-					txnCompletionDto.setPayerTransactionHistory(transactionHistory);
-					txnCompletionDto.setTxnStatus(TransactionStatus.SUCCESS);
-					txnCompletionDto.setRemarks(agentActionDto.getApproveComment());
-					txnCompletionDto.setTransactionId(transactionHistory.getTransactionId());
-
-					dataMap.put("type", transactionHistory.getTransactionType().name());
-					dataMap.put("transactionId", transactionHistory.getTransactionId());
-					dataMap.put("review_outcome", ApplicationConstants.EVENT_APPROVED_STATUS);
-					notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null, null,
-							transactionHistory.getCustomerId(), dataMap);
-					dataMap.put(ApplicationConstants.SOURCE, ApplicationConstants.MANUAL);
-					dataMap.put("failure_reason", TransactionStatus.SUCCESS.equals(transactionHistory.getTransactionStatus()) ? "NA"
-							: transactionHistory.getTransactionStatusRemarks());
-					notificationService.pushTransitionEvent(ApplicationConstants.TRANSACTION_STATUS, null, transactionHistory,
-							transactionHistory.getCustomerId(), dataMap);
-
-					RestTemplate restTemplate = new RestTemplate();
-					HttpHeaders headers = new HttpHeaders();
-					headers.setContentType(MediaType.APPLICATION_JSON);
-					headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
-					HttpEntity<Object> entity = new HttpEntity<>(txnCompletionDto, headers);
-					log.info(
-							"Transaction completion started for SUCCESS from L1 & L2 on txnType : {} and RestCall : {}",
-							transactionHistory.getTransactionType(), entity);
-					ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
-					responseDTO = response.getBody();
-					log.info("Response for txn completion : {}", responseDTO);
 				}
 				else {
 					log.info("pending txn completion started for txnId: {} and txnType: {}",
@@ -429,56 +393,6 @@ public class CompletionTicketRequest implements TicketRequest {
 					notificationService.pushTransitionEvent(TRANSACTION_STATUS, null, transactionHistory,
 							transactionHistory.getCustomerId(), dataMap);
 					log.info("Response for txn completion : {}", responseDTO);
-				} else if (TransactionType.UTILITY.equals(transactionHistory.getTransactionType())
-						|| TransactionType.UTILITY_KAHRAMAA.equals(transactionHistory.getTransactionType())
-						|| TransactionType.UTILITY_KARAWA.equals(transactionHistory.getTransactionType())) {
-					log.info("pending txn completion started for txnId: {} and txnType: {}",
-							transactionHistory.getTransactionId(), transactionHistory.getTransactionType());
-
-					String url = mwPaymentUrl + ApplicationConstants.TXN_COMPLETION;
-					log.info("Url : {} to call another service.", url);
-
-					RestTemplate restTemplate = new RestTemplate();
-					HttpHeaders headers = new HttpHeaders();
-					headers.setContentType(MediaType.APPLICATION_JSON);
-					headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
-
-					log.info("Transaction Status {} ", transactionHistory.getTransactionStatus());
-					
-					dataMap.put("type", transactionHistory.getTransactionType().name());
-					dataMap.put("review_outcome", ApplicationConstants.REJECTED_STATUS);
-					dataMap.put("transactionId", transactionHistory.getTransactionId());
-
-					notificationService.pushTransitionEvent(ApplicationConstants.MANUAL_TRANSACTION_REVIEW, null, null,
-							transactionHistory.getCustomerId(), dataMap);
-
-					TxnCompletionDTO txnCompletionDto = new TxnCompletionDTO();
-					txnCompletionDto.setPayerTransactionHistory(transactionHistory);
-					txnCompletionDto.setTxnStatus(TransactionStatus.FAILURE);
-					txnCompletionDto.setRemarks(agentActionDto.getApproveComment());
-					txnCompletionDto.setTransactionId(transactionHistory.getTransactionId());
-
-					HttpEntity<Object> entity = new HttpEntity<>(txnCompletionDto, headers);
-
-					log.info(
-							"Transaction completion started for FAILURE from L1 & L2 on txnType : {} and RestCall : {}",
-							transactionHistory.getTransactionType(), entity);
-					ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
-					responseDTO = response.getBody();
-					if(Channel.QPAY.equals(transactionHistory.getChannel())){
-						responseCode = ObjectUtils.isEmpty(responseDTO)?responseCode:responseDTO.getStatusCode();
-					}
-					log.info("Response responseCode : {}", responseCode);
-					log.info("Response for txn completion : {}", responseDTO);
-					transactionHistory.setTransactionStatus(TransactionStatus.FAILURE);
-					
-					dataMap.put(ApplicationConstants.SOURCE, ApplicationConstants.MANUAL);
-					dataMap.put("failure_reason", SUCCESS.equals(transactionHistory.getTransactionStatus()) ? "NA"
-							: transactionHistory.getTransactionStatusRemarks());
-					
-					notificationService.pushTransitionEvent(TRANSACTION_STATUS, null, transactionHistory,
-							transactionHistory.getCustomerId(), dataMap);
-					log.info("Response for txn completion : {}", responseDTO);
 				} else {
 					log.info("pending txn completion started for txnId: {} and txnType: {}",
 							transactionHistory.getTransactionId(), transactionHistory.getTransactionType());
@@ -577,10 +491,7 @@ public class CompletionTicketRequest implements TicketRequest {
             if(TransactionType.REMITTANCE.equals(transactionHistory.getTransactionType())
 					|| TransactionType.PEERTOBANK_TRANSFER.equals(transactionHistory.getTransactionType())
 					|| TransactionType.PEERTOPEER_TRANSFER.equals(transactionHistory.getTransactionType())
-					|| TransactionType.PEERTOMERCHANT_TRANSFER.equals(transactionHistory.getTransactionType())
-					|| TransactionType.UTILITY.equals(transactionHistory.getTransactionType())
-					|| TransactionType.UTILITY_KAHRAMAA.equals(transactionHistory.getTransactionType())
-					|| TransactionType.UTILITY_KARAWA.equals(transactionHistory.getTransactionType())){
+					|| TransactionType.PEERTOMERCHANT_TRANSFER.equals(transactionHistory.getTransactionType())){
                 dataMap.put("type",transactionHistory.getTransactionType().name());
                 dataMap.put("review_outcome",ApplicationConstants.PENDING_STATUS);
                 dataMap.put("transactionId",transactionHistory.getTransactionId());
