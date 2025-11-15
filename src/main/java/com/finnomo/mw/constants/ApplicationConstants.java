@@ -95,5 +95,4 @@ public class ApplicationConstants {
 	public static final String SOURCE = "source";
 	public static final long TRANSACTION_STATUS = 24;
 	public static final long Deregistration_Status = 31;
-	public static final long Refund_Status = 33;
 }

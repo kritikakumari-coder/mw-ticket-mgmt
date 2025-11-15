@@ -127,13 +127,7 @@ public class RefundTicketRequest implements TicketRequest {
 				responseDTO = paymentService.reversalTxn(request, reversalDto);
 			} catch (Exception ex) {
 				log.error("exception in : PEER_TO_MERCHANT_REVERSAL reversalTxn : {}", ex.getMessage());
-			} finally {
-				// Trigger Refund_Status event for PEER_TO_MERCHANT (both success and failure cases)
-				if (TransactionType.PEER_TO_MERCHANT.equals(reversalDto.getTransactionType()) 
-						|| TransactionType.PEER_TO_MERCHANT_REVERSAL.equals(reversalDto.getTransactionType())) {
-					triggerRefundStatusEvent(request, reversalDto, responseDTO, "P2M");
-				}
-			}
+			} 
 			break;
 
 		case UTILITY:
@@ -175,87 +169,6 @@ public class RefundTicketRequest implements TicketRequest {
 
 		log.info("Response from reversalTxn : {}", responseDTO);
 		return responseDTO;
-	}
-
-	/**
-	 * Triggers Refund_Status event for P2M and P2B transactions
-	 * This method is called in finally block to ensure event is triggered for both success and failure cases
-	 * 
-	 * @param request The HTTP servlet request containing headers
-	 * @param reversalDto The reversal DTO containing transaction information
-	 * @param responseDTO The response from the reversal transaction service
-	 * @param transactionTypeLabel The transaction type label ("P2M" or "P2B")
-	 */
-	private void triggerRefundStatusEvent(HttpServletRequest request, ReversalDto reversalDto, ResponseDTO responseDTO, String transactionTypeLabel) {
-		try {
-			ReversalTransactionHistory reversalTransactionHistory = reversalTransactionHistoryRepository
-					.findFirstByReversalTransactionId(reversalDto.getTransactionId());
-			
-			if (reversalTransactionHistory == null) {
-				// Try to find by parent transaction ID if reversal transaction ID doesn't match
-				reversalTransactionHistory = reversalTransactionHistoryRepository
-						.findFirstByTransactionId(reversalDto.getTransactionId());
-			}
-			
-			if (reversalTransactionHistory != null) {
-				Long customerId = reversalTransactionHistory.getCustomerId();
-				if (customerId != null) {
-					// Determine status based on responseDTO and transaction status
-					String status;
-					String failureReason = "NA";
-					
-					// Check transaction status first for Pending case
-					if (reversalTransactionHistory.getTransactionStatus() != null 
-							&& TransactionStatus.PENDING.equals(reversalTransactionHistory.getTransactionStatus())) {
-						status = "Pending";
-					} else if (responseDTO != null && responseDTO.getStatusCode() != null 
-							&& responseDTO.getStatusCode() >= ResponseCodeConstants.SUCCESS_CODE) {
-						status = "Success";
-					} else {
-						status = "Failure";
-						if (responseDTO != null && responseDTO.getMessage() != null) {
-							failureReason = responseDTO.getMessage();
-						} else if (reversalTransactionHistory.getTransactionStatusRemarks() != null) {
-							failureReason = reversalTransactionHistory.getTransactionStatusRemarks();
-						}
-					}
-					
-					// Build dataMap with required attributes
-					Map<String, String> refundStatusDataMap = new HashMap<>();
-					if (request != null) {
-						refundStatusDataMap.put(ApplicationConstants.CHANNEL, 
-								request.getHeader(ApplicationConstants.CHANNEL) != null ? request.getHeader(ApplicationConstants.CHANNEL) : "");
-						refundStatusDataMap.put(ApplicationConstants.APP_VERSION, 
-								request.getHeader("appversion") != null ? request.getHeader("appversion") : "");
-						refundStatusDataMap.put(ApplicationConstants.DEVICE_TYPE, 
-								request.getHeader(ApplicationConstants.DEVICE_TYPE) != null ? request.getHeader(ApplicationConstants.DEVICE_TYPE) : "");
-						refundStatusDataMap.put(ApplicationConstants.CUSTOMER_ID, 
-								request.getHeader(ApplicationConstants.CUSTOMER_ID) != null ? request.getHeader(ApplicationConstants.CUSTOMER_ID) : String.valueOf(customerId));
-						refundStatusDataMap.put(ApplicationConstants.DEVICE_ID, 
-								request.getHeader(ApplicationConstants.DEVICE_ID) != null ? request.getHeader(ApplicationConstants.DEVICE_ID) : "");
-					}
-
-					refundStatusDataMap.put("Status", status);
-					refundStatusDataMap.put("amount", 
-							reversalTransactionHistory.getTransactionAmount() != null 
-							? String.valueOf(reversalTransactionHistory.getTransactionAmount()) 
-							: "0");
-					refundStatusDataMap.put("type", transactionTypeLabel);
-					refundStatusDataMap.put("failure_reason", failureReason);
-					
-					log.info("Triggering Refund_Status event for {} with dataMap: {}", transactionTypeLabel, refundStatusDataMap);
-					notificationService.pushTransitionEvent(ApplicationConstants.Refund_Status, null, null, 
-							customerId, refundStatusDataMap);
-					log.info("Refund_Status event triggered successfully for customerId: {} and type: {}", customerId, transactionTypeLabel);
-				} else {
-					log.warn("Customer ID is null for reversal transaction: {}", reversalDto.getTransactionId());
-				}
-			} else {
-				log.warn("ReversalTransactionHistory not found for transactionId: {}", reversalDto.getTransactionId());
-			}
-		} catch (Exception e) {
-			log.error("Error triggering Refund_Status event for {}: {}", transactionTypeLabel, e.getMessage(), e);
-		}
 	}
 
 	@Override
