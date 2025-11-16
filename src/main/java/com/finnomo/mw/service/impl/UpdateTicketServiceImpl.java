@@ -7,6 +7,7 @@ import javax.servlet.http.HttpServletRequest;
 import com.finnomo.mw.dto.*;
 import org.apache.commons.lang3.EnumUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -208,8 +209,8 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 
 			return responseDTO;
 		} catch (Exception e) {
-			log.info("Exception caused while updating ticket for ticketId : {}, ERROR: {} : {}",
-					agentActionDto.getTicketId(), e.getMessage(),e);
+			log.info("Exception caused while updating ticket for ticketId : {}, ERROR: {}",
+					agentActionDto.getTicketId(), ExceptionUtils.getStackTrace(e));
 			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
 		}
 	}
@@ -223,7 +224,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
         }
 
         Map<String, Object> dynamicFieldsMap = new HashMap<>();
-        dynamicFieldsMap.put("ticketId", saveTicketResponse.getTicketId());
+        dynamicFieldsMap.put("ticketId", String.valueOf(saveTicketResponse.getTicketId()));
         dynamicFieldsMap.put("agentName", agent.getAgentName());
 
         QueueDTO notificationDTO = QueueDTO.builder().additionalFields(dynamicFieldsMap).txnId(null).
