@@ -3,6 +3,7 @@ package com.finnomo.mw.service.impl;
 import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.EnumUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ApplicationConstants;
@@ -11,13 +12,20 @@ import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.enums.BORequestType;
+import com.finnomo.mw.model.AgentAccessRights;
+import com.finnomo.mw.mw.repo.AgentAccessRightsRepository;
 import com.finnomo.mw.service.AgentType;
 
 import lombok.extern.slf4j.Slf4j;
 
+
+
 @Service
 @Slf4j
 public class MakerAgentType extends AgentType {
+
+    @Autowired
+	private AgentAccessRightsRepository agentAccessRightsRepository;
 
     @Override
     public AgentLevelData getAgentLevelData(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -51,7 +59,7 @@ public class MakerAgentType extends AgentType {
                 }
             } catch (Exception ex) {
                 log.error("exception in completion ticket creation", ex);
-			}
+            }
         }
     }
 

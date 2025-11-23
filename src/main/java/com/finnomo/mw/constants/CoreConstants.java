@@ -31,6 +31,7 @@ public class CoreConstants {
 	public static final String MERCHANT_UPGRADE = "/organization/upgrade";
 
 	public static final String AGENT_ACCESS = "/agent-access/";
+	public static final String AGENT_ACCESS_FILTER = "filter";
 	public static final String IMAGES = "/images/";
 	
 	public static final String CUSTOMER_IMAGE_MAPPING = "/customer-images";
@@ -48,4 +49,5 @@ public class CoreConstants {
 	public static final String NOTIFY = "/external/notify";
 	public static final String CUSTOMER_WALLET = "/customer/wallet/";
 	public static final String CUSTOMER_AUTH = "/customer/auth/";
+    public static final String RESOLVE_TICKET = "/resolveTicket";
 }
