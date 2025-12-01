@@ -138,13 +138,13 @@ public class RegistrationTicketRequest implements TicketRequest {
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
 		}
 
-		customerKycRepository.updateCustomerKyc(customerKyc, kycUpdates);
+		CustomerKyc updatedCustomerKyc = customerKycRepository.updateCustomerKyc(customerKyc, kycUpdates);
 		// userdetails to be send to moengage
-		if(Boolean.TRUE.equals(KycStatus.SUCCESS.equals(customerKyc.getKycStatus()))){
-			log.info("starting to push transition event for User_Details for kyc completion date : {}", customerKyc.getCreationDateTime().toString());
-			dataMap.put("kyc_completion_date", customerKyc.getCreationDateTime().toString());
+		if(Boolean.TRUE.equals(KycStatus.SUCCESS.equals(updatedCustomerKyc.getKycStatus()))){
+			log.info("starting to push transition event for User_Details for customerId : {}", customerId);
+			dataMap.put("kyc_completion_date", updatedCustomerKyc.getUpdateTimestamp().toString());
 			notificationService.pushTransitionEvent(ApplicationConstants.User_Details, customerProfile, null, customerId, dataMap);
-			log.info("transition event pushed successfully for customer id : {} ", customerId);
+			log.info("transition event pushed successfully for User_Details");
 		}
 		// mo engage
 		log.info("starting to push transition event for Manual_Kyc_Review");
