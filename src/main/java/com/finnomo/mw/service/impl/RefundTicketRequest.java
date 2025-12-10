@@ -127,7 +127,7 @@ public class RefundTicketRequest implements TicketRequest {
 				responseDTO = paymentService.reversalTxn(request, reversalDto);
 			} catch (Exception ex) {
 				log.error("exception in : PEER_TO_MERCHANT_REVERSAL reversalTxn : {}", ex.getMessage());
-			}
+			} 
 			break;
 
 		case UTILITY:
@@ -160,7 +160,7 @@ public class RefundTicketRequest implements TicketRequest {
 				responseDTO = bankPaymentReversalService.reversalTxn(request, reversalDto);
 			} catch (Exception e) {
 				log.error("exception in : PEERTOBANK reversalTxn : {}", e.getMessage());
-			}
+			} 
 			break;
 
 			default:
