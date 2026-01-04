@@ -41,7 +41,7 @@ public class ExpiredAtnTicketRequest implements TicketRequest {
     @Autowired
     private ResponseDTOBuilder responseDTOBuilder;
 
-    public static final String UPDATE_ATN_FAIL = "/update-atn-fail"; 
+    public static final String UPDATE_ATN_FAIL = "/v1/bo/update-atn-fail"; 
 	public static final String PROCESS_ATN_BY_TICKET = "/process-atn-by-ticket";
 	@Value("${mw.bank.payment.rest.url}")
 	private String url;
@@ -71,7 +71,7 @@ public class ExpiredAtnTicketRequest implements TicketRequest {
             // If money movement is in progress, return money movement in progress code
             // If money movement is not possible, return money movement not possible code
             // If money movement is not possible, return money movement not possible code
-
+ 
             String correlationId = request.getHeader(ApplicationConstants.X_CORRELATION_ID);
             RestTemplate restTemplate = new RestTemplate();
             HttpHeaders headers = new HttpHeaders();
@@ -88,7 +88,7 @@ public class ExpiredAtnTicketRequest implements TicketRequest {
 
             HttpEntity<Object> entity = new HttpEntity<>(atnDetailsDTO, headers);
 
-            String url = mwPaymentUrl + APIConstants.API_VERSIONING + PROCESS_ATN_BY_TICKET;
+            String url = mwPaymentUrl + PROCESS_ATN_BY_TICKET;
             log.info("hitting mw payment API : {}, correlationID : {}", url, correlationId);
 
             ResponseEntity<ResponseDTO> response = restTemplate.postForEntity(url, entity, ResponseDTO.class);
@@ -97,6 +97,7 @@ public class ExpiredAtnTicketRequest implements TicketRequest {
             ResponseDTO responseDTO = response.getBody();
             log.info("Response for update partner settlement rate : {}", responseDTO);
             return responseDTO;
+             
 
         } else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
             log.info("ticket is rejected. returning request rejected successfully code.");
@@ -116,7 +117,7 @@ public class ExpiredAtnTicketRequest implements TicketRequest {
                     .bodyValue(atnDetailsDTO).retrieve().bodyToMono(ResponseDTO.class).block();
             log.info("response from update atn fail API :: {}", responseDTO);
             webClientUtility.checkCoreException(responseDTO);
-            return responseDTO;
+            return responseDTO; 
 
         } else {
             log.info("approvedStatus is neither Success not Failure");
