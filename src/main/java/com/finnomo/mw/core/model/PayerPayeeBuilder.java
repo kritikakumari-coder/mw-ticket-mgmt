@@ -50,12 +50,6 @@ public class PayerPayeeBuilder {
 			payerPayee.setPayerName(ApplicationConstants.CB);
 
 		}
-		if (txnHistory.getTransactionType().equals(TransactionType.PEERTOPEER_INWARD_TRANSFER)
-				|| txnHistory.getTransactionType().equals(TransactionType.PEERTOPEER_INWARD_TRANSFER_REVERSAL)) {
-			payerPayee.setPayerWalletId(BusinessWalletType.P2P_OFFUS_WALLET.getBusinessWalletId());
-			payerPayee.setPayerName(txnHistory.getPayeeName());
-
-		}
 		if (txnHistory.getTransactionType().equals(TransactionType.ATM_CASHIN)) {
 			payerPayee.setPayeeWalletId(txnHistory.getPayeeWalletId());
 			payerPayee.setPayeeCountryName(txnHistory.getPayeeCountryName());
