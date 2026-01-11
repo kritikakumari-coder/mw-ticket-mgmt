@@ -668,7 +668,6 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 				|| "MC".equalsIgnoreCase(nar4RefNo) || "LM".equalsIgnoreCase(nar4RefNo)
 				|| "RM".equalsIgnoreCase(nar4RefNo)))
 				|| TransactionType.PEERTOBANK_TRANSFER.equals(txnType) || TransactionType.BANK_CASHOUT.equals(txnType)
-				|| TransactionType.PEERTOPEER_INWARD_TRANSFER.equals(txnType)
 				|| TransactionType.FUND_TRANSFER.equals(txnType)
 				|| TransactionType.SSM_CUSTOMER_CASHIN.equals(txnType) || TransactionType.REMITTANCE.equals(txnType)
 				|| TransactionType.MERCHANT_TO_BANK.equals(txnType));
