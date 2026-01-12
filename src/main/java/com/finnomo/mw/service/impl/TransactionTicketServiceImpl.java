@@ -670,7 +670,9 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 				|| TransactionType.PEERTOBANK_TRANSFER.equals(txnType) || TransactionType.BANK_CASHOUT.equals(txnType)
 				|| TransactionType.FUND_TRANSFER.equals(txnType)
 				|| TransactionType.SSM_CUSTOMER_CASHIN.equals(txnType) || TransactionType.REMITTANCE.equals(txnType)
-				|| TransactionType.MERCHANT_TO_BANK.equals(txnType));
+				|| TransactionType.MERCHANT_TO_BANK.equals(txnType))
+                || TransactionType.PEERTOMERCHANT_INWARD_TRANSFER.equals(txnType)
+                || TransactionType.PEERTOPEER_INWARD_TRANSFER.equals(txnType);
 	}
 
 	private boolean validateTxnHistory(TransactionHistory txnHistory) {
