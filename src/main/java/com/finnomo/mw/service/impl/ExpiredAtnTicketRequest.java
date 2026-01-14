@@ -7,26 +7,21 @@ import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpHeaders;
-import org.springframework.stereotype.Service;
-import org.springframework.web.reactive.function.client.WebClient;
-import org.springframework.web.util.DefaultUriBuilderFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.util.DefaultUriBuilderFactory;
 
-import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.AtnDetailsDTO;
 import com.finnomo.mw.dto.ResponseDTO;
-import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.One97PayWalletWebEncription;
@@ -37,9 +32,6 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 @Slf4j
 public class ExpiredAtnTicketRequest implements TicketRequest {
-
-    @Autowired
-    private ResponseDTOBuilder responseDTOBuilder;
 
     public static final String UPDATE_ATN_FAIL = "/v1/bo/update-atn-fail"; 
 	public static final String PROCESS_ATN_BY_TICKET = "/process-atn-by-ticket";
@@ -64,14 +56,6 @@ public class ExpiredAtnTicketRequest implements TicketRequest {
         ValidatorUtility.isNotNull(ticketData, ResponseCodeConstants.INVALID_REQUEST_CODE);
 
         if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
-            log.info("ticket is approved. returning success code.");
-            // Here call to process expired atn and perform money movement
-            // After successful money movement, return success code
-            // If money movement fails, return failure code
-            // If money movement is in progress, return money movement in progress code
-            // If money movement is not possible, return money movement not possible code
-            // If money movement is not possible, return money movement not possible code
- 
             String correlationId = request.getHeader(ApplicationConstants.X_CORRELATION_ID);
             RestTemplate restTemplate = new RestTemplate();
             HttpHeaders headers = new HttpHeaders();
@@ -100,8 +84,6 @@ public class ExpiredAtnTicketRequest implements TicketRequest {
              
 
         } else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
-            log.info("ticket is rejected. returning request rejected successfully code.");
-
             String token = request.getHeader(ApplicationConstants.X_CORRELATION_ID);
             AtnDetailsDTO atnDetailsDTO = new AtnDetailsDTO();
             String ticketId = agentActionDto.getTicket().getTicketId().toString();
@@ -119,8 +101,7 @@ public class ExpiredAtnTicketRequest implements TicketRequest {
             webClientUtility.checkCoreException(responseDTO);
             return responseDTO; 
 
-        } else {
-            log.info("approvedStatus is neither Success not Failure");
+        } else { 
             throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
         }
     }
