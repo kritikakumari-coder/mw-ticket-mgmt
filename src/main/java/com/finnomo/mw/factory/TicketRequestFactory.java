@@ -54,6 +54,7 @@ import com.finnomo.mw.service.impl.UpdateOrgDetailTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgFunctionalityTicketRequest;
 import com.finnomo.mw.service.impl.UpdateWpsConsentTicketRequest;
 import com.finnomo.mw.service.impl.UpgradeAccountServiceRequest;
+import com.finnomo.mw.service.impl.ExpiredAtnTicketRequest;
 
 @Service
 public class TicketRequestFactory {
@@ -168,6 +169,8 @@ public class TicketRequestFactory {
 	private OrgIbanTicketRequest orgIbanTicketRequest;
 	@Autowired
 	private IncorrectIbanTicketRequest incorrectIbanTicketRequest;
+	@Autowired
+	private ExpiredAtnTicketRequest processExpiredAtnTicketRequest;
 	
 	public TicketRequest getInstance(BORequestType requestType) {
 		TicketRequest ticketRequest = null;
@@ -351,6 +354,9 @@ public class TicketRequestFactory {
 			break;
 		case INCORRECT_IBAN:
 			ticketRequest = incorrectIbanTicketRequest;
+			break;
+		case EXPIRED_ATN:
+			ticketRequest = processExpiredAtnTicketRequest;
 			break;
 		default:
 			break;
