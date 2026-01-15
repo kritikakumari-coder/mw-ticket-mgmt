@@ -22,12 +22,14 @@ import com.finnomo.mw.service.impl.CompletionTicketRequest;
 import com.finnomo.mw.service.impl.CustIbanTicketRequest;
 import com.finnomo.mw.service.impl.DelinkAccountServiceRequest;
 import com.finnomo.mw.service.impl.DeregisterTicketRequest;
+import com.finnomo.mw.service.impl.ExpiredAtnTicketRequest;
 import com.finnomo.mw.service.impl.ExtendCashback;
 import com.finnomo.mw.service.impl.IncorrectIbanTicketRequest;
 import com.finnomo.mw.service.impl.ManualAdjustment;
 import com.finnomo.mw.service.impl.ManualKycTicketRequest;
 import com.finnomo.mw.service.impl.ManualRegistration;
 import com.finnomo.mw.service.impl.MerchantCRExpiryUpdateTicketRequest;
+import com.finnomo.mw.service.impl.MerchantFunctionalityTicketRequest;
 import com.finnomo.mw.service.impl.MerchantUpgradeTicketRequest;
 import com.finnomo.mw.service.impl.OffusSettlementATN;
 import com.finnomo.mw.service.impl.OffusSettlementCBQ;
@@ -51,10 +53,8 @@ import com.finnomo.mw.service.impl.UntrustedOnlineVerificationTicketRequest;
 import com.finnomo.mw.service.impl.UpdateKycTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgBankTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgDetailTicketRequest;
-import com.finnomo.mw.service.impl.UpdateOrgFunctionalityTicketRequest;
 import com.finnomo.mw.service.impl.UpdateWpsConsentTicketRequest;
 import com.finnomo.mw.service.impl.UpgradeAccountServiceRequest;
-import com.finnomo.mw.service.impl.ExpiredAtnTicketRequest;
 
 @Service
 public class TicketRequestFactory {
@@ -83,7 +83,7 @@ public class TicketRequestFactory {
 	private UpdateOrgBankTicketRequest updateOrgBankTicketRequest;
 
 	@Autowired
-	private UpdateOrgFunctionalityTicketRequest updateOrgFunctionalityTicketRequest;
+	private MerchantFunctionalityTicketRequest merchantFunctionalityTicketRequest;
 
 	@Autowired
 	private UpgradeAccountServiceRequest upgradeAccountServiceRequest;
@@ -198,7 +198,7 @@ public class TicketRequestFactory {
 			ticketRequest = updateOrgBankTicketRequest;
 			break;
 		case MERCHANT_FUNCTIONALITY_MODIFICATION:
-			ticketRequest = updateOrgFunctionalityTicketRequest;
+			ticketRequest = merchantFunctionalityTicketRequest;
 			break;
 		case MERCHANT_UPGRADE:
 			ticketRequest = merchantUpgradeTicketRequest;
