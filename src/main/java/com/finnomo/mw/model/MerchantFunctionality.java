@@ -39,8 +39,8 @@ public class MerchantFunctionality {
     @Column(name = "updated_by")
     private String updatedBy;
 
-    @Column(name = "is_enabled")
-    private Boolean isEnabled;
+    @Column(name = "channel")
+    private String channel;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)

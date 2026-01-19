@@ -5,9 +5,11 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -78,8 +80,8 @@ public class MerchantFunctionalityTicketRequest implements TicketRequest {
         ValidatorUtility.isNotNull(ticketData, ResponseCodeConstants.INVALID_REQUEST_CODE);
 
         @SuppressWarnings("unchecked")
-        Map<String, Boolean> functionalities = Utility.getObjectFromTicketData(ticketData,
-                Map.class);
+        List<MerchantFunctionality> functionalities = Utility.getObjectFromTicketData(ticketData,
+                List.class);
         log.info("functionalities: {}", functionalities);
         ValidatorUtility.isNotNull(functionalities, ResponseCodeConstants.NO_DATA_FOUND_CODE);
         String adminAgentEmail = agentDetailRepo.findAdminAgent(orgId).getEmail() == null
@@ -88,32 +90,20 @@ public class MerchantFunctionalityTicketRequest implements TicketRequest {
         log.info("Sending mail to admin agent email id:{}", adminAgentEmail);
         if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
             log.info("approvedStatus is Success");
-            merchantFunctionalityRepository.deleteByOrgId(orgId);
-            Timestamp now = Timestamp.valueOf(LocalDateTime.now());
-            List<MerchantFunctionality> toSaveList = new java.util.ArrayList<>(functionalities.size());
-            for (Map.Entry<String, Boolean> entry : functionalities.entrySet()) {
-                String functionality = entry.getKey();
-                if (functionality == null) {
-                    continue;
-                }
-                Boolean isEnabled = entry.getValue();
-                MerchantFunctionality toSave = MerchantFunctionality.builder()
-                        .orgId(orgId)
-                        .functionality(functionality)
-                        .isEnabled(isEnabled)
-                        .updatedBy(agentId == null ? null : agentId.toString())
-                        .updatedAt(now)
-                        .build();
-                toSaveList.add(toSave);
+            ResponseDTO updateFunctionalitiesResp = updateFunctionalities(orgId, functionalities,
+                    Long.parseLong(agentId));
+            if (ResponseCodeConstants.SUCCESS_CODE != updateFunctionalitiesResp.getStatusCode()) {
+                return updateFunctionalitiesResp;
             }
-            merchantFunctionalityRepository.saveAll(toSaveList);
-            log.info("Functionalities updated for orgId: {} due to auto-approval", orgId);
-            sendSuccessCommForUpdateFunctionality(111l, functionalities, customerProfile,
+            sendSuccessCommForUpdateFunctionality(111l,
+                    functionalities.stream().map(MerchantFunctionality::getFunctionality).collect(Collectors.toList()),
+                    customerProfile,
                     "approved", adminAgentEmail);
             return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
         } else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
             log.info("status is not success, so returning back");
-            sendSuccessCommForUpdateFunctionality(111l, functionalities,
+            sendSuccessCommForUpdateFunctionality(111l,
+                    functionalities.stream().map(MerchantFunctionality::getFunctionality).collect(Collectors.toList()),
                     customerProfile,
                     "rejected", adminAgentEmail);
             return responseDTOBuilder.build(ResponseCodeConstants.REQUEST_REJECTED_SUCCESSFULLY);
@@ -122,7 +112,28 @@ public class MerchantFunctionalityTicketRequest implements TicketRequest {
         }
     }
 
-    private void sendSuccessCommForUpdateFunctionality(Long requestId, Map<String, Boolean> functionalities,
+    private ResponseDTO updateFunctionalities(Long orgId, List<MerchantFunctionality> functionalities, Long agentId) {
+        try {
+            log.info("deleting existing functionalities for orgId: {}", orgId);
+            merchantFunctionalityRepository.deleteByOrgId(orgId);
+            log.info("deleting existing functionalities for orgId: {} completed", orgId);
+            functionalities.forEach(functionality -> {
+                functionality.setOrgId(orgId);
+                functionality.setUpdatedBy(agentId == null ? null : agentId.toString());
+                functionality.setCreatedAt(Timestamp.valueOf(LocalDateTime.now()));
+                functionality.setUpdatedAt(Timestamp.valueOf(LocalDateTime.now()));
+            });
+            merchantFunctionalityRepository.saveAll(functionalities);
+            log.info("Functionalities updated for orgId: {} due to auto-approval", orgId);
+            return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
+        } catch (Exception e) {
+            log.error("Exception occurred while updating functionalities for orgId: {} : EXCEPTION",
+                    orgId, ExceptionUtils.getStackTrace(e));
+            return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
+        }
+    }
+
+    private void sendSuccessCommForUpdateFunctionality(Long requestId, List<String> functionalities,
             CustomerProfile customerProfile, String ticketAction, String email) {
 
         try {
@@ -132,10 +143,12 @@ public class MerchantFunctionalityTicketRequest implements TicketRequest {
             payerMap.put(EngagementConstants.ORGANIZATION_NAME, customerProfile.getFirstName());
             payerMap.put(EngagementConstants.MOBILE, customerProfile.getMobile());
             payerMap.put(EngagementConstants.BRAND_NAME, brandName);
-            payerMap.put(EngagementConstants.CASH_IN,functionalities.containsKey("cashIn") && functionalities.get("cashIn") ? "enable" : "disable");
-            payerMap.put(EngagementConstants.CASH_OUT,functionalities.containsKey("cashOut") && functionalities.get("cashOut") ? "enable" : "disable");
-            payerMap.put(EngagementConstants.ORG_REG,functionalities.containsKey("organizationRegistration") && functionalities.get("organizationRegistration") ? "enable" : "disable");
-            payerMap.put(EngagementConstants.CUST_REG,functionalities.containsKey("customerRegistration") && functionalities.get("customerRegistration") ? "enable" : "disable");
+            payerMap.put(EngagementConstants.CASH_IN, functionalities.contains("cashIn") ? "enable" : "disable");
+            payerMap.put(EngagementConstants.CASH_OUT, functionalities.contains("cashOut") ? "enable" : "disable");
+            payerMap.put(EngagementConstants.ORG_REG,
+                    functionalities.contains("organizationRegistration") ? "enable" : "disable");
+            payerMap.put(EngagementConstants.CUST_REG,
+                    functionalities.contains("customerRegistration") ? "enable" : "disable");
             payerMap.put(EngagementConstants.ACTION, ticketAction);
             QueueDTO notification = QueueDTO.builder().email(email)
                     .lang(customerProfile.getAppLanguage() != null ? customerProfile.getAppLanguage() : "en")
