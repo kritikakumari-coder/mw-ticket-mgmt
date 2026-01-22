@@ -22,7 +22,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "mw_merchant_functionality")
+@Table(name = "ipaymwuser.mw_merchant_functionality")
 @Builder(toBuilder = true)
 public class MerchantFunctionality {
 
