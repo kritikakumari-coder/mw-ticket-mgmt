@@ -1,7 +1,5 @@
 package com.finnomo.mw.service.impl;
 
-import java.sql.Timestamp;
-import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -12,8 +10,11 @@ import javax.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
+import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
@@ -21,7 +22,6 @@ import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.repo.AgentDetailRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.core.repo.OrganizationDetailsRepository;
-import com.finnomo.mw.core.repo.RolesAccessMappingRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.QueueDTO;
@@ -29,7 +29,6 @@ import com.finnomo.mw.dto.QueueDTO.NotificationChannels;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.model.MerchantFunctionality;
-import com.finnomo.mw.mw.repo.MerchantFunctionalityRepository;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.ValidatorUtility;
@@ -44,9 +43,6 @@ public class MerchantFunctionalityTicketRequest implements TicketRequest {
     private ResponseDTOBuilder responseDTOBuilder;
 
     @Autowired
-    private RolesAccessMappingRepository rolesAccessMappingRepository;
-
-    @Autowired
     private CustomerProfileRepository customerProfileRepository;
 
     @Autowired
@@ -56,13 +52,16 @@ public class MerchantFunctionalityTicketRequest implements TicketRequest {
     private AgentDetailRepository agentDetailRepo;
 
     @Autowired
-    private MerchantFunctionalityRepository merchantFunctionalityRepository;
-
-    @Autowired
     private Producer producer;
 
     @Value("${brand.name}")
     private String brandName;
+
+    @Value("${mw.account.profile.url}")
+    private String mwProfileBaseUrl;
+
+    @Autowired
+    private RestTemplate restTemplate;
 
     @Override
     public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -114,18 +113,13 @@ public class MerchantFunctionalityTicketRequest implements TicketRequest {
 
     private ResponseDTO updateFunctionalities(Long orgId, List<MerchantFunctionality> functionalities, Long agentId) {
         try {
-            log.info("deleting existing functionalities for orgId: {}", orgId);
-            merchantFunctionalityRepository.deleteByOrgId(orgId);
-            log.info("deleting existing functionalities for orgId: {} completed", orgId);
-            functionalities.forEach(functionality -> {
-                functionality.setOrgId(orgId);
-                functionality.setUpdatedBy(agentId == null ? null : agentId.toString());
-                functionality.setCreatedAt(Timestamp.valueOf(LocalDateTime.now()));
-                functionality.setUpdatedAt(Timestamp.valueOf(LocalDateTime.now()));
-            });
-            merchantFunctionalityRepository.saveAll(functionalities);
-            log.info("Functionalities updated for orgId: {} due to auto-approval", orgId);
-            return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
+            ResponseEntity<ResponseDTO> updateMerchantFunctionalityResp = restTemplate
+                    .postForEntity(
+                            mwProfileBaseUrl + APIConstants.MERCHANT_FUNCTIONALITY + APIConstants.UPDATE
+                                    + APIConstants.SLASH + orgId + APIConstants.SLASH + agentId,
+                            functionalities, ResponseDTO.class);
+            log.info("updateMerchantFunctionalityResp: {}", updateMerchantFunctionalityResp);
+            return updateMerchantFunctionalityResp.getBody();
         } catch (Exception e) {
             log.error("Exception occurred while updating functionalities for orgId: {} : EXCEPTION",
                     orgId, ExceptionUtils.getStackTrace(e));
