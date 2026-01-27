@@ -14,6 +14,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.EngagementConstants;
@@ -77,9 +79,11 @@ public class MerchantFunctionalityTicketRequest implements TicketRequest {
         String ticketData = agentActionDto.getTicket().getTicketData();
         ValidatorUtility.isNotNull(ticketData, ResponseCodeConstants.INVALID_REQUEST_CODE);
 
-        @SuppressWarnings("unchecked")
-        List<MerchantFunctionality> functionalities = Utility.getObjectFromTicketData(ticketData,
-                List.class);
+        // Safely map ticketData (JSON) to a typed list of MerchantFunctionality
+        ObjectMapper mapper = new ObjectMapper();
+        Object rawList = Utility.getObjectFromTicketData(ticketData, List.class);
+        List<MerchantFunctionality> functionalities = mapper.convertValue(
+                rawList, new TypeReference<List<MerchantFunctionality>>() {});
         log.info("functionalities: {}", functionalities);
         ValidatorUtility.isNotNull(functionalities, ResponseCodeConstants.NO_DATA_FOUND_CODE);
         String adminAgentEmail = agentDetailRepo.findAdminAgent(orgId).getEmail() == null
