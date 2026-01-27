@@ -60,8 +60,7 @@ public class MerchantFunctionalityTicketRequest implements TicketRequest {
     @Value("${mw.account.profile.url}")
     private String mwProfileBaseUrl;
 
-    @Autowired
-    private RestTemplate restTemplate;
+    private RestTemplate restTemplate=new RestTemplate();
 
     @Override
     public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
