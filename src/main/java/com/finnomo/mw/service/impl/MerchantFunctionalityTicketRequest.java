@@ -120,7 +120,7 @@ public class MerchantFunctionalityTicketRequest implements TicketRequest {
             log.info("updateMerchantFunctionalityResp: {}", updateMerchantFunctionalityResp);
             return updateMerchantFunctionalityResp.getBody();
         } catch (Exception e) {
-            log.error("Exception occurred while updating functionalities for orgId: {} : EXCEPTION",
+            log.error("Exception occurred while updating functionalities for orgId: {} : EXCEPTION : {}",
                     orgId, ExceptionUtils.getStackTrace(e));
             return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
         }
