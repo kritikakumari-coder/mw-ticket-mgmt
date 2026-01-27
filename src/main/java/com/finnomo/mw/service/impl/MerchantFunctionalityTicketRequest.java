@@ -112,10 +112,12 @@ public class MerchantFunctionalityTicketRequest implements TicketRequest {
 
     private ResponseDTO updateFunctionalities(Long orgId, List<MerchantFunctionality> functionalities, Long agentId) {
         try {
+            String url = mwProfileBaseUrl + APIConstants.MERCHANT_FUNCTIONALITY + APIConstants.UPDATE
+                    + APIConstants.SLASH + orgId + APIConstants.SLASH + agentId;
+            log.info("calling merchant functionality update url: {}", url);
             ResponseEntity<ResponseDTO> updateMerchantFunctionalityResp = restTemplate
                     .postForEntity(
-                            mwProfileBaseUrl + APIConstants.MERCHANT_FUNCTIONALITY + APIConstants.UPDATE
-                                    + APIConstants.SLASH + orgId + APIConstants.SLASH + agentId,
+                            url,
                             functionalities, ResponseDTO.class);
             log.info("updateMerchantFunctionalityResp: {}", updateMerchantFunctionalityResp);
             return updateMerchantFunctionalityResp.getBody();

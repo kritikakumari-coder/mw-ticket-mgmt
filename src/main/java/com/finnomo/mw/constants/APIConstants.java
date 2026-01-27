@@ -64,6 +64,6 @@ public class APIConstants {
     public static final String TICKET_RATING = "/rating";
     public static final String RESOLVE_TICKET = "/resolve";
     public static final String MERCHANT_FUNCTIONALITY = "/v1/merchant-functionality";
-    public static final String SLASH = null;
+    public static final String SLASH = "/";
 
 }
