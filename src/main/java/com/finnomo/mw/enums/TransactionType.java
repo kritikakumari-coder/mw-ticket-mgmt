@@ -71,6 +71,9 @@ public enum TransactionType {
 		case PEERTOPEER_INWARD_TRANSFER:
 			reversalTxnType = TransactionType.PEERTOPEER_INWARD_TRANSFER_REVERSAL;
 			break;
+        case PEERTOMERCHANT_INWARD_TRANSFER:
+            reversalTxnType = TransactionType.PEERTOMERCHANT_INWARD_TRANSFER_REVERSAL;
+            break;
 		case PEERTOPEER_OUTWARD_TRANSFER:
 			reversalTxnType = TransactionType.PEERTOPEER_OUTWARD_TRANSFER_REVERSAL;
 			break;

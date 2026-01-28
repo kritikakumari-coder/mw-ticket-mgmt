@@ -602,7 +602,8 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 				&& !TransactionStatus.SUCCESS.equals(txnHistory.getTransactionStatus()))
 			throw new ValidationException(ResponseCodeConstants.ONLY_SUCCESS_TXN_ALLOWED_FOR_REVERSAL);
 
-		if (TransactionType.PEERTOPEER_INWARD_TRANSFER.equals(txnHistory.getTransactionType())) {
+		if (TransactionType.PEERTOPEER_INWARD_TRANSFER.equals(txnHistory.getTransactionType())
+                || TransactionType.PEERTOMERCHANT_INWARD_TRANSFER.equals(txnHistory.getTransactionType())) {
 			if (!DateUtility.txnTimeValid(txnHistory.getTransactionDateTime(), p2pInwardreversalTimeThreshold)) {
 				log.info(
 						"validateTxnHistory PEERTOPEER_TRANSFER_INWARD_REVERSAL, p2pInwardreversalTimeThreshold reached ");
@@ -668,10 +669,11 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 				|| "MC".equalsIgnoreCase(nar4RefNo) || "LM".equalsIgnoreCase(nar4RefNo)
 				|| "RM".equalsIgnoreCase(nar4RefNo)))
 				|| TransactionType.PEERTOBANK_TRANSFER.equals(txnType) || TransactionType.BANK_CASHOUT.equals(txnType)
-				|| TransactionType.PEERTOPEER_INWARD_TRANSFER.equals(txnType)
 				|| TransactionType.FUND_TRANSFER.equals(txnType)
 				|| TransactionType.SSM_CUSTOMER_CASHIN.equals(txnType) || TransactionType.REMITTANCE.equals(txnType)
-				|| TransactionType.MERCHANT_TO_BANK.equals(txnType));
+				|| TransactionType.MERCHANT_TO_BANK.equals(txnType))
+                || TransactionType.PEERTOMERCHANT_INWARD_TRANSFER.equals(txnType)
+                || TransactionType.PEERTOPEER_INWARD_TRANSFER.equals(txnType);
 	}
 
 	private boolean validateTxnHistory(TransactionHistory txnHistory) {
