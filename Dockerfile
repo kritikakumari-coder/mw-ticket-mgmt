@@ -15,4 +15,5 @@ ENV JAVA_OPTS="\
 -XX:+ExitOnOutOfMemoryError \
 "
 
-ENTRYPOINT ["java","-jar","ticket-mgmt-1.0.jar"]
+# Start application with JAVA_OPTS
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar ticket-mgmt-1.0.jar"]
