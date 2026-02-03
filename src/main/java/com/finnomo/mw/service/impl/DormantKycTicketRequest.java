@@ -8,7 +8,6 @@ import javax.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.CustomerKyc;
 import com.finnomo.mw.core.model.CustomerKyc.KycStatus;
@@ -121,7 +120,6 @@ public class DormantKycTicketRequest implements TicketRequest {
         updateParamMap.put(CustomerAuthRepository.TEMP_LOCK_COUNT, 0);
         updateParamMap.put(CustomerAuthRepository.PERM_LOCK_TIME, null);
         updateParamMap.put(CustomerAuthRepository.ACC_LOCK_TYPE, null);
-        updateParamMap.put(CustomerAuthRepository.DEVICE_ID, Utility.getDeviceId(request));
         log.info("updateParamMap : {}", updateParamMap);
         customerAuthRepository.update(updateParamMap, auth.getCustomerAuthId());
         log.info("customerAuth updated: {}", auth);
