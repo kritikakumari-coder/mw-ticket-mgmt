@@ -29,7 +29,7 @@ public class CustomerAuthRepository {
 	public static final String PERM_LOCK_TIME = "permanentLockTimeStamp";
 	public static final String ACC_LOCK_TYPE = "accountLockType";
 	public static final String LAST_LOGIN_TIME = "customerLastLoginDateTime";
-
+	public static final String DEVICE_ID = "deviceId";
 	public static final String CUSTOMER_DEVICE_ID = "customerDeviceId";
 
 	public CustomerAuth findByUserDetailId(Long userDetailId) {

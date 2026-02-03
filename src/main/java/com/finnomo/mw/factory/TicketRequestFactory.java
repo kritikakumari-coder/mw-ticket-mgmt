@@ -22,6 +22,7 @@ import com.finnomo.mw.service.impl.CompletionTicketRequest;
 import com.finnomo.mw.service.impl.CustIbanTicketRequest;
 import com.finnomo.mw.service.impl.DelinkAccountServiceRequest;
 import com.finnomo.mw.service.impl.DeregisterTicketRequest;
+import com.finnomo.mw.service.impl.DormantKycTicketRequest;
 import com.finnomo.mw.service.impl.ExpiredAtnTicketRequest;
 import com.finnomo.mw.service.impl.ExtendCashback;
 import com.finnomo.mw.service.impl.IncorrectIbanTicketRequest;
@@ -171,7 +172,9 @@ public class TicketRequestFactory {
 	private IncorrectIbanTicketRequest incorrectIbanTicketRequest;
 	@Autowired
 	private ExpiredAtnTicketRequest processExpiredAtnTicketRequest;
-	
+	@Autowired
+	private DormantKycTicketRequest dormantKycTicketRequest;	
+	@Autowired
 	public TicketRequest getInstance(BORequestType requestType) {
 		TicketRequest ticketRequest = null;
 		switch (requestType) {
@@ -357,6 +360,9 @@ public class TicketRequestFactory {
 			break;
 		case EXPIRED_ATN:
 			ticketRequest = processExpiredAtnTicketRequest;
+			break;
+		case DORMANCY_REACTIVATION:
+			ticketRequest = dormantKycTicketRequest;
 			break;
 		default:
 			break;
