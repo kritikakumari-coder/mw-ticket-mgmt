@@ -49,4 +49,8 @@ public class CustomerAuthRepository {
 		return webClient.updateCore(CoreConstants.CUSTOMER_AUTH + customerAuthId, map,CustomerAuth.class);
 
 	}
+
+	public CustomerAuth save(CustomerAuth customerAuth) {
+		return webClient.saveCore(CoreConstants.CUSTOMER_AUTH, customerAuth, CustomerAuth.class);
+	}
 }
