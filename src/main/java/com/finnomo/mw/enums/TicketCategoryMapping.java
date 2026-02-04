@@ -7,6 +7,7 @@ public enum TicketCategoryMapping {
     REGISTRATION("registration"),
     REGISTRATION_BO("registration"),
     RESUBMIT_ORG_KYC("org_resubmit_kyc"),
+    DORMANT_RESUBMIT_KYC("DORMANT_RESUBMIT_KYC"),
     DEREGISTRATION("deregistration_reason_management"),
     ORGANIZATION_UPDATE("org_update_profile"),
     ORGANIZATION_BANK_ACCOUNT_UPDATE("org_update_profile"),
