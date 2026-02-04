@@ -6,7 +6,6 @@ import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
-import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -70,9 +69,6 @@ public class DormatResubmitKycTicketRequest implements TicketRequest{
 
 	@Autowired
 	private Producer producer;
-
-	@Autowired
-	private WebClientUtility webClientUtility;
 
 	@Autowired
 	private NotificationService notificationService;
