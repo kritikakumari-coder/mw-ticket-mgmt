@@ -23,12 +23,16 @@ import com.finnomo.mw.service.impl.CustIbanTicketRequest;
 import com.finnomo.mw.service.impl.DelinkAccountServiceRequest;
 import com.finnomo.mw.service.impl.DeregisterTicketRequest;
 import com.finnomo.mw.service.impl.DormatResubmitKycTicketRequest;
+import com.finnomo.mw.service.impl.DormancyResubmitTicketRequest;
+import com.finnomo.mw.service.impl.DormantKycTicketRequest;
+import com.finnomo.mw.service.impl.ExpiredAtnTicketRequest;
 import com.finnomo.mw.service.impl.ExtendCashback;
 import com.finnomo.mw.service.impl.IncorrectIbanTicketRequest;
 import com.finnomo.mw.service.impl.ManualAdjustment;
 import com.finnomo.mw.service.impl.ManualKycTicketRequest;
 import com.finnomo.mw.service.impl.ManualRegistration;
 import com.finnomo.mw.service.impl.MerchantCRExpiryUpdateTicketRequest;
+import com.finnomo.mw.service.impl.MerchantFunctionalityTicketRequest;
 import com.finnomo.mw.service.impl.MerchantUpgradeTicketRequest;
 import com.finnomo.mw.service.impl.OffusSettlementATN;
 import com.finnomo.mw.service.impl.OffusSettlementCBQ;
@@ -55,7 +59,6 @@ import com.finnomo.mw.service.impl.UpdateOrgDetailTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgFunctionalityTicketRequest;
 import com.finnomo.mw.service.impl.UpdateWpsConsentTicketRequest;
 import com.finnomo.mw.service.impl.UpgradeAccountServiceRequest;
-import com.finnomo.mw.service.impl.ExpiredAtnTicketRequest;
 
 @Service
 public class TicketRequestFactory {
@@ -87,7 +90,10 @@ public class TicketRequestFactory {
 	private UpdateOrgBankTicketRequest updateOrgBankTicketRequest;
 
 	@Autowired
-	private UpdateOrgFunctionalityTicketRequest updateOrgFunctionalityTicketRequest;
+    private UpdateOrgFunctionalityTicketRequest updateOrgFunctionalityTicketRequest;
+	
+	@Autowired
+	private MerchantFunctionalityTicketRequest merchantFunctionalityTicketRequest;
 
 	@Autowired
 	private UpgradeAccountServiceRequest upgradeAccountServiceRequest;
@@ -175,7 +181,12 @@ public class TicketRequestFactory {
 	private IncorrectIbanTicketRequest incorrectIbanTicketRequest;
 	@Autowired
 	private ExpiredAtnTicketRequest processExpiredAtnTicketRequest;
-	
+	@Autowired
+	private DormantKycTicketRequest dormantKycTicketRequest;
+	@Autowired
+	private DormancyResubmitTicketRequest dormancyResubmitTicketRequest;
+
+	@Autowired
 	public TicketRequest getInstance(BORequestType requestType) {
 		TicketRequest ticketRequest = null;
 		switch (requestType) {
@@ -365,8 +376,14 @@ public class TicketRequestFactory {
 		case EXPIRED_ATN:
 			ticketRequest = processExpiredAtnTicketRequest;
 			break;
-		default:
-			break;
+			case DORMANCY_REACTIVATION:
+				ticketRequest = dormantKycTicketRequest;
+				break;
+			case DORMANCY_RESUBMIT:
+				ticketRequest = dormancyResubmitTicketRequest;
+				break;
+			default:
+				break;
 		}
 		return ticketRequest;
 	}

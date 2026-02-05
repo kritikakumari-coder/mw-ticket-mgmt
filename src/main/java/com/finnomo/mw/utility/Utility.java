@@ -19,8 +19,10 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.core.model.CustomerProfile.UserType;
+import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.SearchUserTicketDTO;
 import com.finnomo.mw.enums.Channel;
+import com.finnomo.mw.constants.ResponseCodeConstants;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -213,5 +215,9 @@ public class Utility {
 	}
 	public static String getDeviceId(HttpServletRequest request) {
 		return request.getHeader(ApplicationConstants.DEVICE_ID);
+	}
+
+	public static Boolean validateResponse(ResponseDTO accountUnlockResponse) {
+		return accountUnlockResponse.getStatusCode() >= ResponseCodeConstants.SUCCESS_CODE;
 	}
 }
