@@ -216,7 +216,7 @@ public class TicketRequestFactory {
 			case MERCHANT_CR_EXPIRY_UPDATE:
 				ticketRequest = merCrExpiryUpdateTicketRequest;
 				break;
-			case DORMANT_RESUBMIT_KYC:
+			case DORMANCY_RESUBMIT_ORG:
             ticketRequest = dormatResubmitKycTicketRequest;
             break;
 			case FRAUD_LOCK:
