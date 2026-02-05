@@ -7,6 +7,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.dto.CustomerAuth;
 import com.finnomo.mw.dto.ResponseDTO;
@@ -53,4 +54,16 @@ public class CustomerAuthRepository {
 	public CustomerAuth save(CustomerAuth customerAuth) {
 		return webClient.saveCore(CoreConstants.CUSTOMER_AUTH, customerAuth, CustomerAuth.class);
 	}
+
+	public List<CustomerAuth> findAllByCustomerId(String customerId) {
+        List<SearchCriteria> criterias = Arrays.asList(new SearchCriteria(CUSTOMER_ID, customerId, SearchOperation.EQUAL),
+                new SearchCriteria(ApplicationConstants.IS_DELETED, false, SearchOperation.EQUAL));
+        ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreConstants.CUSTOMER_AUTH, criterias, null);
+        List<CustomerAuth> authData = webClient.getInstances(responseDTO, CustomerAuth.class);
+        if(authData == null || authData.isEmpty())
+            return null;
+
+        return authData;
+        
+    }
 }
