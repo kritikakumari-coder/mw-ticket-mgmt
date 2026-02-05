@@ -24,6 +24,7 @@ import com.finnomo.mw.service.impl.DelinkAccountServiceRequest;
 import com.finnomo.mw.service.impl.DeregisterTicketRequest;
 import com.finnomo.mw.service.impl.DormancyResubmitTicketRequest;
 import com.finnomo.mw.service.impl.DormantKycTicketRequest;
+import com.finnomo.mw.service.impl.DormatResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.ExpiredAtnTicketRequest;
 import com.finnomo.mw.service.impl.ExtendCashback;
 import com.finnomo.mw.service.impl.IncorrectIbanTicketRequest;
@@ -177,6 +178,8 @@ public class TicketRequestFactory {
 	private DormantKycTicketRequest dormantKycTicketRequest;
 	@Autowired
 	private DormancyResubmitTicketRequest dormancyResubmitTicketRequest;
+	@Autowired
+	private DormatResubmitKycTicketRequest dormatResubmitKycTicketRequest;
 
 	@Autowired
 	public TicketRequest getInstance(BORequestType requestType) {
@@ -213,6 +216,9 @@ public class TicketRequestFactory {
 			case MERCHANT_CR_EXPIRY_UPDATE:
 				ticketRequest = merCrExpiryUpdateTicketRequest;
 				break;
+			case DORMANT_RESUBMIT_KYC:
+            ticketRequest = dormatResubmitKycTicketRequest;
+            break;
 			case FRAUD_LOCK:
 			case FRAUD_UNLOCK:
 			case TRANSACTION_LOCK:
