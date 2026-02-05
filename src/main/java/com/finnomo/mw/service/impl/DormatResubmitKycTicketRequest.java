@@ -91,7 +91,7 @@ public class DormatResubmitKycTicketRequest implements TicketRequest{
 		ValidatorUtility.isNotNull(customerProfile, ResponseCodeConstants.NO_DATA_FOUND_CODE);
 		//mo engage
 		Map<String, String> dataMap = new HashMap<>();
-		dataMap.put("type", "DORMANT_RESUBMIT_KYC");
+		dataMap.put("type", "DORMANCY_RESUBMIT_ORG");
 
 		if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())
 				&& CollectionUtils.isEmpty(agentActionDto.getFailedOrgSubTypes())) {
@@ -198,6 +198,6 @@ public class DormatResubmitKycTicketRequest implements TicketRequest{
 
 	@Override
 	public String getAgentModule() {
-		return "DORMANT_RESUBMIT_KYC";
+		return "DORMANCY_RESUBMIT_ORG";
 	}
 }
