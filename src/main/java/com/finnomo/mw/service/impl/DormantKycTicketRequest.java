@@ -97,6 +97,7 @@ public class DormantKycTicketRequest implements TicketRequest {
             throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
         }
         customerKycRepository.updateCustomerKyc(newKyc, kycUpdates);
+        //logout the
         return responseDTO;
     }
 

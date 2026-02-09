@@ -181,7 +181,6 @@ public class TicketRequestFactory {
 	@Autowired
 	private DormatResubmitKycTicketRequest dormatResubmitKycTicketRequest;
 
-	@Autowired
 	public TicketRequest getInstance(BORequestType requestType) {
 		TicketRequest ticketRequest = null;
 		switch (requestType) {
