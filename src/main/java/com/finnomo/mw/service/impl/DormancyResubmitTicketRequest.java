@@ -76,6 +76,12 @@ public class DormancyResubmitTicketRequest implements TicketRequest {
         ResponseDTO responseDTO = null;
         Map<String, String> dataMap = new HashMap<>();
         dataMap.put("type", "DORMANCY_RESUBMIT");
+        UserDetail userDetail = userDetailRepository.findFirstByCustomerId(customerProfile.getCustomerId());
+        if (userDetail == null)
+            return responseDTOBuilder.build(ResponseCodeConstants.PROFILE_DOES_NOT_EXISTS);
+        CustomerAuth auth = customerAuthRepository.findByUserDetailId(userDetail.getUserDetailId());
+        if (auth == null)
+            return responseDTOBuilder.build(ResponseCodeConstants.PROFILE_DOES_NOT_EXISTS);
         if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
             log.info("approvedStatus is Success");
             dataMap.put("status", LockingGrid.ProfileLock.ACTIVE.name());
@@ -87,14 +93,15 @@ public class DormancyResubmitTicketRequest implements TicketRequest {
                     customerKyc.getKycStatus(), KycStatus.SUCCESS);
             eventLockService.unlockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.QID_EXTENDED,
                     customerKyc.getKycStatus(), KycStatus.SUCCESS);
-            ResponseDTO accountUnlockResponse = accountUnlock(request, customerId);
+            ResponseDTO accountUnlockResponse = accountUnlock(request, auth, customerId, LockEventType.DORMIAT);
             log.info("accountUnlockResponse : {}", accountUnlockResponse);
             if (Boolean.FALSE.equals(Utility.validateResponse(accountUnlockResponse))) {
                 log.info("unable to unlock account.");
                 return accountUnlockResponse;
             }
             log.info("account unlocked successfully.");
-
+            webClientUtility.logout(userDetail.getUserDetailId());
+            log.info("token deleted for userDetailId: {}", userDetail.getUserDetailId());
             responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
 
         } else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
@@ -111,6 +118,8 @@ public class DormancyResubmitTicketRequest implements TicketRequest {
             log.info("transition event pushed successfully for Registration_Rejected");
             eventLockService.lockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.KYC_REJECTED,
                     customerKyc.getKycStatus(), KycStatus.FAILURE);
+            webClientUtility.logout(userDetail.getUserDetailId());
+            log.info("token deleted for userDetailId: {}", userDetail.getUserDetailId());
             responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
         } else {
             log.info("approvedStatus is neither Success not Failure");
@@ -162,28 +171,21 @@ public class DormancyResubmitTicketRequest implements TicketRequest {
         return "DORMANCY_RESUBMIT";
     }
 
-    public ResponseDTO accountUnlock(HttpServletRequest request, Long customerId) {
+    public ResponseDTO accountUnlock(HttpServletRequest request, CustomerAuth auth, Long customerId,
+            LockEventType lockEventType) {
         // unlock account
-        UserDetail userDetail = userDetailRepository.findFirstByCustomerId(customerId);
-        log.info("userDetail : {}", userDetail);
-        if (userDetail == null) {
-            return responseDTOBuilder.build(ResponseCodeConstants.PROFILE_DOES_NOT_EXISTS);
-        }
-        CustomerAuth customerAuth = customerAuthRepository.findByUserDetailId(userDetail.getUserDetailId());
-        log.info("customerAuth : {}", customerAuth);
-        if (customerAuth == null) {
-            return responseDTOBuilder.build(ResponseCodeConstants.PROFILE_DOES_NOT_EXISTS);
-        }
-        customerAuth.setIsEnabled(true);
-        customerAuth.setFailedAttemptCounter(0);
-        customerAuth.setTempLockTimeStamp(null);
-        customerAuth.setTempLockCounter(0);
-        customerAuth.setPermanentLockTimeStamp(null);
-        customerAuth.setAccountLockType(null);
-        customerAuth = customerAuthRepository.save(customerAuth);
-        log.info("customerAuth updated : {}", customerAuth);
+        Map<String, Object> updateParamMap = new HashMap<>();
+        updateParamMap.put(CustomerAuthRepository.IS_ENABLED, true);
+        updateParamMap.put(CustomerAuthRepository.FAILED_ATTEMPT_COUNTER, 0);
+        updateParamMap.put(CustomerAuthRepository.TEMP_LOCK_TIME, null);
+        updateParamMap.put(CustomerAuthRepository.TEMP_LOCK_COUNT, 0);
+        updateParamMap.put(CustomerAuthRepository.PERM_LOCK_TIME, null);
+        updateParamMap.put(CustomerAuthRepository.ACC_LOCK_TYPE, null);
+        log.info("updateParamMap : {}", updateParamMap);
+        customerAuthRepository.update(updateParamMap, auth.getCustomerAuthId());
+        log.info("customerAuth updated: {}", auth);
         eventLockService.unlockByEvent(request, Utility.getRequestId(request), customerId.toString(),
-                LockEventType.DORMIAT,
+                lockEventType,
                 null, null);
         log.info("account unlocked from lock grid");
         return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);

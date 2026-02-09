@@ -758,4 +758,19 @@ public class WebClientUtility {
 		return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
 	}
 
+	public ResponseDTO logout(Long userDetailId) {
+		try {
+			log.info("going to delete token for userDetailId: {}", userDetailId);
+			String uri = regBaseUrl + "/v1/logout?userDetailId=" + userDetailId;
+			log.info("calling : {} with userDetailId : {}", uri, userDetailId);
+			ResponseDTO responseDTO = webClientBuilder.build().get().uri(uri).retrieve().bodyToMono(ResponseDTO.class)
+					.block();
+			log.info("response from reg's logout : {}", responseDTO);
+			return responseDTO;
+		} catch (Exception e) {
+			log.error("Exception occurred in logout : {}", ExceptionUtils.getStackTrace(e));
+			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
+		}
+	}
+
 }

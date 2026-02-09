@@ -66,4 +66,12 @@ public class CustomerAuthRepository {
         return authData;
         
     }
+
+	public List<CustomerAuth> findAllByUserDetailIdIn(List<Long> userDetailIds) {
+		List<SearchCriteria> criterias = Arrays.asList(
+				new SearchCriteria(USER_DETAIL_ID, userDetailIds, SearchOperation.IN),
+				new SearchCriteria(ApplicationConstants.IS_DELETED, false, SearchOperation.EQUAL));
+		ResponseDTO responseDTO = webClient.getDataFromCoreWithCriteria(CoreConstants.CUSTOMER_AUTH, criterias, null);
+		return webClient.getInstances(responseDTO, CustomerAuth.class);
+	}
 }

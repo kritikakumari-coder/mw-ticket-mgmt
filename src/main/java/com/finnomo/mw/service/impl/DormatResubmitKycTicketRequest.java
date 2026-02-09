@@ -3,6 +3,7 @@ package com.finnomo.mw.service.impl;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -19,11 +20,13 @@ import com.finnomo.mw.core.model.CustomerKyc;
 import com.finnomo.mw.core.model.CustomerKyc.KycStatus;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.OrgSubKYC;
+import com.finnomo.mw.core.model.UserDetail;
 import com.finnomo.mw.core.repo.AgentDetailRepository;
 import com.finnomo.mw.core.repo.CustomerAuthRepository;
 import com.finnomo.mw.core.repo.CustomerKycRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.core.repo.OrgSubKycRepository;
+import com.finnomo.mw.core.repo.UserDetailRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.CustomerAuth;
@@ -42,11 +45,12 @@ import com.finnomo.mw.utility.ValidatorUtility;
 import com.finnomo.mw.utility.WebClientUtility;
 
 import lombok.extern.slf4j.Slf4j;
+
 @Service
 @Slf4j
-public class DormatResubmitKycTicketRequest implements TicketRequest{
+public class DormatResubmitKycTicketRequest implements TicketRequest {
 
-    @Autowired
+	@Autowired
 	private CustomerKycRepository customerKycRepository;
 
 	@Autowired
@@ -73,13 +77,16 @@ public class DormatResubmitKycTicketRequest implements TicketRequest{
 	@Autowired
 	private NotificationService notificationService;
 
-    @Autowired
+	@Autowired
 	private LockingGridRepository lockingGridRepository;
 
 	@Autowired
 	private CustomerAuthRepository authRepository;
 
-    @Override
+	@Autowired
+	private UserDetailRepository userDetailRepository;
+
+	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
 		Long customerId = getCustomerId(agentActionDto);
 		CustomerKyc customerKyc = customerKycRepository
@@ -89,7 +96,7 @@ public class DormatResubmitKycTicketRequest implements TicketRequest{
 
 		CustomerProfile customerProfile = customerProfileRepository.findByCustomerId(customerId);
 		ValidatorUtility.isNotNull(customerProfile, ResponseCodeConstants.NO_DATA_FOUND_CODE);
-		//mo engage
+		// mo engage
 		Map<String, String> dataMap = new HashMap<>();
 		dataMap.put("type", "DORMANCY_RESUBMIT_ORG");
 
@@ -115,15 +122,27 @@ public class DormatResubmitKycTicketRequest implements TicketRequest{
 			dataMap.put("review_outcome", ApprovalStatus.APPROVED.name());
 			customerKyc.setKycStatus(KycStatus.SUCCESS);
 			orgSubKYCs.forEach(s -> s.setSubKycStatus(KycStatus.SUCCESS));
-			//deleting locking grids for dormant customers
-            List<LockingGrid> lockingGrids = lockingGridRepository
-				.findAllByCustomerIdOrderByCreationTimestampDesc(customerKyc.getCustomerId());
-            if (!CollectionUtils.isEmpty(lockingGrids)) {
+			// deleting locking grids for dormant customers
+			List<LockingGrid> lockingGrids = lockingGridRepository
+					.findAllByCustomerIdOrderByCreationTimestampDesc(customerKyc.getCustomerId());
+			if (!CollectionUtils.isEmpty(lockingGrids)) {
 				log.info("deleting locking grids for customerId in case of dormant: {}", customerKyc.getCustomerId());
-                eventLockService.unlockByEvent(null, customerKyc.getCustomerId(),null, LockEventType.DORMIAT, null, null);
-				lockingGridRepository.deleteAll(lockingGrids);
+				eventLockService.unlockByEvent(null, customerKyc.getCustomerId(), null, LockEventType.DORMIAT, null,
+						null);
+				eventLockService.unlockByEvent(null, customerKyc.getCustomerId(), null, LockEventType.CR_EXTENDED, null,
+						null);
 
-                List<CustomerAuth> auths = authRepository.findAllByCustomerId(customerKyc.getCustomerId().toString());
+				List<UserDetail> userDetails = userDetailRepository.findAllByCustomerId(customerKyc.getCustomerId());
+				if (CollectionUtils.isEmpty(userDetails)) {
+					log.info("no user details found for customerId: {}", customerKyc.getCustomerId());
+					return responseDTOBuilder.build(ResponseCodeConstants.PROFILE_DOES_NOT_EXISTS);
+				}
+				List<CustomerAuth> auths = authRepository.findAllByUserDetailIdIn(
+						userDetails.stream().map(UserDetail::getUserDetailId).collect(Collectors.toList()));
+				if (CollectionUtils.isEmpty(auths)) {
+					log.info("no auths found for customerId: {}", customerKyc.getCustomerId());
+					return responseDTOBuilder.build(ResponseCodeConstants.PROFILE_DOES_NOT_EXISTS);
+				}
 				if (CollectionUtils.isEmpty(auths)) {
 					log.info("No auths found for customerId: {}", customerKyc.getCustomerId().toString());
 				} else {
@@ -138,21 +157,25 @@ public class DormatResubmitKycTicketRequest implements TicketRequest{
 						authUpdates.put(CustomerAuthRepository.PERM_LOCK_TIME, null);
 						authUpdates.put(CustomerAuthRepository.ACC_LOCK_TYPE, null);
 						authRepository.update(authUpdates, auth.getCustomerAuthId());
+						log.info("auth updated for userDetailId: {}", auth.getUserDetailId());
+						log.info("deleting token for userDetailId: {}", auth.getUserDetailId());
+						webClient.logout(auth.getUserDetailId());
+						log.info("token deleted for userDetailId: {}", auth.getUserDetailId());
 					}
 					log.info("Dormant customer auths updated for customerId: {}",
 							customerKyc.getCustomerId().toString());
 				}
-
 			}
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
 			queueDTO.setCodeConstant(EngagementConstants.ORG_KYC_APPROVED);
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 			dataMap.put("review_outcome", ApprovalStatus.REJECTED.name());
 			dataMap.put("failure_reason", agentActionDto.getApproveReason());
-			dataMap.put("reject_stage","Manual_review" );
+			dataMap.put("reject_stage", "Manual_review");
 			dataMap.put("rejection_reason", agentActionDto.getApproveReason());
 			log.info("starting to push transition event for Registration_Rejected");
-			notificationService.pushTransitionEvent(ApplicationConstants.Registration_Rejected, customerProfile, null, customerId, dataMap);
+			notificationService.pushTransitionEvent(ApplicationConstants.Registration_Rejected, customerProfile, null,
+					customerId, dataMap);
 			log.info("transition event pushed successfully for Registration_Rejected");
 			customerKyc.setKycStatus(KycStatus.FAILURE);
 			orgSubKYCs.forEach(sub -> {
@@ -164,7 +187,8 @@ public class DormatResubmitKycTicketRequest implements TicketRequest{
 				}
 			});
 
-			eventLockService.lockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.KYC_REJECTED, null, customerKyc.getKycStatus());
+			eventLockService.lockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.KYC_REJECTED,
+					null, customerKyc.getKycStatus());
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
 			queueDTO.setCodeConstant(EngagementConstants.ORG_KYC_REJECT);
 			additionalFields.put(EngagementConstants.REJECTION_REASON, agentActionDto.getApproveReason());
@@ -189,9 +213,10 @@ public class DormatResubmitKycTicketRequest implements TicketRequest{
 
 		webClient.saveCore(CoreConstants.SAVE_MERCHANT, masterData, MerchantCoreMasterData.class);
 		producer.sendEmailAndSmsToTopic(queueDTO);
-		//mo engage
+		// mo engage
 		log.info("starting to push transition event for Manual_Kyc_Review");
-		notificationService.pushTransitionEvent(ApplicationConstants.Slab_Kyc_Review, customerProfile, null, customerId, dataMap);
+		notificationService.pushTransitionEvent(ApplicationConstants.Slab_Kyc_Review, customerProfile, null, customerId,
+				dataMap);
 		log.info("transition event pushed successfully for Manual_Kyc_Review");
 		return responseDTO;
 	}

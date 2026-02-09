@@ -33,4 +33,13 @@ public class UserDetailRepository {
 
 	}
 
+	public List<UserDetail> findAllByCustomerId(Long customerId) {
+		List<SearchCriteria> criterias = Arrays
+				.asList(new SearchCriteria(ApplicationConstants.CUSTOMER_ID, customerId, SearchOperation.EQUAL));
+
+		ResponseDTO responseDto = webClient.getDataFromCoreWithCriteria(CoreConstants.USER_DETAIL, criterias, null);
+
+		return webClient.getInstances(responseDto, UserDetail.class);
+	}
+
 }

@@ -28,6 +28,7 @@ import com.finnomo.mw.service.NotificationService;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.ValidatorUtility;
+import com.finnomo.mw.utility.WebClientUtility;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -51,6 +52,8 @@ public class DormantKycTicketRequest implements TicketRequest {
     private CustomerAuthRepository customerAuthRepository;
     @Autowired
     private EventLockService eventLockSevice;
+    @Autowired
+    private WebClientUtility webClient;
 
     @Override
     public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -64,11 +67,16 @@ public class DormantKycTicketRequest implements TicketRequest {
         ValidatorUtility.isNotNull(customerProfile, ResponseCodeConstants.NO_DATA_FOUND_CODE);
         ResponseDTO responseDTO = null;
         Map<String, Object> kycUpdates = new HashMap<>();
-
+        UserDetail userDetail = userDetailRepository.findFirstByCustomerId(customerProfile.getCustomerId());
+        if (userDetail == null)
+            return responseDTOBuilder.build(ResponseCodeConstants.PROFILE_DOES_NOT_EXISTS);
+        CustomerAuth auth = customerAuthRepository.findByUserDetailId(userDetail.getUserDetailId());
+        if (auth == null)
+            return responseDTOBuilder.build(ResponseCodeConstants.PROFILE_DOES_NOT_EXISTS);
         if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
             log.info("dormant kyc ticket is approved, perform dormant kyc action");
             // uplock customer from dormant to active
-            ResponseDTO accountUnlockResponse = accountUnlock(request, customerProfile, LockEventType.DORMIAT);
+            ResponseDTO accountUnlockResponse = accountUnlock(request, auth, customerId, LockEventType.DORMIAT);
             log.info("accountUnlockResponse : {}", accountUnlockResponse);
             if (Boolean.FALSE.equals(Utility.validateResponse(accountUnlockResponse))) {
                 log.info("unable to unlock account.");
@@ -81,9 +89,14 @@ public class DormantKycTicketRequest implements TicketRequest {
             newKyc = customerKycRepository.save(newKyc);
             log.info("saved new kyc with status : {}", newKyc.getKycStatus());
             eventLockSevice.unlockByEvent(request, Utility.getRequestId(request), customerId.toString(),
-                    LockEventType.DORMIAT,
+                    LockEventType.KYC_APPROVED,
+                    null, null);
+            eventLockSevice.unlockByEvent(request, Utility.getRequestId(request), customerId.toString(),
+                    LockEventType.QID_EXTENDED,
                     null, null);
             log.info("dormant kyc action done");
+            webClient.logout(userDetail.getUserDetailId());
+            log.info("token deleted for userDetailId: {}", userDetail.getUserDetailId());
             return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
         } else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 
@@ -91,13 +104,14 @@ public class DormantKycTicketRequest implements TicketRequest {
             kycUpdates.put(CustomerKycRepository.KYC_STATUS, KycStatus.FAILURE);
             eventLockService.lockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.KYC_REJECTED,
                     newKyc.getKycStatus(), KycStatus.FAILURE);
+            webClient.logout(userDetail.getUserDetailId());
+            log.info("token deleted for userDetailId: {}", userDetail.getUserDetailId());
             responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
         } else {
             log.info("approvedStatus is neither Success not Failure");
             throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
         }
         customerKycRepository.updateCustomerKyc(newKyc, kycUpdates);
-        //logout the
         return responseDTO;
     }
 
@@ -106,13 +120,8 @@ public class DormantKycTicketRequest implements TicketRequest {
         return "DORMANCY_REACTIVATION";
     }
 
-    public ResponseDTO accountUnlock(HttpServletRequest request, CustomerProfile profile, LockEventType lockEventType) {
-        UserDetail userDetail = userDetailRepository.findFirstByCustomerId(profile.getCustomerId());
-        if (userDetail == null)
-            return responseDTOBuilder.build(ResponseCodeConstants.PROFILE_DOES_NOT_EXISTS);
-        CustomerAuth auth = customerAuthRepository.findByUserDetailId(userDetail.getUserDetailId());
-        if (auth == null)
-            return responseDTOBuilder.build(ResponseCodeConstants.PROFILE_DOES_NOT_EXISTS);
+    public ResponseDTO accountUnlock(HttpServletRequest request, CustomerAuth auth, Long customerId,
+            LockEventType lockEventType) {
         // unlock account
         Map<String, Object> updateParamMap = new HashMap<>();
         updateParamMap.put(CustomerAuthRepository.IS_ENABLED, true);
@@ -124,7 +133,7 @@ public class DormantKycTicketRequest implements TicketRequest {
         log.info("updateParamMap : {}", updateParamMap);
         customerAuthRepository.update(updateParamMap, auth.getCustomerAuthId());
         log.info("customerAuth updated: {}", auth);
-        eventLockSevice.unlockByEvent(request, Utility.getRequestId(request), profile.getCustomerId().toString(),
+        eventLockSevice.unlockByEvent(request, Utility.getRequestId(request), customerId.toString(),
                 lockEventType,
                 null, null);
         log.info("account unlocked from lock grid");
