@@ -1,5 +1,6 @@
 package com.finnomo.mw.service.impl;
 
+import java.sql.Timestamp;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -11,11 +12,13 @@ import org.springframework.stereotype.Service;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
+import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.CustomerKyc;
 import com.finnomo.mw.core.model.CustomerKyc.KycStatus;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.CustomerProfile.UserType;
 import com.finnomo.mw.core.model.UserDetail;
+import com.finnomo.mw.core.repo.AgentDetailRepository;
 import com.finnomo.mw.core.repo.CustomerAuthRepository;
 import com.finnomo.mw.core.repo.CustomerKycRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
@@ -23,10 +26,12 @@ import com.finnomo.mw.core.repo.UserDetailRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.CustomerAuth;
+import com.finnomo.mw.dto.DormancyHistory;
 import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.QueueDTO.NotificationChannels;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
+import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.LockingGrid;
@@ -60,6 +65,10 @@ public class DormancyResubmitTicketRequest implements TicketRequest {
     private UserDetailRepository userDetailRepository;
     @Autowired
     private CustomerAuthRepository customerAuthRepository;
+    @Autowired
+    private WebClientUtility webClient;
+    @Autowired
+    private AgentDetailRepository agentDetailRepository;
 
     @Override
     public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -68,7 +77,9 @@ public class DormancyResubmitTicketRequest implements TicketRequest {
                 .findFirstByCustomerIdAndIsEnabledOrderByCreationDateTimeDesc(customerId, Boolean.TRUE);
         ValidatorUtility.isNotNull(customerKyc, ResponseCodeConstants.NO_DATA_FOUND_CODE);
         log.info("Kyc validated");
-
+        AgentDetail agentDetail = agentDetailRepository.findByAgentId(Long.parseLong(agentActionDto.getAgentId()));
+        ValidatorUtility.isNotNull(agentDetail, ResponseCodeConstants.NO_DATA_FOUND_CODE);
+        log.info("agentDetail found: {}", agentDetail);
         CustomerProfile customerProfile = customerProfileRepository.findByCustomerId(customerId);
         ValidatorUtility.isNotNull(customerProfile, ResponseCodeConstants.NO_DATA_FOUND_CODE);
 
@@ -100,6 +111,13 @@ public class DormancyResubmitTicketRequest implements TicketRequest {
                 return accountUnlockResponse;
             }
             log.info("account unlocked successfully.");
+            DormancyHistory dormancyHistory = DormancyHistory.builder()
+                    .customerId(customerId)
+                    .channel(Channel.WEB)
+                    .agentId(agentActionDto.getAgentId())
+                    .agentName(agentDetail.getAgentName())
+                    .reactivationDate(new Timestamp(System.currentTimeMillis())).build();
+            webClient.updateDormancyHistory(request, dormancyHistory);
             webClientUtility.logout(userDetail.getUserDetailId());
             log.info("token deleted for userDetailId: {}", userDetail.getUserDetailId());
             responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);

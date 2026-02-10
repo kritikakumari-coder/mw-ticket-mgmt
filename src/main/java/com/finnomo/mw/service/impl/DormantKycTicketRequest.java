@@ -1,5 +1,6 @@
 package com.finnomo.mw.service.impl;
 
+import java.sql.Timestamp;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -9,10 +10,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ResponseCodeConstants;
+import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.CustomerKyc;
 import com.finnomo.mw.core.model.CustomerKyc.KycStatus;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.UserDetail;
+import com.finnomo.mw.core.repo.AgentDetailRepository;
 import com.finnomo.mw.core.repo.CustomerAuthRepository;
 import com.finnomo.mw.core.repo.CustomerKycRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
@@ -20,8 +23,10 @@ import com.finnomo.mw.core.repo.UserDetailRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.CustomerAuth;
+import com.finnomo.mw.dto.DormancyHistory;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
+import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.service.NotificationService;
@@ -54,7 +59,8 @@ public class DormantKycTicketRequest implements TicketRequest {
     private EventLockService eventLockSevice;
     @Autowired
     private WebClientUtility webClient;
-
+    @Autowired
+    private AgentDetailRepository agentDetailRepository;
     @Override
     public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
         Long customerId = getCustomerId(agentActionDto);
@@ -62,7 +68,9 @@ public class DormantKycTicketRequest implements TicketRequest {
                 .findFirstByCustomerIdAndIsEnabledOrderByCreationDateTimeDesc(customerId, Boolean.TRUE);
         ValidatorUtility.isNotNull(newKyc, ResponseCodeConstants.NO_DATA_FOUND_CODE);
         log.info("Kyc validated");
-
+        AgentDetail agentDetail = agentDetailRepository.findByAgentId(Long.parseLong(agentActionDto.getAgentId()));
+        ValidatorUtility.isNotNull(agentDetail, ResponseCodeConstants.NO_DATA_FOUND_CODE);
+        log.info("agentDetail found: {}", agentDetail);
         CustomerProfile customerProfile = customerProfileRepository.findByCustomerId(customerId);
         ValidatorUtility.isNotNull(customerProfile, ResponseCodeConstants.NO_DATA_FOUND_CODE);
         ResponseDTO responseDTO = null;
@@ -95,6 +103,13 @@ public class DormantKycTicketRequest implements TicketRequest {
                     LockEventType.QID_EXTENDED,
                     null, null);
             log.info("dormant kyc action done");
+            DormancyHistory dormancyHistory = DormancyHistory.builder()
+                    .customerId(customerId)
+                    .channel(Channel.WEB)
+                    .agentId(agentActionDto.getAgentId())
+                    .agentName(agentDetail.getAgentName())
+                    .reactivationDate(new Timestamp(System.currentTimeMillis())).build();
+            webClient.updateDormancyHistory(request, dormancyHistory);
             webClient.logout(userDetail.getUserDetailId());
             log.info("token deleted for userDetailId: {}", userDetail.getUserDetailId());
             return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);

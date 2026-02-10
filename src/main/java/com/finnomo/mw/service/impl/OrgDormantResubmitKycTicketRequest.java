@@ -1,5 +1,6 @@
 package com.finnomo.mw.service.impl;
 
+import java.sql.Timestamp;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,10 +31,12 @@ import com.finnomo.mw.core.repo.UserDetailRepository;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.CustomerAuth;
+import com.finnomo.mw.dto.DormancyHistory;
 import com.finnomo.mw.dto.MerchantCoreMasterData;
 import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
+import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.LockEventType;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.model.LockingGrid;
@@ -48,7 +51,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Service
 @Slf4j
-public class DormatResubmitKycTicketRequest implements TicketRequest {
+public class OrgDormantResubmitKycTicketRequest implements TicketRequest {
 
 	@Autowired
 	private CustomerKycRepository customerKycRepository;
@@ -93,7 +96,9 @@ public class DormatResubmitKycTicketRequest implements TicketRequest {
 				.findFirstByCustomerIdAndIsEnabledOrderByCreationDateTimeDesc(customerId, Boolean.TRUE);
 		ValidatorUtility.isNotNull(customerKyc, ResponseCodeConstants.NO_DATA_FOUND_CODE);
 		log.info("Kyc validated");
-
+		AgentDetail agentDetail = agentDetailRepository.findAdminAgent(customerId);
+		ValidatorUtility.isNotNull(agentDetail, ResponseCodeConstants.NO_DATA_FOUND_CODE);
+		log.info("agentDetail found: {}", agentDetail);
 		CustomerProfile customerProfile = customerProfileRepository.findByCustomerId(customerId);
 		ValidatorUtility.isNotNull(customerProfile, ResponseCodeConstants.NO_DATA_FOUND_CODE);
 		// mo engage
@@ -164,6 +169,13 @@ public class DormatResubmitKycTicketRequest implements TicketRequest {
 					}
 					log.info("Dormant customer auths updated for customerId: {}",
 							customerKyc.getCustomerId().toString());
+					DormancyHistory dormancyHistory = DormancyHistory.builder()
+							.customerId(customerKyc.getCustomerId())
+							.channel(Channel.WEB)
+							.agentId(agentActionDto.getAgentId())
+							.agentName(agentDetail.getAgentName())
+							.reactivationDate(new Timestamp(System.currentTimeMillis())).build();
+					webClient.updateDormancyHistory(request, dormancyHistory);
 				}
 			}
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
@@ -202,11 +214,11 @@ public class DormatResubmitKycTicketRequest implements TicketRequest {
 
 		queueDTO.setAdditionalFields(additionalFields);
 
-		AgentDetail agentDetail = agentDetailRepository.findAdminAgent(customerId);
-		if (agentDetail != null) {
+		AgentDetail adminAgentDetail = agentDetailRepository.findAdminAgent(customerId);
+		if (adminAgentDetail != null) {
 			log.info("admin agent found for customerId: {}", customerId);
-			queueDTO.setAgentId(agentDetail.getAgentDetailId());
-			additionalFields.put(EngagementConstants.AGENT_NAME, agentDetail.getAgentName());
+			queueDTO.setAgentId(adminAgentDetail.getAgentDetailId());
+			additionalFields.put(EngagementConstants.AGENT_NAME, adminAgentDetail.getAgentName());
 		} else {
 			additionalFields.put(EngagementConstants.AGENT_NAME, "");
 		}

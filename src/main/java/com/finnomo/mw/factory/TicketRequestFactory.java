@@ -24,7 +24,7 @@ import com.finnomo.mw.service.impl.DelinkAccountServiceRequest;
 import com.finnomo.mw.service.impl.DeregisterTicketRequest;
 import com.finnomo.mw.service.impl.DormancyResubmitTicketRequest;
 import com.finnomo.mw.service.impl.DormantKycTicketRequest;
-import com.finnomo.mw.service.impl.DormatResubmitKycTicketRequest;
+import com.finnomo.mw.service.impl.OrgDormantResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.ExpiredAtnTicketRequest;
 import com.finnomo.mw.service.impl.ExtendCashback;
 import com.finnomo.mw.service.impl.IncorrectIbanTicketRequest;
@@ -179,7 +179,7 @@ public class TicketRequestFactory {
 	@Autowired
 	private DormancyResubmitTicketRequest dormancyResubmitTicketRequest;
 	@Autowired
-	private DormatResubmitKycTicketRequest dormatResubmitKycTicketRequest;
+	private OrgDormantResubmitKycTicketRequest dormatResubmitKycTicketRequest;
 
 	public TicketRequest getInstance(BORequestType requestType) {
 		TicketRequest ticketRequest = null;
