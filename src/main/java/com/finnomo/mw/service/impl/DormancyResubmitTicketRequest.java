@@ -69,7 +69,8 @@ public class DormancyResubmitTicketRequest implements TicketRequest {
     private WebClientUtility webClient;
     @Autowired
     private AgentDetailRepository agentDetailRepository;
-
+    @Autowired
+    private Utility utility;
     @Override
     public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
         Long customerId = getCustomerId(agentActionDto);
@@ -120,6 +121,8 @@ public class DormancyResubmitTicketRequest implements TicketRequest {
             webClient.updateDormancyHistory(request, dormancyHistory);
             webClientUtility.logout(userDetail.getUserDetailId());
             log.info("token deleted for userDetailId: {}", userDetail.getUserDetailId());
+            String correlationId = utility.getCorrelationIdForNextCall("ticketing");
+            notificationService.pushDormancyEventToMoEngage(correlationId, customerId,null,"ACTIVE");
             responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
 
         } else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {

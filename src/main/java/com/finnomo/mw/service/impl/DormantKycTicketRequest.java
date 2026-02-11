@@ -9,6 +9,7 @@ import javax.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.CustomerKyc;
@@ -61,6 +62,8 @@ public class DormantKycTicketRequest implements TicketRequest {
     private WebClientUtility webClient;
     @Autowired
     private AgentDetailRepository agentDetailRepository;
+    @Autowired
+    private Utility utility;
     @Override
     public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
         Long customerId = getCustomerId(agentActionDto);
@@ -112,6 +115,8 @@ public class DormantKycTicketRequest implements TicketRequest {
             webClient.updateDormancyHistory(request, dormancyHistory);
             webClient.logout(userDetail.getUserDetailId());
             log.info("token deleted for userDetailId: {}", userDetail.getUserDetailId());
+            String correlationId = utility.getCorrelationIdForNextCall("ticketing");
+            notificationService.pushDormancyEventToMoEngage(correlationId, customerId,null,"ACTIVE");
             return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
         } else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 

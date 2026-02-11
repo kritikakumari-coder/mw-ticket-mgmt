@@ -44,6 +44,7 @@ import com.finnomo.mw.mw.repo.LockingGridRepository;
 import com.finnomo.mw.service.NotificationService;
 import com.finnomo.mw.service.TicketRequest;
 import com.finnomo.mw.utility.DateUtility;
+import com.finnomo.mw.utility.Utility;
 import com.finnomo.mw.utility.ValidatorUtility;
 import com.finnomo.mw.utility.WebClientUtility;
 
@@ -88,6 +89,9 @@ public class OrgDormantResubmitKycTicketRequest implements TicketRequest {
 
 	@Autowired
 	private UserDetailRepository userDetailRepository;
+
+	@Autowired
+	private Utility utility;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -178,6 +182,8 @@ public class OrgDormantResubmitKycTicketRequest implements TicketRequest {
 					webClient.updateDormancyHistory(request, dormancyHistory);
 				}
 			}
+			String correlationId = utility.getCorrelationIdForNextCall("ticketing");
+			notificationService.pushDormancyEventToMoEngage(correlationId, customerId,null,"ACTIVE");
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
 			queueDTO.setCodeConstant(EngagementConstants.ORG_KYC_APPROVED);
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
