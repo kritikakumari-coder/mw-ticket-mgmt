@@ -9,7 +9,7 @@ import javax.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.finnomo.mw.constants.ApplicationConstants;
+import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.CustomerKyc;
@@ -25,6 +25,7 @@ import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.CustomerAuth;
 import com.finnomo.mw.dto.DormancyHistory;
+import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.enums.Channel;
@@ -64,6 +65,9 @@ public class DormantKycTicketRequest implements TicketRequest {
     private AgentDetailRepository agentDetailRepository;
     @Autowired
     private Utility utility;
+
+    @Autowired
+    private Producer producer;
     @Override
     public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
         Long customerId = getCustomerId(agentActionDto);
@@ -117,6 +121,11 @@ public class DormantKycTicketRequest implements TicketRequest {
             log.info("token deleted for userDetailId: {}", userDetail.getUserDetailId());
             String correlationId = utility.getCorrelationIdForNextCall("ticketing");
             notificationService.pushDormancyEventToMoEngage(correlationId, customerId,null,"ACTIVE");
+            QueueDTO dormantUnlockNotificationDTO = QueueDTO.builder().customerId(customerId)
+                    .codeConstant(EngagementConstants.CUSTOMER_DORMANT_UNLOCKED)
+                    .build();
+            log.info("sending notification for customer dormant unlocked: {}", dormantUnlockNotificationDTO);
+            producer.sendEmailSmsInApp(dormantUnlockNotificationDTO);
             return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
         } else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 

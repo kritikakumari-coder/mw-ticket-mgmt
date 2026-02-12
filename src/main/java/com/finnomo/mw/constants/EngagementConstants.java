@@ -66,5 +66,7 @@ public class EngagementConstants {
 	public static final String WPS_CONSENT_REMOVAL = "23959";
 	public static final String MANUAL_KYC_REJECT = "1232";
     public static final String MANUAL_ADJUSTMENT_ASSIGNMENT = "448";
+	public static final String CUSTOMER_DORMANT_UNLOCKED = "25013";
+	public static final String ORGANIZATION_DORMANT_UNLOCKED = "25014";
 
 }

@@ -183,9 +183,9 @@ public class OrgDormantResubmitKycTicketRequest implements TicketRequest {
 				}
 			}
 			String correlationId = utility.getCorrelationIdForNextCall("ticketing");
-			notificationService.pushDormancyEventToMoEngage(correlationId, customerId,null,"ACTIVE");
+			notificationService.pushDormancyEventToMoEngage(correlationId, customerId, null, "ACTIVE");
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
-			queueDTO.setCodeConstant(EngagementConstants.ORG_KYC_APPROVED);
+			queueDTO.setCodeConstant(EngagementConstants.ORGANIZATION_DORMANT_UNLOCKED);
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 			dataMap.put("review_outcome", ApprovalStatus.REJECTED.name());
 			dataMap.put("failure_reason", agentActionDto.getApproveReason());
