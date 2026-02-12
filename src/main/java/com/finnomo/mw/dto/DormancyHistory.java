@@ -26,8 +26,12 @@ public class DormancyHistory {
 
     private String agentName;
 
+    private String ticketId;
+
     private Timestamp dormancyDate;
 
     private Timestamp reactivationDate;
+
+    private Timestamp creationTimestamp;
 
 }
