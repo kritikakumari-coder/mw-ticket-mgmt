@@ -122,7 +122,12 @@ public class DormancyResubmitTicketRequest implements TicketRequest {
             webClientUtility.logout(userDetail.getUserDetailId());
             log.info("token deleted for userDetailId: {}", userDetail.getUserDetailId());
             String correlationId = utility.getCorrelationIdForNextCall("ticketing");
-            notificationService.pushDormancyEventToMoEngage(correlationId, customerId,null,"ACTIVE");
+            notificationService.pushDormancyEventToMoEngage(correlationId, customerId, null, "ACTIVE");
+            QueueDTO dormantUnlockNotificationDTO = QueueDTO.builder().customerId(customerId)
+                    .codeConstant(EngagementConstants.CUSTOMER_DORMANT_UNLOCKED)
+                    .build();
+            log.info("sending notification for customer dormant unlocked: {}", dormantUnlockNotificationDTO);
+            producer.sendEmailSmsInApp(dormantUnlockNotificationDTO);
             responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
 
         } else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
