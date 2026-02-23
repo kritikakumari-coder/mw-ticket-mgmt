@@ -1,6 +1,13 @@
 package com.finnomo.mw.controller;
 
-import static com.finnomo.mw.constants.APIConstants.*;
+import static com.finnomo.mw.constants.APIConstants.CATEGORIES;
+import static com.finnomo.mw.constants.APIConstants.GET;
+import static com.finnomo.mw.constants.APIConstants.RESOLVE_TICKET;
+import static com.finnomo.mw.constants.APIConstants.SEARCH_TICKET;
+import static com.finnomo.mw.constants.APIConstants.SERVICE;
+import static com.finnomo.mw.constants.APIConstants.TICKET;
+import static com.finnomo.mw.constants.APIConstants.TICKET_RATING;
+import static com.finnomo.mw.constants.APIConstants.VIEW;
 import static com.finnomo.mw.constants.ApplicationConstants.CHANNEL;
 import static com.finnomo.mw.constants.ResponseCodeConstants.INVALID_REQUEST_CODE;
 
@@ -9,7 +16,6 @@ import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
-import com.finnomo.mw.dto.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpStatus;
@@ -22,6 +28,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finnomo.mw.constants.APIConstants;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.CoreConstants;
@@ -32,6 +39,14 @@ import com.finnomo.mw.core.model.Ticket;
 import com.finnomo.mw.core.repo.AgentLevelDataRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
+import com.finnomo.mw.dto.ResolveTicketDTO;
+import com.finnomo.mw.dto.ResponseDTO;
+import com.finnomo.mw.dto.ResponseDTOBuilder;
+import com.finnomo.mw.dto.SearchTicketCategoryDto;
+import com.finnomo.mw.dto.SearchTicketDto;
+import com.finnomo.mw.dto.SearchUserTicketDTO;
+import com.finnomo.mw.dto.TicketRatingRequestDto;
+import com.finnomo.mw.dto.ViewTicketCategoryDto;
 import com.finnomo.mw.enums.BORequestType;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.service.SearchTicketService;
@@ -63,6 +78,12 @@ public class TicketController {
 	@Autowired
 	private TicketRatingService ticketRatingService;
 
+	@Autowired
+	private ResponseDTOBuilder responseDTOBuilder;
+
+	@Autowired
+	private ObjectMapper objectMapper;
+
 	@PostMapping(value = SEARCH_TICKET)
 	@Operation(summary = "This API is used to search Tickets from the system with a Search Ticket Filter")
 	public ResponseEntity<Object> searchUserTicket(HttpServletRequest request, @RequestBody SearchTicketDto searchTicketDto,
@@ -78,8 +99,8 @@ public class TicketController {
 	public ResponseEntity<Object> viewTicket(@PathVariable("ticketId") Long ticketId) {
 		String url = VIEW;
 		ResponseEntity<Object> coreTicketResponse = webClientUtility.viewTicket(url, ticketId);
-		log.info("Returning response from view ticket API : {}", coreTicketResponse);
-		return coreTicketResponse;
+		ResponseDTO coreTicketResponseDTO = buildResponseDTO(coreTicketResponse);
+		return new ResponseEntity<>(coreTicketResponseDTO, HttpStatus.OK);
 	}
 
 	@PostMapping(value = CATEGORIES)
@@ -90,7 +111,9 @@ public class TicketController {
 		viewTicketCategoryDto.setLanguage(language);
 		log.info("viewTicketCategories: {}", viewTicketCategoryDto);
 
-		return webClientUtility.getAllTicketCategoryInfo(viewTicketCategoryDto);
+		ResponseEntity<Object> coreTicketCategoryResponse = webClientUtility.getAllTicketCategoryInfo(viewTicketCategoryDto);
+		ResponseDTO coreTicketCategoryResponseDTO = buildResponseDTO(coreTicketCategoryResponse);
+		return new ResponseEntity<>(coreTicketCategoryResponseDTO, HttpStatus.OK);
 	}
 
 	@PostMapping(value = CATEGORIES + GET)
@@ -100,7 +123,9 @@ public class TicketController {
 		ValidatorUtility.isNotEmpty(searchTicketCategoryDto.getCategoryTypes(), INVALID_REQUEST_CODE);
 		log.info("viewTicketCategories: get {}", searchTicketCategoryDto);
 
-		return webClientUtility.getAllTicketCategoryInfo(searchTicketCategoryDto);
+		ResponseEntity<Object> coreTicketCategoryResponse = webClientUtility.getAllTicketCategoryInfo(searchTicketCategoryDto);
+		ResponseDTO coreTicketCategoryResponseDTO = buildResponseDTO(coreTicketCategoryResponse);
+		return new ResponseEntity<>(coreTicketCategoryResponseDTO, HttpStatus.OK);
 	}
 
 	@PostMapping(APIConstants.GENERATION)
@@ -132,7 +157,9 @@ public class TicketController {
 			}
 			AgentLevelData ald1 = agentLevelDataRepository.save(ald);
 			ticket.setAgentLevelDataId(ald1.getAgentLevelId().toString());
-			return webClientUtility.saveTicketDetails(CoreConstants.SAVE_TICKET, ticket);
+			ResponseEntity<Object> coreTicketResponse = webClientUtility.saveTicketDetails(CoreConstants.SAVE_TICKET, ticket);
+			ResponseDTO coreTicketResponseDTO = buildResponseDTO(coreTicketResponse);
+			return new ResponseEntity<>(coreTicketResponseDTO, HttpStatus.OK);
 		}
 		ValidatorUtility.isNotBlank(ticket.getNationality(), INVALID_REQUEST_CODE);
 		ValidatorUtility.isNotBlank(ticket.getRequestDescription(), INVALID_REQUEST_CODE);
@@ -155,7 +182,9 @@ public class TicketController {
 
 		log.info("ticket: {}", ticket);
 
-		return webClientUtility.saveTicketDetails(CoreConstants.SAVE_TICKET, ticket);
+		ResponseEntity<Object> coreTicketResponse = webClientUtility.saveTicketDetails(CoreConstants.SAVE_TICKET, ticket);
+		ResponseDTO coreTicketResponseDTO = buildResponseDTO(coreTicketResponse);
+		return new ResponseEntity<>(coreTicketResponseDTO, HttpStatus.OK);
 	}
 	@GetMapping(value = APIConstants.DOWNLOAD)
 	@Operation(summary = "This API is used to download all categories")
@@ -190,9 +219,24 @@ public class TicketController {
     public ResponseEntity<Object> resolveTicket(HttpServletRequest request,
                                                    @RequestBody ResolveTicketDTO userTicketDTO) {
 
-        log.info("Inside resolveTicket :{}", userTicketDTO);
-        return webClientUtility.resolveTicket(CoreConstants.RESOLVE_TICKET, userTicketDTO);
-    }
+		log.info("Inside resolveTicket :{}", userTicketDTO);
+		ResponseEntity<Object> coreTicketResponse = webClientUtility.resolveTicket(CoreConstants.RESOLVE_TICKET, userTicketDTO);
+		ResponseDTO coreTicketResponseDTO = buildResponseDTO(coreTicketResponse);
+		return new ResponseEntity<>(coreTicketResponseDTO, HttpStatus.OK);
+	}
 
-	
+	private ResponseDTO buildResponseDTO(ResponseEntity<Object> responseEntity) {
+		log.info("responseEntity: {}", responseEntity);
+		Object body = responseEntity.getBody();
+		ResponseDTO responseDTO = null;
+		if (body != null) {
+			if (body instanceof ResponseDTO) {
+				responseDTO = (ResponseDTO) body;
+			} else {
+				responseDTO = objectMapper.convertValue(body, ResponseDTO.class);
+			}
+		}
+		log.info("responseDTO: {}", responseDTO);
+		return responseDTO;
+	}
 }
