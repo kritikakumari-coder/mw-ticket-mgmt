@@ -136,9 +136,9 @@ public class OrgDormantResubmitKycTicketRequest implements TicketRequest {
 					.findAllByCustomerIdOrderByCreationTimestampDesc(customerKyc.getCustomerId());
 			if (!CollectionUtils.isEmpty(lockingGrids)) {
 				log.info("deleting locking grids for customerId in case of dormant: {}", customerKyc.getCustomerId());
-				eventLockService.unlockByEvent(null, customerKyc.getCustomerId(), null, LockEventType.DORMIAT, null,
+				eventLockService.unlockByEvent(request, customerKyc.getCustomerId(), null, LockEventType.DORMIAT, null,
 						null);
-				eventLockService.unlockByEvent(null, customerKyc.getCustomerId(), null, LockEventType.CR_EXTENDED, null,
+				eventLockService.unlockByEvent(request, customerKyc.getCustomerId(), null, LockEventType.CR_EXTENDED, null,
 						null);
 
 				List<UserDetail> userDetails = userDetailRepository.findAllByCustomerId(customerKyc.getCustomerId());
