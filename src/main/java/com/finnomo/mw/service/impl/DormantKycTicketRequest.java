@@ -9,6 +9,7 @@ import javax.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.AgentDetail;
@@ -25,11 +26,13 @@ import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.AgentActionDto.ApprovalStatus;
 import com.finnomo.mw.dto.CustomerAuth;
 import com.finnomo.mw.dto.DormancyHistory;
+import com.finnomo.mw.dto.OcrJourney;
 import com.finnomo.mw.dto.QueueDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.enums.Channel;
 import com.finnomo.mw.enums.LockEventType;
+import com.finnomo.mw.enums.OcrAction;
 import com.finnomo.mw.exception.ValidationException;
 import com.finnomo.mw.service.NotificationService;
 import com.finnomo.mw.service.TicketRequest;
@@ -129,18 +132,38 @@ public class DormantKycTicketRequest implements TicketRequest {
             return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
         } else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 
+            log.info("checking for approvereason");
+            if (agentActionDto.getApproveReason() != null
+                    && (ApplicationConstants.DOCUMENT_REJECTED.equalsIgnoreCase(agentActionDto.getApproveReason())
+                            || ApplicationConstants.SELFIE_EYEGAZE_REJECTED
+                                    .equalsIgnoreCase(agentActionDto.getApproveReason()))) {
+                log.info("its partial rejection, create an entry in ocr journey with reject reason : {}", agentActionDto.getApproveReason());
+                OcrJourney ocrJourney = OcrJourney.builder()
+                        .mobile(customerProfile.getMobile())
+                        .action(OcrAction.DORMANT_KYC)
+                        .kycRejectionReason(agentActionDto.getApproveReason())
+                        .build();
+                webClient.createOcrJourneyForKyc(ocrJourney);
+            } else {
+                log.info("its a complete rejection, logout user with userDetailId: {}", userDetail.getUserDetailId());
+                webClient.logout(userDetail.getUserDetailId());
+                log.info("token deleted for userDetailId: {}", userDetail.getUserDetailId());
+                log.info("locking customer with customerId: {}", customerId);
+                eventLockService.lockByEvent(request, customerId, customerProfile.getMobile(),
+                        LockEventType.KYC_REJECTED,
+                        newKyc.getKycStatus(), KycStatus.FAILURE);
+                log.info("customer locked with customerId: {}", customerId);
+            }
             log.info("approvedStatus is Failure");
             kycUpdates.put(CustomerKycRepository.KYC_STATUS, KycStatus.FAILURE);
-            eventLockService.lockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.KYC_REJECTED,
-                    newKyc.getKycStatus(), KycStatus.FAILURE);
-            webClient.logout(userDetail.getUserDetailId());
-            log.info("token deleted for userDetailId: {}", userDetail.getUserDetailId());
             responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
         } else {
             log.info("approvedStatus is neither Success not Failure");
             throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
         }
+        log.info("updating kyc with customerId: {} and kycUpdates: {}", customerId, kycUpdates);
         customerKycRepository.updateCustomerKyc(newKyc, kycUpdates);
+        log.info("kyc updated with customerId: {} and kycUpdates: {}", customerId, kycUpdates);
         return responseDTO;
     }
 
