@@ -371,6 +371,7 @@ public class TicketRequestFactory {
 				ticketRequest = processExpiredAtnTicketRequest;
 				break;
 			case DORMANCY_REACTIVATION:
+			case DORMANCY_PARTIAL_REACTIVATION:
 				ticketRequest = dormantKycTicketRequest;
 				break;
 			case DORMANCY_RESUBMIT:

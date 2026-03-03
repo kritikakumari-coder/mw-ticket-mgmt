@@ -68,5 +68,6 @@ public class EngagementConstants {
     public static final String MANUAL_ADJUSTMENT_ASSIGNMENT = "448";
 	public static final String CUSTOMER_DORMANT_UNLOCKED = "25013";
 	public static final String ORGANIZATION_DORMANT_UNLOCKED = "25014";
+	public static final String CUSTOMER_DORMANT_UNLOCK_REJECTED = "25015";
 
 }
