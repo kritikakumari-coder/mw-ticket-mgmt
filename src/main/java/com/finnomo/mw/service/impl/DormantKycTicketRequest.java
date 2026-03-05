@@ -12,12 +12,10 @@ import org.springframework.stereotype.Service;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
-import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.CustomerKyc;
 import com.finnomo.mw.core.model.CustomerKyc.KycStatus;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.UserDetail;
-import com.finnomo.mw.core.repo.AgentDetailRepository;
 import com.finnomo.mw.core.repo.CustomerAuthRepository;
 import com.finnomo.mw.core.repo.CustomerKycRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
@@ -65,8 +63,6 @@ public class DormantKycTicketRequest implements TicketRequest {
     @Autowired
     private WebClientUtility webClient;
     @Autowired
-    private AgentDetailRepository agentDetailRepository;
-    @Autowired
     private Utility utility;
 
     @Autowired
@@ -78,9 +74,6 @@ public class DormantKycTicketRequest implements TicketRequest {
                 .findFirstByCustomerIdAndIsEnabledOrderByCreationDateTimeDesc(customerId, Boolean.TRUE);
         ValidatorUtility.isNotNull(newKyc, ResponseCodeConstants.NO_DATA_FOUND_CODE);
         log.info("Kyc validated");
-        AgentDetail agentDetail = agentDetailRepository.findByAgentId(Long.parseLong(agentActionDto.getAgentId()));
-        ValidatorUtility.isNotNull(agentDetail, ResponseCodeConstants.NO_DATA_FOUND_CODE);
-        log.info("agentDetail found: {}", agentDetail);
         CustomerProfile customerProfile = customerProfileRepository.findByCustomerId(customerId);
         ValidatorUtility.isNotNull(customerProfile, ResponseCodeConstants.NO_DATA_FOUND_CODE);
         ResponseDTO responseDTO = null;
@@ -117,7 +110,7 @@ public class DormantKycTicketRequest implements TicketRequest {
                     .customerId(customerId)
                     .channel(Channel.WEB)
                     .agentId(agentActionDto.getAgentId())
-                    .agentName(agentDetail.getAgentName())
+                    .agentName(agentActionDto.getAgentDetail().getAgentName())
                     .reactivationDate(new Timestamp(System.currentTimeMillis())).build();
             webClient.updateDormancyHistory(request, dormancyHistory);
             webClient.logout(userDetail.getUserDetailId());
