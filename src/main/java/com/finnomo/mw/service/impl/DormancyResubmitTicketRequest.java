@@ -140,6 +140,12 @@ public class DormancyResubmitTicketRequest implements TicketRequest {
             webClientUtility.logout(userDetail.getUserDetailId());
             log.info("token deleted for userDetailId: {}", userDetail.getUserDetailId());
             responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
+            QueueDTO dormantUnlockNotificationDTO = QueueDTO.builder().customerId(customerId)
+                    .codeConstant(EngagementConstants.CUSTOMER_DORMANT_UNLOCK_REJECTED)
+                    .additionalFields(Map.of(EngagementConstants.REJECTION_REASON, agentActionDto.getApproveReason()))
+                    .build();
+            log.info("sending notification for customer dormant unlocked: {}", dormantUnlockNotificationDTO);
+            producer.sendEmailSmsInApp(dormantUnlockNotificationDTO);
         } else {
             log.info("approvedStatus is neither Success not Failure");
             throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
