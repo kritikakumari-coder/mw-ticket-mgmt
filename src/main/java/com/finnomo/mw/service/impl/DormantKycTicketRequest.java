@@ -99,12 +99,8 @@ public class DormantKycTicketRequest implements TicketRequest {
             log.info("saving new kyc with status : {}", newKyc.getKycStatus());
             newKyc = customerKycRepository.save(newKyc);
             log.info("saved new kyc with status : {}", newKyc.getKycStatus());
-            eventLockSevice.unlockByEvent(request, Utility.getRequestId(request), customerId.toString(),
-                    LockEventType.KYC_APPROVED,
-                    null, null);
-            eventLockSevice.unlockByEvent(request, Utility.getRequestId(request), customerId.toString(),
-                    LockEventType.QID_EXTENDED,
-                    null, null);
+            eventLockService.unlockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.KYC_APPROVED, newKyc.getKycStatus(), KycStatus.SUCCESS);
+			eventLockService.unlockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.QID_EXTENDED, newKyc.getKycStatus(), KycStatus.SUCCESS);
             log.info("dormant kyc action done");
             DormancyHistory dormancyHistory = DormancyHistory.builder()
                     .customerId(customerId)
