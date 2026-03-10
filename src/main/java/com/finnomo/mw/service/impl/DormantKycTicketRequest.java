@@ -191,9 +191,8 @@ public class DormantKycTicketRequest implements TicketRequest {
         log.info("updateParamMap : {}", updateParamMap);
         customerAuthRepository.update(updateParamMap, auth.getCustomerAuthId());
         log.info("customerAuth updated: {}", auth);
-        eventLockSevice.unlockByEvent(request, Utility.getRequestId(request), customerId.toString(),
-                lockEventType,
-                null, null);
+        eventLockService.unlockByEvent(request, customerId, null, LockEventType.DORMIAT, null,
+            null);
         log.info("account unlocked from lock grid");
         return responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE);
     }
