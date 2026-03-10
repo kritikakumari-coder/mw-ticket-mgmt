@@ -100,9 +100,6 @@ public class OrgDormantResubmitKycTicketRequest implements TicketRequest {
 				.findFirstByCustomerIdAndIsEnabledOrderByCreationDateTimeDesc(customerId, Boolean.TRUE);
 		ValidatorUtility.isNotNull(customerKyc, ResponseCodeConstants.NO_DATA_FOUND_CODE);
 		log.info("Kyc validated");
-		AgentDetail agentDetail = agentDetailRepository.findAdminAgent(customerId);
-		ValidatorUtility.isNotNull(agentDetail, ResponseCodeConstants.NO_DATA_FOUND_CODE);
-		log.info("agentDetail found: {}", agentDetail);
 		CustomerProfile customerProfile = customerProfileRepository.findByCustomerId(customerId);
 		ValidatorUtility.isNotNull(customerProfile, ResponseCodeConstants.NO_DATA_FOUND_CODE);
 		// mo engage
@@ -177,7 +174,7 @@ public class OrgDormantResubmitKycTicketRequest implements TicketRequest {
 							.customerId(customerKyc.getCustomerId())
 							.channel(Channel.WEB)
 							.agentId(agentActionDto.getAgentId())
-							.agentName(agentDetail.getAgentName())
+							.agentName(agentActionDto.getAgentDetail().getAgentName())
 							.reactivationDate(new Timestamp(System.currentTimeMillis())).build();
 					webClient.updateDormancyHistory(request, dormancyHistory);
 				}

@@ -12,13 +12,11 @@ import org.springframework.stereotype.Service;
 import com.finnomo.mw.constants.ApplicationConstants;
 import com.finnomo.mw.constants.EngagementConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
-import com.finnomo.mw.core.model.AgentDetail;
 import com.finnomo.mw.core.model.CustomerKyc;
 import com.finnomo.mw.core.model.CustomerKyc.KycStatus;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.CustomerProfile.UserType;
 import com.finnomo.mw.core.model.UserDetail;
-import com.finnomo.mw.core.repo.AgentDetailRepository;
 import com.finnomo.mw.core.repo.CustomerAuthRepository;
 import com.finnomo.mw.core.repo.CustomerKycRepository;
 import com.finnomo.mw.core.repo.CustomerProfileRepository;
@@ -68,8 +66,6 @@ public class DormancyResubmitTicketRequest implements TicketRequest {
     @Autowired
     private WebClientUtility webClient;
     @Autowired
-    private AgentDetailRepository agentDetailRepository;
-    @Autowired
     private Utility utility;
     @Override
     public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -78,9 +74,6 @@ public class DormancyResubmitTicketRequest implements TicketRequest {
                 .findFirstByCustomerIdAndIsEnabledOrderByCreationDateTimeDesc(customerId, Boolean.TRUE);
         ValidatorUtility.isNotNull(customerKyc, ResponseCodeConstants.NO_DATA_FOUND_CODE);
         log.info("Kyc validated");
-        AgentDetail agentDetail = agentDetailRepository.findByAgentId(Long.parseLong(agentActionDto.getAgentId()));
-        ValidatorUtility.isNotNull(agentDetail, ResponseCodeConstants.NO_DATA_FOUND_CODE);
-        log.info("agentDetail found: {}", agentDetail);
         CustomerProfile customerProfile = customerProfileRepository.findByCustomerId(customerId);
         ValidatorUtility.isNotNull(customerProfile, ResponseCodeConstants.NO_DATA_FOUND_CODE);
 
@@ -116,7 +109,7 @@ public class DormancyResubmitTicketRequest implements TicketRequest {
                     .customerId(customerId)
                     .channel(Channel.WEB)
                     .agentId(agentActionDto.getAgentId())
-                    .agentName(agentDetail.getAgentName())
+                    .agentName(agentActionDto.getAgentDetail().getAgentName())
                     .reactivationDate(new Timestamp(System.currentTimeMillis())).build();
             webClient.updateDormancyHistory(request, dormancyHistory);
             webClientUtility.logout(userDetail.getUserDetailId());
@@ -147,6 +140,12 @@ public class DormancyResubmitTicketRequest implements TicketRequest {
             webClientUtility.logout(userDetail.getUserDetailId());
             log.info("token deleted for userDetailId: {}", userDetail.getUserDetailId());
             responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
+            QueueDTO dormantUnlockNotificationDTO = QueueDTO.builder().customerId(customerId)
+                    .codeConstant(EngagementConstants.CUSTOMER_DORMANT_UNLOCK_REJECTED)
+                    .additionalFields(Map.of(EngagementConstants.REJECTION_REASON, agentActionDto.getApproveReason()))
+                    .build();
+            log.info("sending notification for customer dormant unlocked: {}", dormantUnlockNotificationDTO);
+            producer.sendEmailSmsInApp(dormantUnlockNotificationDTO);
         } else {
             log.info("approvedStatus is neither Success not Failure");
             throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
