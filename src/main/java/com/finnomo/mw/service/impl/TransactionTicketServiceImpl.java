@@ -602,7 +602,8 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 				&& !TransactionStatus.SUCCESS.equals(txnHistory.getTransactionStatus()))
 			throw new ValidationException(ResponseCodeConstants.ONLY_SUCCESS_TXN_ALLOWED_FOR_REVERSAL);
 
-		if (TransactionType.PEERTOPEER_INWARD_TRANSFER.equals(txnHistory.getTransactionType())) {
+		if (TransactionType.PEERTOPEER_INWARD_TRANSFER.equals(txnHistory.getTransactionType())
+                || TransactionType.PEERTOMERCHANT_INWARD_TRANSFER.equals(txnHistory.getTransactionType())) {
 			if (!DateUtility.txnTimeValid(txnHistory.getTransactionDateTime(), p2pInwardreversalTimeThreshold)) {
 				log.info(
 						"validateTxnHistory PEERTOPEER_TRANSFER_INWARD_REVERSAL, p2pInwardreversalTimeThreshold reached ");
