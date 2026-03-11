@@ -42,27 +42,27 @@ public class Producer {
 		log.info("sending notification, Queue record: {}", queueRecord);
 		try {
 			Message<String> kafkaMessage = MessageBuilder
-                        .withPayload(objectMapper.writeValueAsString(queueRecord))
-                        .setHeader(KafkaHeaders.TOPIC, topicName)
-                        .setHeader(ApplicationConstants.CORRELATION_ID_FOR_LOGGING, 
-                                utility.getCorrelationIdForNextCall(ApplicationConstants.MICROSERVICE_NAME))
-                        .build();
+					.withPayload(objectMapper.writeValueAsString(queueRecord))
+					.setHeader(KafkaHeaders.TOPIC, topicName)
+					.setHeader(ApplicationConstants.CORRELATION_ID_FOR_LOGGING,
+							utility.getCorrelationIdForNextCall(ApplicationConstants.MICROSERVICE_NAME))
+					.build();
 			kafkaTemplate.send(kafkaMessage);
 		} catch (Exception e) {
 			log.error("Error occurred in producer -> {}", e.getLocalizedMessage());
 		}
 	}
-	
+
 	public void sendMsgToNotifyConsent(NotifyConsentDTO notifyDto) {
 		ObjectMapper objectMapper = new ObjectMapper();
 		log.info("sending notification, Queue record: {}", notifyDto);
 		try {
 			Message<String> kafkaMessage = MessageBuilder
-                        .withPayload(objectMapper.writeValueAsString(notifyDto))
-                        .setHeader(KafkaHeaders.TOPIC, topicNotifyConsent)
-                        .setHeader(ApplicationConstants.CORRELATION_ID_FOR_LOGGING, 
-                                utility.getCorrelationIdForNextCall(ApplicationConstants.MICROSERVICE_NAME))
-                        .build();
+					.withPayload(objectMapper.writeValueAsString(notifyDto))
+					.setHeader(KafkaHeaders.TOPIC, topicNotifyConsent)
+					.setHeader(ApplicationConstants.CORRELATION_ID_FOR_LOGGING,
+							utility.getCorrelationIdForNextCall(ApplicationConstants.MICROSERVICE_NAME))
+					.build();
 			kafkaTemplate.send(kafkaMessage);
 		} catch (Exception e) {
 			log.error("Error occurred in producer -> {}", e.getLocalizedMessage());
@@ -77,10 +77,24 @@ public class Producer {
 		queueRecord.setNotificationChannel(NotificationChannels.MESSAGE);
 		sendMsgToTopic(queueRecord);
 	}
-	
+
 	@Async
 	public void notifyCustomerUpdate(NotifyConsentDTO notifyDto) {
 		sendMsgToNotifyConsent(notifyDto);
+	}
+
+	public void sendEmailSmsInApp(QueueDTO notificationDTO) {
+		log.info("Inside sendEmailSmsInApp with notificationDTO: {}", notificationDTO);
+
+		notificationDTO.setNotificationChannel(QueueDTO.NotificationChannels.EMAIL);
+		sendMsgToTopic(notificationDTO);
+
+		notificationDTO.setNotificationChannel(QueueDTO.NotificationChannels.MESSAGE);
+		sendMsgToTopic(notificationDTO);
+
+		notificationDTO.setNotificationChannel(QueueDTO.NotificationChannels.INAPP);
+		notificationDTO.setNotificationType(QueueDTO.NotificationChannels.INAPP.name());
+		sendMsgToTopic(notificationDTO);
 	}
 
 }
