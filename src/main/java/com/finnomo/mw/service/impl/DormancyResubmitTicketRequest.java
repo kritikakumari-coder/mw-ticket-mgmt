@@ -131,12 +131,11 @@ public class DormancyResubmitTicketRequest implements TicketRequest {
             dataMap.put("failure_reason", agentActionDto.getApproveReason());
             dataMap.put("reject_stage", "Manual_review");
             dataMap.put("rejection_reason", agentActionDto.getApproveReason());
-            log.info("starting to push transition event for Registration_Rejected");
-            notificationService.pushTransitionEvent(ApplicationConstants.Registration_Rejected, customerProfile, null,
-                    customerId, dataMap);
-            log.info("transition event pushed successfully for Registration_Rejected");
+            log.info("locking customer with customerId: {}", customerId);
             eventLockService.lockByEvent(request, customerId, customerProfile.getMobile(), LockEventType.KYC_REJECTED,
                     customerKyc.getKycStatus(), KycStatus.FAILURE);
+            log.info("customer locked with customerId: {}", customerId);
+            kycUpdates.put(CustomerKycRepository.KYC_STATUS, KycStatus.FAILURE);
             webClientUtility.logout(userDetail.getUserDetailId());
             log.info("token deleted for userDetailId: {}", userDetail.getUserDetailId());
             responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_REJECTED_SUCCESSFULLY);
