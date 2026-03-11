@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -92,6 +93,9 @@ public class OrgDormantResubmitKycTicketRequest implements TicketRequest {
 
 	@Autowired
 	private Utility utility;
+
+	@Value("${kyc.dormant.acct.day.count}")
+	private Integer kycDormantAccDayCount;
 
 	@Override
 	public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
@@ -183,6 +187,7 @@ public class OrgDormantResubmitKycTicketRequest implements TicketRequest {
 			notificationService.pushDormancyEventToMoEngage(correlationId, customerId, null, "ACTIVE");
 			responseDTO = responseDTOBuilder.build(ResponseCodeConstants.KYC_UPDATED_SUCCESSFULLY);
 			queueDTO.setCodeConstant(EngagementConstants.ORGANIZATION_DORMANT_UNLOCKED);
+			queueDTO.setAdditionalFields(Map.of("dormancyDays", kycDormantAccDayCount.toString()));
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 			dataMap.put("review_outcome", ApprovalStatus.REJECTED.name());
 			dataMap.put("failure_reason", agentActionDto.getApproveReason());

@@ -7,6 +7,7 @@ import java.util.Map;
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.finnomo.mw.constants.ApplicationConstants;
@@ -59,14 +60,14 @@ public class DormantKycTicketRequest implements TicketRequest {
     @Autowired
     private CustomerAuthRepository customerAuthRepository;
     @Autowired
-    private EventLockService eventLockSevice;
-    @Autowired
     private WebClientUtility webClient;
     @Autowired
     private Utility utility;
 
     @Autowired
     private Producer producer;
+    @Value("${kyc.dormant.acct.day.count}")
+    private Integer kycDormantAccDayCount;
     @Override
     public ResponseDTO takeAction(HttpServletRequest request, AgentActionDto agentActionDto) {
         Long customerId = getCustomerId(agentActionDto);
@@ -115,6 +116,7 @@ public class DormantKycTicketRequest implements TicketRequest {
             notificationService.pushDormancyEventToMoEngage(correlationId, customerId,null,"ACTIVE");
             QueueDTO dormantUnlockNotificationDTO = QueueDTO.builder().customerId(customerId)
                     .codeConstant(EngagementConstants.CUSTOMER_DORMANT_UNLOCKED)
+                    .additionalFields(Map.of("dormancyDays", kycDormantAccDayCount.toString()))
                     .build();
             log.info("sending notification for customer dormant unlocked: {}", dormantUnlockNotificationDTO);
             producer.sendEmailSmsInApp(dormantUnlockNotificationDTO);
