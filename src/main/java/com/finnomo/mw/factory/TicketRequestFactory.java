@@ -24,7 +24,6 @@ import com.finnomo.mw.service.impl.DelinkAccountServiceRequest;
 import com.finnomo.mw.service.impl.DeregisterTicketRequest;
 import com.finnomo.mw.service.impl.DormancyResubmitTicketRequest;
 import com.finnomo.mw.service.impl.DormantKycTicketRequest;
-import com.finnomo.mw.service.impl.OrgDormantResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.ExpiredAtnTicketRequest;
 import com.finnomo.mw.service.impl.ExtendCashback;
 import com.finnomo.mw.service.impl.IncorrectIbanTicketRequest;
@@ -32,10 +31,10 @@ import com.finnomo.mw.service.impl.ManualAdjustment;
 import com.finnomo.mw.service.impl.ManualKycTicketRequest;
 import com.finnomo.mw.service.impl.ManualRegistration;
 import com.finnomo.mw.service.impl.MerchantCRExpiryUpdateTicketRequest;
-import com.finnomo.mw.service.impl.MerchantFunctionalityTicketRequest;
 import com.finnomo.mw.service.impl.MerchantUpgradeTicketRequest;
 import com.finnomo.mw.service.impl.OffusSettlementATN;
 import com.finnomo.mw.service.impl.OffusSettlementCBQ;
+import com.finnomo.mw.service.impl.OrgDormantResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.OrgIbanTicketRequest;
 import com.finnomo.mw.service.impl.OrgKycTicketRequest;
 import com.finnomo.mw.service.impl.OrgResubmitKycTicketRequest;
@@ -56,6 +55,7 @@ import com.finnomo.mw.service.impl.UntrustedOnlineVerificationTicketRequest;
 import com.finnomo.mw.service.impl.UpdateKycTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgBankTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgDetailTicketRequest;
+import com.finnomo.mw.service.impl.UpdateOrgFunctionalityTicketRequest;
 import com.finnomo.mw.service.impl.UpdateWpsConsentTicketRequest;
 import com.finnomo.mw.service.impl.UpgradeAccountServiceRequest;
 
@@ -86,7 +86,7 @@ public class TicketRequestFactory {
 	private UpdateOrgBankTicketRequest updateOrgBankTicketRequest;
 
 	@Autowired
-	private MerchantFunctionalityTicketRequest merchantFunctionalityTicketRequest;
+	private UpdateOrgFunctionalityTicketRequest merchantFunctionalityTicketRequest;
 
 	@Autowired
 	private UpgradeAccountServiceRequest upgradeAccountServiceRequest;
