@@ -2,18 +2,21 @@ package com.finnomo.mw.service;
 
 import java.io.StringWriter;
 import java.net.URI;
+import java.sql.Timestamp;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.KafkaHeaders;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.support.MessageBuilder;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -204,5 +207,19 @@ public class NotificationService {
             return null;
         }
     }
+
+	@Async
+	public void pushDormancyEventToMoEngage(String correlationID, Long customerId, Timestamp dormancyDate,
+			String status) {
+		MDC.put(ApplicationConstants.CORRELATION_ID, correlationID);
+		Map<String, Object> dataMap = new HashMap<>();
+		dataMap.put("status", status);
+		dataMap.put("dormancy_date", dormancyDate.toString());
+		log.info("starting to push transition event for Account_Status_Update with customerId: {}, dataMap: {}",
+				customerId, dataMap);
+		CustomerProfile customerProfile = customerProfileRepository.findByCustomerId(customerId);
+		pushTransitionEventInternal(ApplicationConstants.Account_Status_Update, customerProfile, dataMap);
+		log.info("transition event pushed successfully for Account_Status_Update");
+	}
 
 }
