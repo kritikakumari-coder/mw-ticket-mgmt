@@ -31,6 +31,7 @@ import com.finnomo.mw.service.impl.ManualAdjustment;
 import com.finnomo.mw.service.impl.ManualKycTicketRequest;
 import com.finnomo.mw.service.impl.ManualRegistration;
 import com.finnomo.mw.service.impl.MerchantCRExpiryUpdateTicketRequest;
+import com.finnomo.mw.service.impl.MerchantFunctionalityTicketRequest;
 import com.finnomo.mw.service.impl.MerchantUpgradeTicketRequest;
 import com.finnomo.mw.service.impl.OffusSettlementATN;
 import com.finnomo.mw.service.impl.OffusSettlementCBQ;
@@ -55,7 +56,6 @@ import com.finnomo.mw.service.impl.UntrustedOnlineVerificationTicketRequest;
 import com.finnomo.mw.service.impl.UpdateKycTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgBankTicketRequest;
 import com.finnomo.mw.service.impl.UpdateOrgDetailTicketRequest;
-import com.finnomo.mw.service.impl.UpdateOrgFunctionalityTicketRequest;
 import com.finnomo.mw.service.impl.UpdateWpsConsentTicketRequest;
 import com.finnomo.mw.service.impl.UpgradeAccountServiceRequest;
 
@@ -86,7 +86,7 @@ public class TicketRequestFactory {
 	private UpdateOrgBankTicketRequest updateOrgBankTicketRequest;
 
 	@Autowired
-	private UpdateOrgFunctionalityTicketRequest merchantFunctionalityTicketRequest;
+	private MerchantFunctionalityTicketRequest merchantFunctionalityTicketRequest;
 
 	@Autowired
 	private UpgradeAccountServiceRequest upgradeAccountServiceRequest;
