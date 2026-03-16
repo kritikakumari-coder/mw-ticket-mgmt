@@ -69,9 +69,12 @@ public enum LockEventType {
 			case DEREGISTER:
 				lockType = LockEventType.DEREGISTER;
 				break;
+			case DORMIAT:
+				lockType = LockEventType.DORMIAT;
+				break;
 			default:
-			}
 		}
+	}
 		return lockType;
 	}
 }
