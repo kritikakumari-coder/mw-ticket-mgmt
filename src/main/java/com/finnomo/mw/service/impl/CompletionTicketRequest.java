@@ -415,7 +415,8 @@ public class CompletionTicketRequest implements TicketRequest {
 					
 					if (transactionHistory.getTransactionStatus().name().equals(TransactionStatus.PENDING.name())
 							&& ValidatorUtility.isNotNullAndEmpty(transactionHistory.getNar4ReferenceNum())
-							&& transactionHistory.getNar4ReferenceNum().equalsIgnoreCase(VendorCodeEnum.TP.name())) {
+							&& transactionHistory.getNar4ReferenceNum().equalsIgnoreCase(VendorCodeEnum.TP.name())
+							&& ValidatorUtility.isNotNullAndEmpty(transactionHistory.getReferenceNum())) {
 						url = mwImtPaymentUrl + CANCEL_TRANSACTON;
 						IMTCancelTransDTO imtCancelTransDTO = IMTCancelTransDTO.builder()
 								.txnId(transactionHistory.getTransactionId())
