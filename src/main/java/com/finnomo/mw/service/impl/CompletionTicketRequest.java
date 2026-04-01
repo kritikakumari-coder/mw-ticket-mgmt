@@ -51,6 +51,8 @@ public class CompletionTicketRequest implements TicketRequest {
 	@Value("${mw.payment.url}")
 	private String mwPaymentUrl;
 
+	public static final String SUCCESS_TXN_COMPLETION = "/success-txn-completion";
+
 	@Autowired
 	private ResponseDTOBuilder responseDTOBuilder;
 
@@ -227,9 +229,9 @@ public class CompletionTicketRequest implements TicketRequest {
 				else {
 					log.info("pending txn completion started for txnId: {} and txnType: {}",
 							transactionHistory.getTransactionId(), transactionHistory.getTransactionType());
-					
+						
 							String url = TransactionType.REMITTANCE.equals(transactionHistory.getTransactionType())
-							? mwImtPaymentUrl + ApplicationConstants.TXN_COMPLETION
+							? mwImtPaymentUrl + SUCCESS_TXN_COMPLETION 
 							: mwPaymentUrl + ApplicationConstants.TXN_COMPLETION;
 
 					log.info("Url : {} to call another service.", url);
@@ -238,6 +240,7 @@ public class CompletionTicketRequest implements TicketRequest {
 					txnCompletionDto.setPayerTransactionHistory(transactionHistory);
 					txnCompletionDto.setTxnStatus(TransactionStatus.SUCCESS);
 					txnCompletionDto.setRemarks(agentActionDto.getApproveComment());
+
 					txnCompletionDto.setTransactionId(transactionHistory.getTransactionId());
 
                     dataMap.put("type",transactionHistory.getTransactionType().name());
