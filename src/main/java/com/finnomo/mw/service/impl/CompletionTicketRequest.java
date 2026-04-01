@@ -227,7 +227,11 @@ public class CompletionTicketRequest implements TicketRequest {
 				else {
 					log.info("pending txn completion started for txnId: {} and txnType: {}",
 							transactionHistory.getTransactionId(), transactionHistory.getTransactionType());
-					String url = mwPaymentUrl + ApplicationConstants.TXN_COMPLETION;
+					
+							String url = TransactionType.REMITTANCE.equals(transactionHistory.getTransactionType())
+							? mwImtPaymentUrl + ApplicationConstants.TXN_COMPLETION
+							: mwPaymentUrl + ApplicationConstants.TXN_COMPLETION;
+
 					log.info("Url : {} to call another service.", url);
 
 					TxnCompletionDTO txnCompletionDto = new TxnCompletionDTO();
