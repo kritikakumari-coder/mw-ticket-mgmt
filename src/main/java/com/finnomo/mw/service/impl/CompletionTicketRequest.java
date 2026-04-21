@@ -146,6 +146,7 @@ public class CompletionTicketRequest implements TicketRequest {
 					txnCompletionDto.setTxnStatus(TransactionStatus.SUCCESS);
 					txnCompletionDto.setRemarks(agentActionDto.getApproveComment());
 					txnCompletionDto.setTransactionId(transactionHistory.getTransactionId());
+					log.info("txnCompletionDto : {}", txnCompletionDto);
 
 					RestTemplate restTemplate = new RestTemplate();
 					HttpHeaders headers = new HttpHeaders();
