@@ -43,7 +43,7 @@ public class PaymentService {
 
 	public static final String INITIATE_TRANSACTION = "/initiateTransaction";
 	public static final String COMPLETE_TRANSACTION = "/completeTransaction";
-public static final String PAYMENT_REVERSAL_TICKET = "/reversal-ticket";
+	public static final String PAYMENT_REVERSAL_TICKET = "/reversal-ticket";
 
 	public ResponseDTO initiatePayment(HttpServletRequest request, TransactionHistory transactionHistory) {
 		ResponseDTO responseDTO = webClient.callCorePost(coreInternalPaymentUrl.concat(INITIATE_TRANSACTION),
