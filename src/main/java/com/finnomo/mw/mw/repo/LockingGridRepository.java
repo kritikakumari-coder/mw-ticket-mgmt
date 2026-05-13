@@ -2,6 +2,7 @@ package com.finnomo.mw.mw.repo;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -106,7 +107,7 @@ public class LockingGridRepository {
 			for (int i = 0; i < resultSize; i++) {
 				response.add(mapper.readValue(grpcResponse.getResponseDTOList(i), LockingGrid.class));
 			}
-			return response;
+			return response.stream().filter(lockGrid -> lockGrid.getLockEventType().equals(lockEventFromUnockEvent)).collect(Collectors.toList());
 		} catch (Exception e) {
 			log.error("Error occured while fetching locking grid data for customer id : {}", customerId);
 			return response;
