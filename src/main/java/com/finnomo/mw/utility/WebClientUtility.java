@@ -14,7 +14,6 @@ import java.util.Map.Entry;
 
 import javax.servlet.http.HttpServletRequest;
 
-import com.finnomo.mw.dto.*;
 import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.MDC;
@@ -42,10 +41,14 @@ import com.finnomo.mw.constants.CoreConstants;
 import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.core.model.CustomerProfile;
 import com.finnomo.mw.core.model.Ticket;
+import com.finnomo.mw.dto.AgentAccessRightsFilterRequest;
 import com.finnomo.mw.dto.AllocateIbanRequestDTO;
+import com.finnomo.mw.dto.DormancyHistory;
 import com.finnomo.mw.dto.ManualWpsSubmitReqDTO;
 import com.finnomo.mw.dto.OcrJourney;
 import com.finnomo.mw.dto.OrgCC;
+import com.finnomo.mw.dto.R2PRequestDto;
+import com.finnomo.mw.dto.ResolveTicketDTO;
 import com.finnomo.mw.dto.ResponseDTO;
 import com.finnomo.mw.dto.ResponseDTOBuilder;
 import com.finnomo.mw.dto.SearchTicketCategoryDto;
@@ -784,6 +787,20 @@ public class WebClientUtility {
 		} catch (Exception e) {
 			log.error("Exception occurred in updateDormancyHistory : {}", ExceptionUtils.getStackTrace(e));
 			return responseDTOBuilder.build(ResponseCodeConstants.EXCEPTION_CODE);
+		}
+	}
+
+	// pdd76
+	public void notifyCustomerStatus(Long customerId, String ecrStatus) {
+		try {
+			String uri = regBaseUrl + APIConstants.NOTIFY_CUSTOMER + "?customerId=" + customerId + "&status="
+					+ ecrStatus;
+			log.info("calling : {} with customerId : {} and status : {}", uri, customerId, ecrStatus);
+			ResponseDTO responseDTO = webClientBuilder.build().get().uri(uri).retrieve().bodyToMono(ResponseDTO.class)
+					.block();
+			log.info("response from reg's notifyCustomerStatus : {}", responseDTO);
+		} catch (Exception e) {
+			log.error("Exception occurred in notifyCustomerStatus : {}", ExceptionUtils.getStackTrace(e));
 		}
 	}
 }

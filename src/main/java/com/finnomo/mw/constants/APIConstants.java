@@ -66,4 +66,7 @@ public class APIConstants {
     public static final String MERCHANT_FUNCTIONALITY = "/v1/merchant-functionality";
     public static final String SLASH = "/";
 
+	//pdd76
+	public static final String NOTIFY_CUSTOMER = "/v1/ext/notify";
+
 }
