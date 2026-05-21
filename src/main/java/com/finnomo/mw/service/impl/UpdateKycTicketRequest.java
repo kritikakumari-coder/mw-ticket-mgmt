@@ -147,53 +147,6 @@ public class UpdateKycTicketRequest implements TicketRequest {
 			throw new ValidationException(ResponseCodeConstants.INVALID_REQUEST_CODE);
 		}
 
-		if (!kycUpdates.isEmpty()) {
-			CustomerKyc customerKycResponse = customerKycRepository.updateCustomerKyc(customerKyc, kycUpdates);
-			
-			Channel channel = Utility.getChannel(request);
-			if(Channel.ECR.equals(channel)) {
-				log.info("ticket-mgmt service : customer profile details : {}",customerProfile);
-				CustomerImageIdMappingDTO customerImageIdMappingDTO =ecrCustomerRepository.findByCustomerId(customerProfile.getCustomerId());
-				String externalRefId = (customerImageIdMappingDTO == null ? null : customerImageIdMappingDTO.getSystemReferenceId());
-				
-				log.info("ticket-mgmt service : externalRefId value : {}",externalRefId);
-				EcrNotifyRequestDTO ecrNotifyRequestDTO = null;
-				if(ObjectUtils.isNotEmpty(customerProfile)) {
-					ecrNotifyRequestDTO = EcrNotifyRequestDTO.builder()
-							.mobile(customerProfile.getMobile())
-							.idType(customerProfile.getResidentIdType().toString())
-							.idNumber(customerProfile.getResidentId())
-							.externalSystemRefId(externalRefId)
-							.customerId(customerKycResponse.getCustomerId())
-							.build();
-				}		
-				
-				EcrCustomerNotifyRequestDTO ecrCustomerNotifyRequestDTO=EcrCustomerNotifyRequestDTO.builder()
-														.notifyRequestDTO(ecrNotifyRequestDTO)
-														.requestId(requestId)
-														.build();
-				
-				ResponseDTO response;
-				if(customerKycResponse.getKycStatus().equals(KycStatus.SUCCESS) && ObjectUtils.isNotEmpty(ecrNotifyRequestDTO)) {
-					ecrCustomerNotifyRequestDTO.setStatus("Active");
-					response = webClientBuilder.build().post()
-							.uri(accountBaseUrl.concat(CoreConstants.NOTIFY)).bodyValue(ecrCustomerNotifyRequestDTO).retrieve()
-							.bodyToMono(ResponseDTO.class).block();
-					
-					log.info("sending ecrRegistrationRequest for KYC_SUCCESS status {} ", ecrNotifyRequestDTO);
-					log.info("ticket-mgmt service : response from third party : {}",response);
-				}
-				else if(customerKycResponse.getKycStatus().equals(KycStatus.PENDING) && ObjectUtils.isNotEmpty(ecrNotifyRequestDTO)) {
-					
-					ecrCustomerNotifyRequestDTO.setStatus("Inactive");
-					response = webClientBuilder.build().post()
-							.uri(accountBaseUrl.concat(CoreConstants.NOTIFY)).bodyValue(ecrCustomerNotifyRequestDTO).retrieve()
-							.bodyToMono(ResponseDTO.class).block();
-					log.info("sending ecrRegistrationRequest for KYC_PENDING status {} ", ecrNotifyRequestDTO);
-					log.info("ticket-mgmt service : response from third party : {}",response);
-				}
-			}
-		}
 		//mo engage
 		log.info("starting to push transition event for Manual_Kyc_Review");
 		notificationService.pushTransitionEvent(ApplicationConstants.Slab_Kyc_Review, customerProfile, null, customerId, dataMap);

@@ -80,9 +80,11 @@ public class RegistrationTicketRequest implements TicketRequest {
 
 		Map<String, Object> map = new HashMap<>();
 		map.put(EngagementConstants.WAIT_TIME, waitTime);
+		String ecrStatus=null;
 
 		if (ApprovalStatus.SUCCESS.equals(agentActionDto.getApproveStatus())) {
 			log.info("approvedStatus is Success");
+			ecrStatus="ACTIVE";
 			dataMap.put("status", LockingGrid.ProfileLock.ACTIVE.name());
 			dataMap.put("review_outcome", ApprovalStatus.APPROVED.name());
 			kycUpdates.put(CustomerKycRepository.KYC_STATUS, KycStatus.SUCCESS);
@@ -103,6 +105,7 @@ public class RegistrationTicketRequest implements TicketRequest {
 			notificationService.sendEmailAndSmsToCustomer(customerId, EngagementConstants.CUSTOMER_KYC_APPROVED, map);
 		} else if (ApprovalStatus.REJECTED.equals(agentActionDto.getApproveStatus())) {
 			log.info("approvedStatus is Failure");
+			ecrStatus="KYC_REJECTED";
 			dataMap.put("status", LockingGrid.ProfileLock.INACTIVE_KYCREJECT.name());
 			dataMap.put("review_outcome", ApprovalStatus.REJECTED.name());
 			dataMap.put("failure_reason", agentActionDto.getApproveReason());
@@ -155,6 +158,9 @@ public class RegistrationTicketRequest implements TicketRequest {
 		notificationService.pushTransitionEvent(ApplicationConstants.Account_Status_Update, customerProfile, null,
 				customerId, dataMap);
 		log.info("transition event pushed successfully for Account_Status_Update");
+		if (ecrStatus != null) {
+			webClientUtility.notifyCustomerStatus(customerProfile.getCustomerId(), ecrStatus);
+		}
 		return responseDTO;
 	}
 
