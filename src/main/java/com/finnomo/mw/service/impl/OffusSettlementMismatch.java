@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import com.finnomo.mw.constants.APIConstants;
-import com.finnomo.mw.constants.ResponseCodeConstants;
 import com.finnomo.mw.dto.AgentActionDto;
 import com.finnomo.mw.dto.OffUsFileTicketActionRequestDTO;
 import com.finnomo.mw.dto.ResponseDTO;
@@ -45,8 +44,9 @@ public class OffusSettlementMismatch implements TicketRequest {
 		ResponseEntity<ResponseDTO> offusResponseEntity;
 		String url = paymentUrl + APIConstants.API_VERSIONING + APIConstants.CHECK_VALIDATE_OFFUS_FILE_TICKET_ACTION;
 		offusResponseEntity = restTemplate.postForEntity(url, entity, ResponseDTO.class);
-		log.info("response from registration : {}", offusResponseEntity.getBody());
-		return ResponseDTO.builder().statusCode(ResponseCodeConstants.SUCCESS_CODE).build();
+		ResponseDTO responseDTO = offusResponseEntity.getBody();
+		log.info("response from offus settlement mismatch action : {}", responseDTO);
+		return responseDTO;
 	}
 
 	@Override

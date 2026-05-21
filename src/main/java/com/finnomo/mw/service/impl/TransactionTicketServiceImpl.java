@@ -621,7 +621,7 @@ public class TransactionTicketServiceImpl implements TransactionTicketService {
 		} else if (TransactionType.UTILITY.equals(txnHistory.getTransactionType())) {
 
 			if (TransactionSubType.RECHARGE_POSTPAID_MERCHANT.equals(txnHistory.getTransactionSubType()) ||
-					TransactionSubType.RECHARGE_POSTPAID_MERCHANT.equals(txnHistory.getTransactionSubType())) {
+					TransactionSubType.RECHARGE_PREPAID_MERCHANT.equals(txnHistory.getTransactionSubType())) {
 				throw new ValidationException(ResponseCodeConstants.TXN_TYPE_NOT_ALLOWED_FOR_REVERSAL);
 			}
 

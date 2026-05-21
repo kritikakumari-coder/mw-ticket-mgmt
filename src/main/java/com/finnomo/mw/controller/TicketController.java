@@ -147,7 +147,7 @@ public class TicketController {
 			ald.setL1ApproveDateTime(new Timestamp(System.currentTimeMillis()));
 			ald.setModule(requestType);
 			ald.setCustomerId(Long.valueOf(ticket.getCustomerId()));
-			if (ticket.getL2Status() != null && ticket.getL2Status().equals(ApprovalStatus.SUCCESS)) {
+			if (ApprovalStatus.SUCCESS.name().equals(ticket.getL2Status())) {
 				ald.setL2AgentId(agentId);
 				ald.setL2ApproveComment(ApplicationConstants.AUTO_APPROVED);
 				ald.setL2ApproveReason(ApplicationConstants.AUTO_APPROVED);
