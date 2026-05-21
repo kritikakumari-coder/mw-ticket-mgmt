@@ -179,6 +179,7 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
                             .findByAccessRights(module, Arrays.asList(ApplicationConstants.MAKER_CHECKER,
                                     ApplicationConstants.CHECKER, ApplicationConstants.NO_MC));
                     log.info("AgentDetail for L2 approval assignment: {}", l2AssignedAgentDetail);
+					ValidatorUtility.isNotNull(l2AssignedAgentDetail, ResponseCodeConstants.INVALID_AGENT_DETAILS);
                     updateTicketRequest.setAssignTo(l2AssignedAgentDetail.getAgentDetailId());
                 }
 				responseDTO = responseDTOBuilder.build(ResponseCodeConstants.SUCCESS_CODE, agentLevelData);
@@ -374,7 +375,8 @@ public class UpdateTicketServiceImpl implements UpdateTicketService {
 		Ticket updateTicketRequest = new Ticket(ticket.getTicketId(), ticket.getTechUserId());
 		if(revertTicketDTO.getL1Status() != null)
 			updateTicketRequest.setL1Status(revertTicketDTO.getL1Status().name());
-		updateTicketRequest.setL2Status(revertTicketDTO.getL2Status().name());
+		if(revertTicketDTO.getL2Status() != null)
+			updateTicketRequest.setL2Status(revertTicketDTO.getL2Status().name());
 		updateTicketRequest.setTicketStatus(TicketStatus.PENDING.name());
 		agentLevelData = agentLevelDataRepository.save(agentLevelData);
 		

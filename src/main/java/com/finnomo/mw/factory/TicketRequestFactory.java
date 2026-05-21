@@ -35,6 +35,7 @@ import com.finnomo.mw.service.impl.MerchantFunctionalityTicketRequest;
 import com.finnomo.mw.service.impl.MerchantUpgradeTicketRequest;
 import com.finnomo.mw.service.impl.OffusSettlementATN;
 import com.finnomo.mw.service.impl.OffusSettlementCBQ;
+import com.finnomo.mw.service.impl.OffusSettlementMismatch;
 import com.finnomo.mw.service.impl.OrgDormantResubmitKycTicketRequest;
 import com.finnomo.mw.service.impl.OrgIbanTicketRequest;
 import com.finnomo.mw.service.impl.OrgKycTicketRequest;
@@ -140,7 +141,7 @@ public class TicketRequestFactory {
 	@Autowired
 	private OffusSettlementATN offusSettlementATN;
 	@Autowired
-	private OffusSettlementATN offusSettlementMismatch;
+	private OffusSettlementMismatch offusSettlementMismatch;
 	@Autowired
 	private AddMoneyViaVibanServiceImpl addMoneyViaVibanServiceImpl;
 
